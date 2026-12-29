@@ -1,0 +1,254 @@
+{
+ "BIO110": {
+  "slot": "Wed-2",
+  "hall": "ANNEX",
+  "invigilators": [
+   "INV10"
+  ]
+ },
+ "BIO120": {
+  "slot": "Fri-3",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV09"
+  ]
+ },
+ "BIO210": {
+  "slot": "Mon-2",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV09"
+  ]
+ },
+ "BIO220": {
+  "slot": "Mon-3",
+  "hall": "SCI",
+  "invigilators": [
+   "INV07"
+  ]
+ },
+ "CSC110": {
+  "slot": "Mon-3",
+  "hall": "ROOM1",
+  "invigilators": [
+   "INV02"
+  ]
+ },
+ "CSC120": {
+  "slot": "Tue-2",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV07"
+  ]
+ },
+ "CSC210": {
+  "slot": "Thu-1",
+  "hall": "ANNEX",
+  "invigilators": [
+   "INV01"
+  ]
+ },
+ "CSC220": {
+  "slot": "Tue-1",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV09"
+  ]
+ },
+ "ECO110": {
+  "slot": "Mon-2",
+  "hall": "ROOM2",
+  "invigilators": [
+   "INV12"
+  ]
+ },
+ "ECO120": {
+  "slot": "Tue-1",
+  "hall": "ROOM2",
+  "invigilators": [
+   "INV02"
+  ]
+ },
+ "ECO210": {
+  "slot": "Mon-2",
+  "hall": "ROOM1",
+  "invigilators": [
+   "INV08"
+  ]
+ },
+ "ECO220": {
+  "slot": "Wed-3",
+  "hall": "ROOM2",
+  "invigilators": [
+   "INV14"
+  ]
+ },
+ "EEE110": {
+  "slot": "Mon-1",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV03"
+  ]
+ },
+ "EEE120": {
+  "slot": "Wed-3",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV02"
+  ]
+ },
+ "EEE210": {
+  "slot": "Wed-2",
+  "hall": "ROOM1",
+  "invigilators": [
+   "INV14"
+  ]
+ },
+ "EEE220": {
+  "slot": "Tue-1",
+  "hall": "ANNEX",
+  "invigilators": [
+   "INV12"
+  ]
+ },
+ "GEO130": {
+  "slot": "Fri-1",
+  "hall": "ROOM1",
+  "invigilators": [
+   "INV07"
+  ]
+ },
+ "GEO230": {
+  "slot": "Tue-2",
+  "hall": "SCI",
+  "invigilators": [
+   "INV03"
+  ]
+ },
+ "GST101": {
+  "slot": "Wed-1",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV02",
+   "INV04",
+   "INV07",
+   "INV09",
+   "INV10",
+   "INV11"
+  ]
+ },
+ "GST201": {
+  "slot": "Fri-1",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV03",
+   "INV05",
+   "INV06",
+   "INV09",
+   "INV12",
+   "INV13"
+  ]
+ },
+ "LAW110": {
+  "slot": "Fri-2",
+  "hall": "ANNEX",
+  "invigilators": [
+   "INV06"
+  ]
+ },
+ "LAW120": {
+  "slot": "Mon-2",
+  "hall": "SCI",
+  "invigilators": [
+   "INV02"
+  ]
+ },
+ "LAW210": {
+  "slot": "Wed-3",
+  "hall": "ANNEX",
+  "invigilators": [
+   "INV11"
+  ]
+ },
+ "LAW220": {
+  "slot": "Wed-2",
+  "hall": "ROOM2",
+  "invigilators": [
+   "INV04"
+  ]
+ },
+ "MTH101": {
+  "slot": "Thu-3",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV03",
+   "INV04",
+   "INV14"
+  ]
+ },
+ "MTH201": {
+  "slot": "Mon-3",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV06",
+   "INV08",
+   "INV10"
+  ]
+ },
+ "MUS130": {
+  "slot": "Tue-3",
+  "hall": "ANNEX",
+  "invigilators": [
+   "INV05"
+  ]
+ },
+ "MUS230": {
+  "slot": "Fri-3",
+  "hall": "SCI",
+  "invigilators": [
+   "INV12"
+  ]
+ },
+ "PHI130": {
+  "slot": "Fri-1",
+  "hall": "ROOM2",
+  "invigilators": [
+   "INV04"
+  ]
+ },
+ "PHI230": {
+  "slot": "Tue-2",
+  "hall": "ROOM1",
+  "invigilators": [
+   "INV10"
+  ]
+ },
+ "PHY110": {
+  "slot": "Thu-1",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV10"
+  ]
+ },
+ "PHY120": {
+  "slot": "Mon-2",
+  "hall": "ANNEX",
+  "invigilators": [
+   "INV07"
+  ]
+ },
+ "PHY210": {
+  "slot": "Thu-2",
+  "hall": "GREAT",
+  "invigilators": [
+   "INV11"
+  ]
+ },
+ "PHY220": {
+  "slot": "Thu-1",
+  "hall": "ROOM2",
+  "invigilators": [
+   "INV14"
+  ]
+ }
+}

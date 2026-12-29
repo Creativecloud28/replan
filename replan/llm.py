@@ -1,0 +1,248 @@
+"""The only place that talks to Gemini.
+
+ask() returns an answer that matches a schema and passes the caller's own checks,
+or raises AgentUnavailable. It never returns something half-right.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import time
+import uuid
+from dataclasses import dataclass
+from typing import Any, Callable, Iterable, Sequence, TypeVar
+
+from google import genai
+from google.genai import types
+
+# The SDK has no public path for these yet, so its version is pinned in requirements.txt.
+from google.genai._interactions_errors import APIConnectionError, APIStatusError
+from pydantic import BaseModel
+
+# All free of charge on the free tier. Each has its own quota, so when one is used up
+# or overloaded the next takes over. The fast one is second to keep people from waiting.
+MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-4-hydrogen")
+
+MAX_TOKENS = 16_000
+MAX_REPAIRS = 1  # second chances after an unusable answer
+MAX_TOOL_CALLS = 6
+TIMEOUT_MS = 30_000
+REST_SECONDS = 60  # how long a model that just failed goes to the back of the queue
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class AgentUnavailable(RuntimeError):
+    """The AI model gave no usable answer. Callers fall back or stop cleanly."""
+
+
+class _ModelFailed(Exception):
+    """This model can't answer right now. Another one might."""
+
+    def __init__(self, why: str, simulated: bool = False) -> None:
+        super().__init__(why)
+        self.simulated = simulated
+
+
+class SimulatedCrash(RuntimeError):
+    """Raised by the 'crash' break-it switch. Nothing catches it, just like a real crash."""
+
+
+# Break-it switches. Each one fires once, on the next model call it applies to.
+FAULTS = ("timeout", "bad_answer", "crash")
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    description: str
+    inputs: type[BaseModel]
+    run: Callable[[Any], Any]  # raise ValueError to tell the model what was wrong
+
+    def definition(self) -> dict:
+        return {
+            "type": "function",
+            "name": self.name,
+            "description": self.description,
+            "parameters": self.inputs.model_json_schema(),
+        }
+
+
+def _user(text: str) -> dict:
+    return {"type": "user_input", "content": [{"type": "text", "text": text}]}
+
+
+class Gemini:
+    def __init__(
+        self,
+        client: genai.Client | None = None,
+        models: Sequence[str] = MODELS,
+        on_event: Callable[[dict], None] | None = None,
+    ) -> None:
+        self._client = client
+        self._models = tuple(models)
+        self._failed_at: dict[str, float] = {}
+        self._on_event = on_event
+        self._faults: set[str] = set()
+
+    def for_run(self, on_event: Callable[[dict], None], faults: Iterable[str] = ()) -> Gemini:
+        """A copy for one run. It shares the connection and what is known about busy models."""
+        try:
+            self._connect()
+        except AgentUnavailable:
+            pass  # reported when a call is actually made
+        run = copy.copy(self)
+        run._on_event, run._faults = on_event, set(faults)
+        return run
+
+    def event(self, agent: str, event: str, **detail) -> dict:
+        """Make a trace entry and show it live."""
+        entry = {"id": uuid.uuid4().hex[:12], "at": time.time(), "agent": agent, "event": event, **detail}
+        if self._on_event:
+            self._on_event(entry)
+        return entry
+
+    def _fault(self, name: str) -> bool:
+        if name in self._faults:
+            self._faults.discard(name)
+            return True
+        return False
+
+    def _connect(self) -> genai.Client:
+        if self._client is None:
+            try:
+                # Finds GEMINI_API_KEY itself. No SDK retries: the next model is a better
+                # bet than asking a busy one again.
+                self._client = genai.Client(http_options=types.HttpOptions(
+                    timeout=TIMEOUT_MS, retry_options=types.HttpRetryOptions(attempts=1)))
+            except ValueError as error:
+                raise AgentUnavailable("No Gemini key found. Set GEMINI_API_KEY and try again.") from error
+        return self._client
+
+    def ask(
+        self,
+        agent: str,
+        system: str,
+        data: dict,
+        schema: type[T],
+        *,
+        thinking: str = "medium",
+        tools: Sequence[Tool] = (),
+        validate: Callable[[T], None] | None = None,
+    ) -> tuple[T, list[dict]]:
+        """Return (answer, trace). `validate` raises ValueError to reject an answer."""
+        trace: list[dict] = []
+        why = ""
+        now = time.monotonic()
+        resting = {m for m, at in self._failed_at.items() if now - at < REST_SECONDS}
+        for model in sorted(self._models, key=lambda m: m in resting):  # keeps the order otherwise
+            # Each model starts the conversation afresh: a model's saved reasoning is
+            # signed, and another model may not accept it.
+            try:
+                return self._converse(model, agent, system, data, schema, thinking, tools, validate, trace), trace
+            except _ModelFailed as error:
+                why = str(error)
+                if not error.simulated:
+                    self._failed_at[model] = time.monotonic()
+                trace.append(self.event(agent, "model_failed", model=model, why=why, simulated=error.simulated))
+        raise AgentUnavailable(f"No Gemini model is available right now. Last error: {why}")
+
+    def _converse(self, model, agent, system, data, schema, thinking, tools, validate, trace):
+        history: list[dict] = [_user(json.dumps(data, ensure_ascii=False))]
+        by_name = {t.name: t for t in tools}
+        repairs = tool_calls = 0
+
+        # Each turn is either a tool round, a repair, or the final answer.
+        for _ in range(MAX_TOOL_CALLS + MAX_REPAIRS + 2):
+            # Not during intake, so that there is saved progress to come back to.
+            if agent != "intake" and self._fault("crash"):
+                raise SimulatedCrash
+            if self._fault("timeout"):
+                raise _ModelFailed("timed out", simulated=True)
+            if repairs < MAX_REPAIRS and self._fault("bad_answer"):
+                repairs += 1
+                trace.append(self.event(agent, "rejected", why="the answer was broken JSON", simulated=True))
+                continue
+            reply = self._send(model, agent, system, history, schema, thinking, tools, trace)
+            history_after = history + [s.model_dump(exclude_none=True) for s in reply.steps or []]
+
+            if reply.status == "requires_action":
+                history = history_after
+                for step in reply.steps:
+                    if step.type == "function_call":
+                        tool_calls += 1
+                        history.append(self._run_tool(agent, step, by_name, tool_calls, trace))
+                continue
+
+            if reply.status not in ("completed", "incomplete"):
+                raise _ModelFailed(f"the request ended as {reply.status}")
+
+            problem = None
+            if reply.status == "completed" and reply.output_text:
+                try:
+                    answer = schema.model_validate_json(reply.output_text)
+                    if validate:
+                        validate(answer)
+                    return answer
+                except ValueError as error:  # includes pydantic's ValidationError
+                    problem = str(error)
+
+            why = problem or f"the answer was {'cut off' if reply.status == 'incomplete' else 'empty'}"
+            trace.append(self.event(agent, "rejected", why=why))
+            if repairs == MAX_REPAIRS:
+                raise AgentUnavailable(f"No usable answer from the {agent} agent: {why}")
+            repairs += 1
+            if problem:  # otherwise there is nothing to correct, so simply ask again
+                history = history_after + [_user(f"That answer was rejected: {problem}\nPlease correct it.")]
+        raise AgentUnavailable(f"The {agent} agent did not finish within its limits")
+
+    def _run_tool(self, agent: str, call, by_name: dict[str, Tool], count: int, trace: list[dict]) -> dict:
+        error = False
+        try:
+            if count > MAX_TOOL_CALLS:
+                raise ValueError("Tool limit reached. Give your final answer now.")
+            if call.name not in by_name:
+                raise ValueError(f"You do not have a tool called {call.name}")
+            tool = by_name[call.name]
+            output = tool.run(tool.inputs.model_validate(call.arguments))
+        except ValueError as problem:
+            error, output = True, str(problem)
+        trace.append(self.event(agent, "tool", tool=call.name, input=call.arguments, output=output))
+        return {
+            "type": "function_result",
+            "name": call.name,
+            "call_id": call.id,
+            "is_error": error,
+            "result": [{"type": "text", "text": json.dumps(output)}],
+        }
+
+    def _send(self, model, agent, system, history, schema, thinking, tools, trace):
+        client = self._connect()
+        started = time.monotonic()
+        try:
+            reply = client.interactions.create(
+                model=model,
+                store=False,  # don't keep the conversation on Google's servers for later use
+                system_instruction=system,
+                input=history,
+                generation_config={"thinking_level": thinking, "max_output_tokens": MAX_TOKENS},
+                response_format={
+                    "type": "text", "mime_type": "application/json", "schema": schema.model_json_schema()},
+                **({"tools": [t.definition() for t in tools]} if tools else {}),
+            )
+        except APIConnectionError as error:  # includes timeouts
+            raise _ModelFailed(type(error).__name__) from error
+        except APIStatusError as error:
+            # 404: a model that this project can't use. The others may still work.
+            if error.status_code in (404, 408, 409, 429) or error.status_code >= 500:
+                raise _ModelFailed(f"error {error.status_code}: {str(error)[:300]}") from error
+            raise AgentUnavailable(f"Gemini rejected the request ({error.status_code}): {error}") from error
+        usage = reply.usage
+        trace.append(self.event(
+            agent, "call", model=model, status=reply.status,
+            input_tokens=usage.total_input_tokens if usage else None,
+            output_tokens=usage.total_output_tokens if usage else None,
+            seconds=round(time.monotonic() - started, 1),
+        ))
+        return reply
