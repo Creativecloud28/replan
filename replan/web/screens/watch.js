@@ -1,9 +1,10 @@
-/** Watch: the timetable, and one line saying what is happening now. */
+/** Watch: the timetable on one side, and what each agent and each piece of code says on the other. */
 import { h, plural } from "../lib/dom.js";
+import { ordered } from "../lib/moves.js";
 import { examName, examsMove, found, newPlace, problem, whyNoAi, WORKING } from "../lib/words.js";
+import { agentLog } from "../components/agentlog.js";
 import { link, mainButton } from "../components/buttons.js";
 import { animateClosing, animateMove, holdMoves, showFirstProblem, timetable } from "../components/timetable.js";
-import { pipeline } from "../components/pipeline.js";
 
 /** The one line. Every number in it comes from this run. */
 function happening({ world, run, picked }) {
@@ -20,23 +21,16 @@ function happening({ world, run, picked }) {
 }
 
 /** Biggest first, but an exam leaves its place before another takes it. */
-function inOrder(changes) {
-  const left = [...changes].sort((a, b) => b.students - a.students), order = [];
-  while (left.length) {
-    const free = left.findIndex((c) => !left.some((x) => x !== c && x.old_time === c.new_time && x.old_hall === c.new_hall));
-    order.push(...left.splice(Math.max(free, 0), 1));
-  }
-  return order;
-}
-
+const inOrder = (changes) => ordered([...changes].sort((a, b) => b.students - a.students), (c) => `${c.old_time}|${c.old_hall}`, (c) => `${c.new_time}|${c.new_hall}`);
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 export function watchScreen() {
   const line = h("h2", { ariaLive: "polite" }), note = h("p", {}), buttons = h("footer", {}), board = h("div", { className: "board" });
-  const steps = pipeline(), report = h("p", { className: "said" });
+  const log = agentLog(), report = h("p", { className: "said" });
   const view = h("div", { className: "watch" },
-    h("header", {}, h("div", {}, h("p", { className: "eyebrow" }, "Live repair"), line, note), buttons),
-    h("div", { className: "stage-card card" }, h("div", { className: "stage-head" }, report, steps.view), board));
+    h("header", {}, h("div", {}, report, line, note), buttons),
+    h("div", { className: "sheet board-sheet" }, board),
+    h("aside", { ariaLabel: "What each step said" }, log.view));
   let drawn = "", closedBefore = "", playing = 0, buttonsKey = "";
 
   /** Move the exams one at a time, saying where each one goes. */
@@ -72,7 +66,7 @@ export function watchScreen() {
       if (option) play(state, option);
     }
     if (!playing) line.textContent = happening(state);
-    steps.update(run);
+    log.update(run, world);
     report.textContent = run.report ? `“${run.report}”` : "";
     report.hidden = !run.report;
     view.classList.toggle("busy", run.running);

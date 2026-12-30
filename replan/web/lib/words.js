@@ -21,7 +21,17 @@ export function whyNoAi(world, run) {
   return ai.mode !== "live" && NO_AI[ai.why] ? `${NO_AI[ai.why](world.ai, world)} ${run ? "This run uses" : "Runs use"} simple rules instead, with no AI.` : "";
 }
 
-export const modeName = (world, run) => (run?.ai || world.ai).mode === "live" ? "Live AI" : "Practice mode, no AI";
+/** Live only counts as live while a provider answers: a new run still tries, but the page must not promise it. */
+export const modeOf = (world, run) => run?.ai ? run.ai.mode : world.ai.mode === "live" && world.ai_down ? "down" : world.ai.mode;
+export const modeName = (world, run) => ({ live: "Live AI", down: "AI not answering" })[modeOf(world, run)] || "Practice mode, no AI";
+
+/** One line for the home page about who will answer. */
+export function aiStatus(world) {
+  const mode = modeOf(world, null);
+  if (mode === "live") return { tone: "live", text: `Live AI: ${world.provider} ${world.models[0] || ""}. No sign-up.` };
+  if (mode === "down") return { tone: "down", text: `${world.provider} isn't answering right now. If it still doesn't, your run finishes on keyword rules and says so.` };
+  return { tone: "practice", text: "This site is in practice mode: keyword rules stand in for the AI agents. Everything else is real." };
+}
 
 /** "Thursday 10 June 2027 at 09:00" becomes "Thursday 09:00". The whole timetable is one week. */
 export const dayTime = (time) => time.replace(/^(\w+) .* at /, "$1 ");

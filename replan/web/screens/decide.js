@@ -7,10 +7,11 @@ function optionCard(option, n, picked, onPick) {
   return h("label", { className: "option" },
     h("span", { className: "option-pick" }, input, option.label),
     h("strong", {}, option.title),
+    option.map,
     option.lines.map((text) => h("span", { className: "option-line" }, text)));
 }
 
-/** options: [{ label, title, lines }]. approve is the one main button; links are quieter. */
+/** options: [{ label, title, lines, map }]. approve is the one main button; links are quieter. */
 export function decideScreen({ question, lead, notes, options, picked, onPick, approve, links }) {
   return h("div", { className: "decide" },
     h("header", {}, h("h2", {}, question), [lead, ...notes].filter(Boolean).map((text) => h("p", {}, text))),

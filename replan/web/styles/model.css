@@ -1,0 +1,10 @@
+/* The 3D week on the home page. */
+.model { position: relative; flex: 1 1 auto; min-height: clamp(250px, min(26vw, 41vh), 480px); height: 300px; max-height: 33vw; margin-inline: calc(-1 * max(0px, var(--margin) - 28px)); }
+.model canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; touch-action: pan-y; }
+.model.ready canvas { opacity: 1; }
+.model.flat { height: auto; margin: var(--s3) 0; padding: var(--s3); border-radius: var(--r2); background: var(--sheet); overflow-x: auto; }
+.model.off { display: none; }
+.md-hint { position: absolute; left: 0; top: 0; padding: 8px 12px; border-radius: var(--r2); background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; }
+.md-hint.on { opacity: 1; }
+.md-names span { position: absolute; left: 0; margin-top: -9px; padding: 1px 7px; border-radius: 3px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 650; font-stretch: var(--narrow); }
+@media (max-width: 700px) { .model { flex: none; height: 390px; max-height: none; margin-inline: calc(-1 * var(--edge)); } }

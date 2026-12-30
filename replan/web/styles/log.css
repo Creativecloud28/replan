@@ -1,0 +1,34 @@
+/* What each step said, newest state last. The tag on the left says who is speaking. */
+.log { display: grid; }
+.lg { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; padding: 10px 0; border-top: 1px solid var(--line); transition: opacity .3s; }
+.lg:first-child { border-top: 0; }
+.lg-who { justify-self: start; align-self: start; min-width: 44px; padding: 2px 7px; border-radius: 3px; font-size: 13px; font-weight: 700; font-stretch: var(--narrow); text-align: center; background: var(--ink); color: #fff; }
+.lg.code .lg-who { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.lg.you .lg-who { background: var(--caution); color: var(--ink); }
+.lg-name { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; line-height: 1.4; }
+.lg-name small { font-size: 13px; font-weight: 500; color: var(--mute); }
+.lg p:not(.lg-name) { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.lg strong { font-weight: 680; color: var(--ink); }
+.lg-quote q { font-style: italic; }
+.lg.todo { opacity: .45; }
+.lg.todo .lg-who { background: none; box-shadow: inset 0 0 0 1.5px currentColor; color: inherit; }
+.lg.active .lg-now::after { content: ""; display: inline-block; width: 1.2em; margin-left: 1px; overflow: hidden; vertical-align: bottom; animation: dots 1.4s steps(4) infinite; content: "..."; white-space: nowrap; }
+@keyframes dots { from { width: 0; } }
+.lg.waiting .lg-now { font-weight: 650; color: var(--ink) !important; }
+.lg.stopped .lg-now { font-weight: 650; color: var(--stop) !important; }
+.lg-saved { color: var(--safe) !important; font-weight: 600; }
+.lg-tests li { position: relative; padding-left: 20px; font-size: 15px; line-height: 1.45; }
+.lg-tests li::before { position: absolute; left: 0; font-weight: 800; }
+.lg-tests .yes::before { content: "✓"; color: var(--safe); }
+.lg-tests .no::before { content: "✗"; color: var(--stop); }
+.lg.done > div > p:not(.lg-name), .lg.done .lg-tests { animation: said .45s var(--glide) backwards; }
+@keyframes said { from { opacity: 0; transform: translateY(6px); } }
+.sev { font-weight: 700; }
+.sev::first-letter { text-transform: uppercase; }
+.sev.high, .sev.critical { padding: 1px 7px; border-radius: 3px; background: var(--caution); color: var(--ink); }
+.lg summary { display: inline-block; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--soft); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; list-style: none; }
+.lg summary::-webkit-details-marker { display: none; }
+.lg summary:hover { color: var(--ink); }
+.lg-by { margin-top: 6px; }
+.lg pre { max-height: 300px; overflow: auto; margin-top: 8px; padding: 12px; border-radius: var(--r1); background: var(--ink); color: #e8eef0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .lg.done > div > p, .lg-tests, .lg.active .lg-now::after { animation: none !important; } }

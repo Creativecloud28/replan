@@ -9,15 +9,16 @@ export function reportScreen({ world, draft, note, back, onSend }) {
   text.addEventListener("input", keep);
   now.addEventListener("change", keep);
   const examples = world.examples.map((e) => {
-    const el = h("button", { type: "button" }, e.title);
+    const el = h("button", { type: "button", className: "example" }, h("strong", {}, e.title), h("span", {}, e.report));
     el.addEventListener("click", () => { text.value = e.report; now.value = e.now; keep(); text.focus(); });
     return el;
   });
   return h("div", { className: "report" },
     h("h2", {}, h("label", { htmlFor: "report" }, "What has gone wrong?")),
     note && h("p", {}, note),
-    h("div", { className: "field" }, text, h("p", { className: "examples" }, "Try: ", examples)),
-    h("footer", {}, mainButton("Find a repair", onSend), link(...back), h("label", { className: "now" }, "Pretend it is ", now)));
+    h("div", { className: "field" }, text),
+    h("footer", {}, mainButton("Find a repair", onSend), link(...back), h("label", { className: "now" }, "Pretend it is ", now)),
+    h("section", { className: "examples" }, h("h3", {}, "Or start from one of these"), h("div", {}, examples)));
 }
 
 export function questionScreen({ question, error, note, onSend, back }) {

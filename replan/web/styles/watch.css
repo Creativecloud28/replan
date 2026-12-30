@@ -1,22 +1,21 @@
-/* Watch: the run's steps, then the timetable, which takes the height that is left. */
-.watch { --hall: clamp(96px, 10vw, 170px); --row: clamp(60px, calc((100vh - 470px) / 5), 120px); }
-#screen:has(.watch) { padding-top: var(--s3); padding-bottom: var(--s4); }
-.watch header { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s4); min-height: 56px; margin-bottom: var(--s3); }
-.watch header .eyebrow { margin-bottom: 6px; }
-#screen .watch h2 { font-size: var(--text-1); max-width: none; letter-spacing: -.03em; }
+/* Watch: the timetable, with what each step said beside it. */
+body[data-screen="watch"] { --margin: max(var(--edge), calc((100vw - 1560px) / 2)); }
+#screen:has(.watch) { padding: var(--s3) var(--margin) var(--s4); }
+.watch { --hall: clamp(84px, 7vw, 118px); --row: clamp(58px, calc((100vh - 390px) / 5), 104px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: var(--s3) var(--s4); align-items: start; }
+.watch > header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s3) var(--s4); min-height: 84px; }
+#screen .watch h2 { max-width: none; font-size: clamp(25px, calc(13px + 1.35vw), 42px); text-wrap: wrap; }
+#screen .watch header .said { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 90ch; margin: 0 0 6px; color: var(--ink-2); font-size: 16px; }
+#screen .watch header p { margin-top: 8px; }
 .watch footer { flex-direction: row-reverse; flex-shrink: 0; }
-.stage-card { padding: var(--s2) var(--s3) var(--s3); }
-.stage-head { display: grid; gap: 14px; padding-bottom: var(--s2); margin-bottom: var(--s2); border-bottom: 1px solid var(--line-2); }
-.said { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-left: 12px; border-left: 3px solid var(--orange-line); font-size: 14.5px; color: var(--ink-2); }
-/* The timetable sits inside a padded card, so a day is a little narrower than the screen allows. */
-@media (max-width: 1100px) { .watch { --day: calc((100vw - 2 * var(--edge) - var(--hall) - 50px) / var(--shown)); } }
-/* On phones the button sits at the bottom, within reach of a thumb. */
+.board-sheet { padding: var(--s3); }
+.watch aside { max-height: calc(100vh - 220px); overflow-y: auto; padding-right: 8px; scrollbar-width: thin; }
+@media (max-width: 1100px) { .watch { grid-template-columns: minmax(0, 1fr); } .watch aside { max-height: none; } }
+/* On phones the button stays within reach of a thumb. */
 @media (max-width: 760px) {
-  .watch { --row: 72px; display: flex; flex-direction: column; gap: var(--s2); }
-  .watch header { display: contents; }
-  .watch header .eyebrow { display: none; }
-  #screen .watch h2 { min-height: 2.4em; font-size: var(--text-2); }
-  .watch footer { order: 1; flex-direction: row; }
-  .watch { --day: calc((100vw - 2 * var(--edge) - var(--hall) - 10px) / var(--shown)); }
-  .stage-card { padding: 12px; margin-inline: calc(-1 * var(--s1)); border-radius: var(--r2); }
+  .watch { --row: 64px; display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); }
+  .watch > header { display: contents; }
+  #screen .watch h2 { min-height: 2.1em; }
+  .watch footer { position: sticky; bottom: 0; z-index: 5; order: 9; margin: 0 calc(-1 * var(--edge)); padding: 12px var(--edge); background: var(--page); flex-flow: row-reverse nowrap; }
+  #screen .watch footer > .main { flex: 1; width: auto; }
+  .board-sheet { padding: 12px 10px; margin-inline: -8px; }
 }

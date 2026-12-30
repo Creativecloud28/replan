@@ -1,0 +1,26 @@
+/* A small map of the timetable. */
+.week { --gap: 3px; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: var(--gap) 8px; }
+.wk-day { font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--soft); }
+.wk-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.wk-cell { position: relative; display: block; min-width: 0; height: 15px; border-radius: 2px; background: var(--page); }
+.wk-cell.left { box-shadow: inset 0 0 0 2px var(--caution-deep); background: var(--caution-soft); }
+.wk-cell.wet { background: var(--water-soft); overflow: visible; }
+.wk-cell.wet::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--water); animation: rise .9s var(--glide) backwards; }
+@keyframes rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.wk-exam { position: absolute; inset: 0; display: block; border-radius: inherit; background: #a9b6bd; font-style: normal; }
+.wk-exam.hit { background: var(--caution); }
+.wk-exam.moved { background: var(--safe); }
+.wk-cell.left .wk-exam:not(.moved) { background: none; }
+
+.week.labelled { --gap: 5px; grid-template-columns: minmax(64px, auto) repeat(var(--days), minmax(0, 1fr)); gap: var(--gap) 12px; align-items: center; font-stretch: var(--narrow); }
+.labelled .wk-day { font-size: 15px; font-weight: 700; color: var(--ink); }
+.labelled .wk-hall { font-size: 14px; font-weight: 600; line-height: 1.15; }
+.labelled .wk-cell { height: 52px; border-radius: var(--r1); }
+.labelled .wk-cell.left { box-shadow: inset 0 0 0 2px var(--caution-deep); }
+.labelled .wk-exam { display: grid; place-content: center; text-align: center; line-height: 1.1; font-size: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.labelled .wk-exam b { font-weight: 780; }
+.labelled .wk-exam span { font-weight: 520; }
+.labelled .wk-exam.hit { background: var(--caution); }
+.labelled .wk-exam.moved { background: var(--safe); color: #fff; box-shadow: none; }
+@media (max-width: 560px) { .week.labelled { gap: 4px 6px; grid-template-columns: 52px repeat(var(--days), minmax(0, 1fr)); } .labelled .wk-hall, .labelled .wk-exam { font-size: 12px; } .labelled .wk-cell { height: 44px; } .labelled .wk-slots { gap: 3px; } }
+@media (prefers-reduced-motion: reduce) { .wk-cell.wet::before { animation: none; } }

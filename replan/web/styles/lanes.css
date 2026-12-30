@@ -1,0 +1,30 @@
+/* Who may do what: one lane each for agents, code and a person, with a report's path through them. */
+.lanes-box { position: relative; margin-top: var(--s4); }
+.lanes { position: relative; z-index: 1; display: grid; grid-template-columns: 122px repeat(9, minmax(0, 1fr)) 2px; grid-auto-rows: minmax(158px, auto); align-items: center; column-gap: 14px; }
+.ln-lane { grid-column: 1 / -1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-left: 18px; border-radius: var(--r2); }
+.ln-lane strong { font-size: 18px; font-weight: 740; }
+.ln-lane span { width: 100px; font-size: 14px; line-height: 1.3; }
+.ln-lane.ai { background: var(--ink); color: #fff; margin-bottom: 10px; }
+.ln-lane.code { background: #dce5e9; margin-bottom: 10px; }
+.ln-lane.you { background: var(--caution); }
+.ln { position: relative; z-index: 2; display: grid; gap: 3px; padding: 11px 11px 13px; border-radius: var(--r1); background: var(--sheet); margin-bottom: 10px; }
+.ln.you { margin-bottom: 0; }
+.ln strong { font-size: 15.5px; font-weight: 740; line-height: 1.15; font-stretch: 92%; }
+.ln span { font-size: 13px; line-height: 1.32; font-stretch: 90%; color: var(--ink-2); }
+.ln.side { background: none; box-shadow: inset 0 0 0 1.5px #fff; color: #fff; }
+.ln.side span { color: #d5dee2; }
+.ln-lines { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ln-path, .ln-loop { fill: none; stroke: var(--water); stroke-width: 4; }
+.ln-loop { stroke-dasharray: 3 6; stroke-width: 3; stroke-linecap: round; }
+.ln-saves circle { fill: #fff; stroke: var(--water-deep); stroke-width: 3; }
+.arch-key { display: flex; align-items: center; gap: 10px; margin-top: var(--s2); color: var(--soft); }
+.arch-key i { flex: none; width: 13px; height: 13px; border: 3px solid var(--water-deep); border-radius: 50%; background: #fff; }
+@media (max-width: 1160px) {
+  .lanes { grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 0; border-left: 4px solid var(--water); }
+  .ln-lines, .ln-lane { display: none; }
+  .ln, .ln.you, .ln.side { grid-column: 1 !important; grid-row: auto !important; width: auto; margin: 0 0 10px 18px; padding: 12px 16px 14px; justify-self: stretch; }
+  .ln::before { content: "Plain code"; font-size: 13px; font-weight: 600; color: var(--mute); }
+  .ln.ai, .ln.side { background: var(--ink); color: #fff; box-shadow: none; } .ln.ai::before { content: "AI agent"; color: #b8c5cb; } .ln.ai span { color: #d5dee2; }
+  .ln.you { background: var(--caution); } .ln.you::before { content: "A person"; color: var(--ink-2); }
+  .ln span { font-size: 15px; font-stretch: 100%; }
+}

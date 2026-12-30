@@ -1,44 +1,41 @@
-/* Every colour, space, radius, shadow and text size is defined here once. */
+/* Every colour, space, radius and text size is defined here once.
+
+   The colours are the ones on safety signs, and they mean the same things here:
+   yellow is a warning (disrupted), green is a safe condition (repaired), blue is the water. */
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-wght.woff2") format("woff2");
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-wdth-wght.woff2") format("woff2");
   font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  /* Ink and surfaces */
-  --ink: #070b16; --ink-2: #1a2233; --soft: #475063; --mute: #667085;
-  --line: #dde1e7; --line-2: #e9ecf0; --tile: #edf0f4;
-  --page: #f4f6f9; --card: #fff;
+  --ink: #10181c; --ink-2: #2a383f; --soft: #4b5a62; --mute: #63727a;
+  --page: #edf1f3; --sheet: #fff; --line: #c6d1d6; --line-2: #dde5e8; --tile: #e4eaed;
 
-  /* The brand accent, used for actions and the active step */
-  --accent: #4f46e5; --accent-ink: #3730a3; --accent-soft: #eef0ff; --accent-line: #c7cbff;
+  --caution: #ffc20e; --caution-deep: #d99a00; --caution-soft: #fff3cc; --caution-ink: #6b4700;
+  --water: #1597d6; --water-deep: #0a5e8e; --water-soft: #d4edf9;
+  --safe: #00784a; --safe-soft: #d8f0e3;
+  --stop: #b92413; --stop-soft: #fbe4e0;
 
-  /* Meaning on the timetable: orange is disrupted, blue is repaired. */
-  --orange: #b54708; --orange-line: #f08a3c; --orange-soft: #fff4ea; --blue: #1f5fe0; --blue-soft: #e8f0ff;
-  --green: #067647; --green-soft: #e7f8ef; --amber: #b54708; --amber-soft: #fff6e6;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 72px; --s6: 120px;
+  --r1: 4px; --r2: 8px;
 
-  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px;
-  --r1: 8px; --r2: 12px; --r3: 16px; --r4: 22px;
+  /* Widths of the one typeface: wide for headings, narrow for exam codes. */
+  --wide: 112%; --narrow: 78%;
+  --text-0: clamp(37px, min(calc(12px + 4.5vw), 10.5vh), 92px);
+  --text-1: clamp(29px, calc(18px + 2vw), 54px);
+  --text-2: clamp(19px, calc(16px + .4vw), 23px);
+  --text-3: clamp(16px, calc(15px + .12vw), 17px);
+  --text-4: 14px;
 
-  --shadow-1: 0 1px 2px rgba(16, 24, 40, .07), 0 1px 3px rgba(16, 24, 40, .07), inset 0 1px 0 rgba(255, 255, 255, .7);
-  --shadow-2: 0 2px 4px -2px rgba(16, 24, 40, .08), 0 12px 28px -6px rgba(16, 24, 40, .16);
-  --shadow-3: 0 30px 80px -16px rgba(2, 6, 23, .55), 0 0 0 1px rgba(255, 255, 255, .06);
-
-  /* Display, title, body and small sizes. They grow a little on big screens. */
-  --text-0: clamp(38px, calc(22px + 2.6vw), 66px);
-  --text-1: clamp(26px, calc(17px + 1.3vw), 40px);
-  --text-2: clamp(18px, calc(14px + .45vw), 23px);
-  --text-3: clamp(15px, calc(13px + .18vw), 16.5px);
-  --text-4: 13px;
-
-  --section: var(--s5);
   --edge: var(--s4);
-  --width: 1280px;
+  --width: 1320px;
   --margin: max(var(--edge), calc((100vw - var(--width)) / 2)); /* the left and right edge of every screen */
-  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, monospace;
+  --glide: cubic-bezier(.3, .7, .1, 1);
 }
-@media (max-width: 760px) { :root { --section: var(--s4); --edge: var(--s2); } }
+@media (max-width: 760px) { :root { --s5: 56px; --s6: 80px; --edge: 18px; } }

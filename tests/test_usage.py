@@ -179,3 +179,46 @@ def test_timed_out_calls_count_towards_the_budget(tmp_path):
     assert run["ai"]["why"] == "outage" and run["dollars"] == 0  # shown costs are only real ones
     with db.transaction("x") as sql:
         assert sql("SELECT dollars FROM ai_spend WHERE day = ?", (site.day,)).fetchone()[0] == pytest.approx(0.06)
+
+
+class TwoProviders(Site):
+    """A live server with a second AI provider standing by."""
+
+    def boot(self):
+        self.backup = getattr(self, "backup", None) or FakeGemini()
+        db, saver = open_storage(self.folder, os.environ.get("TEST_DATABASE_URL"))
+        self.meter = Meter(db, self.limits, today=lambda: self.day)
+        second = self.backup.llm()
+        second.NAME = "Second AI"
+        self.app = create_app(db, saver, self.gemini.llm(), "live", practice_llm(delay=0), self.meter, backups=[second])
+
+
+def down(page):
+    return page.get("/api/state").json()["ai_down"]
+
+
+def test_a_second_provider_takes_over_before_practice_mode(tmp_path):
+    site = TwoProviders(tmp_path)
+    page = site.visitor()
+    site.gemini.down = True
+    run = start(page, "Flooded hall")
+    assert run["waiting"]["type"] == "plan" and run["ai"]["mode"] == "live"
+    switched = [e for e in run["events"] if e["event"] == "switched"]
+    assert [e["to"] for e in switched] == ["Second AI"] and site.backup.calls
+    assert not down(page)
+
+
+def test_the_page_says_when_no_provider_answers_until_one_does(tmp_path):
+    site = TwoProviders(tmp_path)
+    page = site.visitor()
+    assert not down(page)
+    site.gemini.down = site.backup.down = True
+    run = start(page, "Flooded hall")
+    assert run["waiting"]["type"] == "plan" and run["ai"] == {"mode": "practice", "why": "outage"}
+    assert [e["to"] for e in run["events"] if e["event"] == "switched"] == ["Second AI", None]
+    # A new run still tries live AI, so the page must not promise that it works.
+    assert ai(page)["mode"] == "live" and down(page)
+    site.gemini.down = site.backup.down = False
+    other = site.visitor("2.2.2.2")
+    assert start(other, "Flooded hall")["ai"]["mode"] == "live"
+    assert not down(page)

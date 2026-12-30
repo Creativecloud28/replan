@@ -1,43 +1,47 @@
-/* The timetable. Orange and blue appear nowhere else except in the result. */
+/* The timetable. Water is a closed hall, yellow is disrupted, green is repaired. */
 .scroll { overflow-x: auto; }
 .timetable table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-.timetable thead td { width: var(--hall); position: sticky; left: 0; z-index: 2; background: var(--card); }
-.timetable th { font-weight: 500; font-size: 12.5px; color: var(--mute); text-align: center; padding: 0 0 var(--s1); }
-.timetable th.day { color: var(--ink); font-size: 14px; font-weight: 650; text-align: left; padding: 0 0 2px var(--s1); }
-.timetable tbody th { position: sticky; left: 0; z-index: 2; padding: 0 var(--s1) 0 0; background: var(--card); border-top: 1px solid var(--line); text-align: left; line-height: 1.25; font-size: 14px; font-weight: 550; color: var(--ink-2); }
+.timetable thead td { width: var(--hall); position: sticky; left: 0; z-index: 2; background: var(--sheet); }
+.timetable th { padding: 0 0 8px; font-size: 13px; font-weight: 500; font-stretch: var(--narrow); color: var(--mute); text-align: center; }
+.timetable th.day { padding: 0 0 2px 5px; font-size: 16px; font-weight: 740; font-stretch: 100%; color: var(--ink); text-align: left; }
+.timetable tbody th { position: sticky; left: 0; z-index: 2; padding: 0 var(--s1) 0 0; background: var(--sheet); border-top: 1px solid var(--line); text-align: left; line-height: 1.2; font-size: 15px; font-weight: 650; font-stretch: 90%; color: var(--ink); }
 .timetable tbody td { padding: 0; border-top: 1px solid var(--line); }
 .timetable tbody td.day { border-left: 1px solid var(--line); }
-.timetable tbody tr:hover td:not(.closed) { background: #fafbfc; }
-.cell { position: relative; height: var(--row); padding: 4px; display: flex; flex-direction: column; gap: 4px; }
-.exam { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 8px; background: var(--tile); box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .06); line-height: 1.15; text-align: center; font-size: 13px; color: var(--ink); transition: background .2s; }
-.exam b:first-child { font-weight: 700; letter-spacing: .02em; }
-.exam b + b { font-weight: 500; opacity: .72; }
-.exam b { font-weight: 600; }
-.exam.from b + b, .exam.to b + b { opacity: .9; }
-.past .exam:not(.from, .to) { background: none; color: #757a84; }
-.closed { background: var(--orange-soft); }
-.shut { margin: auto; color: var(--orange); }
-.exam.from, .closed .exam:not(.to) { background: #fff; color: var(--orange); box-shadow: inset 0 0 0 2px var(--orange-line); }
-.exam.to { background: var(--blue); color: #fff; box-shadow: 0 6px 16px -6px rgba(31, 95, 224, .65); }
+.cell { position: relative; height: var(--row); padding: 4px 3px; display: flex; flex-direction: column; gap: 3px; }
+.exam { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--r1); background: var(--tile); line-height: 1.12; text-align: center; font-size: 15px; font-stretch: var(--narrow); }
+.exam b:first-child { font-weight: 780; }
+.exam b + b { font-weight: 520; }
+.past .exam:not(.from, .to) { background: none; color: var(--mute); }
+.closed { position: relative; background: var(--water-soft); }
+.closed::before { content: ""; position: absolute; inset: 0; background: var(--water); }
+.closed .cell { z-index: 1; }
+.shut { margin: auto; font-size: 14px; font-weight: 650; font-stretch: var(--narrow); color: #fff; }
+.exam.from, .closed .exam:not(.to) { background: var(--caution); color: var(--ink); }
+.timetable:has(.exam.to:not(.not-yet)) .exam.from { background: var(--caution-soft); box-shadow: inset 0 0 0 2px var(--caution-deep); }
+.exam.to { background: var(--safe); color: #fff; }
 /* An exam that takes over a place another exam is leaving covers it. */
-.cell:has(.from) .exam.to { position: absolute; inset: 4px; z-index: 1; }
+.cell:has(.from) .exam.to { position: absolute; inset: 4px 3px; z-index: 1; }
 .exam.not-yet { visibility: hidden; }
 
-.key { display: flex; gap: var(--s3); min-height: 1.5em; margin-top: var(--s2); font-size: 13.5px; color: var(--soft); }
+.key { display: flex; flex-wrap: wrap; gap: 6px var(--s3); min-height: 1.5em; margin-top: var(--s2); font-size: 14px; }
 .key li { display: flex; align-items: center; gap: var(--s1); }
-.key li::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: var(--blue); }
-.key .k-bad::before { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange-line); }
+.key li::before { content: ""; width: 16px; height: 16px; border-radius: 3px; background: var(--safe); }
+.key .k-wet::before { background: var(--water); }
+.key .k-bad::before { background: var(--caution); }
+
+/* Laptops: the columns are narrow, so the codes are too. */
+@media (min-width: 861px) and (max-width: 1420px) { .exam { font-size: clamp(11.5px, .98vw, 14px); font-stretch: 72%; } .shut { font-size: 11px; font-stretch: 70%; } .cell { padding-inline: 2px; } .cell:has(.from) .exam.to { inset: 4px 2px; } }
 
 .days { display: none; }
-@media (max-width: 1100px) {
-  .watch { --shown: 2; --day: calc((100vw - 2 * var(--edge) - var(--hall)) / var(--shown)); }
+@media (max-width: 860px) {
+  .watch { --shown: 2; --day: calc((100vw - 2 * var(--edge) - var(--hall) - 34px) / var(--shown)); }
   .timetable table { width: calc(var(--hall) + 6 * var(--day)); }
   .scroll { scroll-snap-type: x mandatory; scroll-padding-left: var(--hall); scrollbar-width: none; }
   .timetable th.day { scroll-snap-align: start; }
   .days { display: flex; justify-content: space-between; margin-bottom: var(--s2); }
-  .days button { min-width: 44px; }
+  .days button { min-width: 44px; font-weight: 600; }
   .days span { display: flex; justify-content: center; gap: 4px; height: 8px; }
-  .days i { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
-  .days .bad { background: var(--orange-line); }
+  .days i { width: 9px; height: 9px; border-radius: 50%; background: var(--safe); }
+  .days .bad { background: var(--caution-deep); }
 }
-@media (max-width: 760px) { .watch { --shown: 1; } }
+@media (max-width: 620px) { .watch { --shown: 1; } }

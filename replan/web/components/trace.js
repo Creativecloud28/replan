@@ -7,6 +7,7 @@ const rule = (id) => world.rules[id] || id;
 
 /** Google's error text is long and technical, so say what it means. */
 function reason(why) {
+  if (/insufficient_quota/.test(why)) return "the account has no credit left";
   if (/^error 429/.test(why)) return "quota used up for now";
   if (/^error 5/.test(why)) return "Google says it is overloaded";
   if (/timeout/i.test(why)) return "timed out";
@@ -75,7 +76,7 @@ function describe(e) {
     case "model_failed": return [`${model} ${e.simulated ? "timed out" : "failed"}${forced}${e.simulated ? "" : `: ${reason(e.why)}`}. ${practice ? "Trying the backup." : "Moving to the next model."}`, true];
     case "fallback": return [`${/^No usable answer/.test(e.why) ? "Two unusable answers" : "No model available"}, so plain code took over this step`, true];
     case "resumed": return [`Picked up from saved progress after the run stopped. Next step: ${(WORKING[e.next] || "the last one").toLowerCase()}.`];
-    case "switched": return [`${world.provider || "The AI"} could not be reached, so the run carried on in practice mode`];
+    case "switched": return [`${/^No (\w+) (?:model|key)/.exec(e.why || "")?.[1] || world.provider || "The AI"} could not be reached, so ${e.to ? `${e.to} took over` : "the run carried on in practice mode"}${e.why ? `. It said: ${e.why}` : ""}`, true];
     case "affected": return [`${plural(e.exams, "exam")} and ${plural(e.students, "student")} affected`];
     case "solved": return [`Found ${plural(e.plans, "valid repair")}`];
     case "conflict": return [e.possible ? `No valid timetable. In the way: ${e.rules.map(rule).join("; ")}` : "No valid timetable, even with every flexible rule relaxed", true];

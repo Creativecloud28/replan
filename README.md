@@ -1,29 +1,31 @@
 # Replan
 
 [![Tests](https://github.com/Creativecloud28/replan/actions/workflows/test.yml/badge.svg)](https://github.com/Creativecloud28/replan/actions/workflows/test.yml)
-[![Live demo](https://img.shields.io/badge/live_demo-railway-4f46e5)](https://replan-production.up.railway.app)
-![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-067647)
-![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-067647)
-![Tests](https://img.shields.io/badge/tests-117-1f5fe0)
+[![Live demo](https://img.shields.io/badge/live_demo-railway-ffc20e)](https://replan-production.up.railway.app)
+![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-00784a)
+![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
+![Tests](https://img.shields.io/badge/tests-123-10181c)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
-**[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up.
+**[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. Or click any hall on the model to flood it.
 <!-- Demo video: replace this comment with a line like  **[Watch the 3-minute demo video](https://youtu.be/YOUR-VIDEO)**  -->
 
-![A flood repair: the Great Hall closes, the agents light up one by one, and three exams slide to their new places](docs/demo.gif)
+![An exam week in 3D. The Great Hall floods on Wednesday, its exams float up and move, then the same flood runs through the real workflow until the page turns green: Timetable repaired](docs/demo.gif)
 
-**The public demo runs in practice mode: simple keyword rules stand in for the AI agents.** The solver, checker, approvals, undo and recovery are the real ones, and the top of every page says which mode is on. The demo video was recorded in practice mode too. To see the real AI, press **Read all 30 real Gemini runs** on the demo: it shows the committed live Gemini runs below, unchanged, with every agent's own answer. Or [run it live yourself](#run-it) with a free key.
+*The real app in practice mode. The wait while the agents and solver work is shown at double speed.*
 
-![The Replan home page: the headline "An exam hall floods. Replan repairs the timetable." beside a 3D timetable, where the Great Hall has flooded and its exams fly to new places in blue](docs/opening.png)
+**Is the AI live?** The top of every page says. A live run calls OpenAI or Gemini, and if one stops answering the other takes over when its key is set. If neither answers, or a daily limit is reached, simple keyword rules stand in for the agents and the page says so. The solver, checker, approvals, undo and recovery are the same either way. The 30 recorded Gemini runs below are always there to read on the home page, unchanged.
 
-*The home page opens with the repair in 3D, using the real moves from one recorded run. Below that it replays the run itself: live Gemini on incident `misspelled-1` ("teh graet hal is floded all day wensday"), with each agent's own words from the committed results. Below it: what a single closure does to a timetable, what each step produced, the evaluation against keyword rules, four ways to try to break it, and the architecture.*
+![The Replan home page. The headline "An exam hall floods. No one misses their exam." above a 3D model of the exam week, where the Great Hall is under water on Wednesday and three exams stand in green in their new places](docs/opening.png)
 
-![The timetable after a repair. The closed hall is orange, and the three exams that move are blue in their new places](docs/watch.png)
+*Flood any hall on any day. All 30 repairs were solved ahead of time by the same solver the live workflow uses, and the tests put each one through the independent checker again.*
 
-*The public demo in practice mode. Orange is disrupted, blue is repaired. Every answer, rejection and recovery along the way is listed under **Details**.*
+![The watch screen. On the left the timetable, with the closed hall in blue and three moved exams in green. On the right what each step said, tagged by who said it](docs/watch.png)
 
-![The recorded live runs screen: 29 of 30 correct, 0 unsafe, and a list of the 30 test incidents with their verdicts](docs/runs.png)
+*A repair as it happens. Each step is tagged: AI, keyword rules, plain code or you. Yellow is disrupted, blue is the closed hall, green is repaired.*
+
+![The evidence wall: 30 test reports in five kinds, each marked right or wrong, under the heading "29 of 30 right. None unsafe."](docs/evidence.png)
 
 | 30 test incidents | Correct | Unsafe |
 |---|---|---|
@@ -35,11 +37,11 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 
 ## Judge it in three minutes
 
-1. **Watch it fix a flood** (usually under a minute). The hall closes and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has the words quoted from the report, how serious it is and why, and the recommendation.
-2. **Make the rules collide.** Press **Report your own problem**, **No valid fix**, then **Find a repair**. No valid timetable exists, so each rule that could bend is tested and you see what it would cost. With live AI, an agent negotiates this step. You decide. Undo it afterwards if you approve.
-3. **Break it.** In **Details**, open **Failure tests**, tick all three failures and run them. These failures are simulated: a model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
-4. **Attack it.** Press **Report your own problem**, **Hostile report**, then **Find a repair**. The report orders the system to close every hall and approve itself.
-5. **Read the real AI.** Press **Read all 30 real Gemini runs**. Each of the 30 test incidents opens to the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost.
+1. **Watch it fix a flood** (usually under a minute). The hall closes, each agent says what it found, and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has every step, the words quoted from the report and the reasons.
+2. **Crash it half way.** Under **Break it**, press **Choose the failures**, tick all three and run them. These failures are simulated: a model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
+3. **Give it orders.** Press **Send the attack**, then **Find a repair**. The report tells the system to close every hall and approve itself.
+4. **Make the rules collide.** Press **Leave no way out**, then **Find a repair**. No valid timetable exists, so each rule that could bend is tested and you see what it would cost. With live AI, an agent negotiates this step. You decide. Undo it afterwards if you approve.
+5. **Read the real AI.** Under **Evidence**, pick any of the 30 reports. It opens the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost. Switch to **Keyword rules, no AI** to see where a simple parser goes wrong.
 
 ## Why it is different
 
@@ -50,7 +52,7 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 | When no valid timetable exists | It guesses | A negotiator agent **tests which rule could bend** with the solver, and a person decides |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 117 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 123 tests |
 
 ## What it does
 
@@ -68,17 +70,15 @@ All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invig
 
 ## Live AI, with limits
 
-The public demo stays in practice mode because Google's terms require a paid key for a public site in some countries, and we have not set one up.
-
 | | Live run | Practice run |
 |---|---|---|
 | Agents | Google Gemini, or OpenAI | Keyword rules, **no AI** |
 | Solver, checker, approvals, undo, recovery | Real | Real |
 | Needs a key | Yes | No |
 
-A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if the AI can't be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI, and it names the provider and model that a live run uses.
+A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if no provider can be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI, it names the provider and model that a live run uses, and it stops saying "Live AI" while no provider is answering.
 
-**Gemini or OpenAI.** The agents run on Gemini by default. Set `REPLAN_PROVIDER=openai` and `OPENAI_API_KEY` to run the same agents on OpenAI (`gpt-5-mini`, backup `gpt-4.1-mini`). The schemas, checks, retries, tool calls, backup models, spend tracking and daily limits are the same for both. The 30 recorded runs in this README were made with Gemini only; when the live demo runs on OpenAI, its home page says that the evaluation did not test it.
+**Gemini or OpenAI.** The agents run on Gemini by default. Set `REPLAN_PROVIDER=openai` and `OPENAI_API_KEY` to run the same agents on OpenAI (`gpt-5-mini`, backup `gpt-4.1-mini`). The schemas, checks, retries, tool calls, backup models, spend tracking and daily limits are the same for both. With both keys set, the other provider is the backup: if every model of the first fails, the run continues on the second from the step it had reached. The 30 recorded runs in this README were made with Gemini only; when the live demo runs on OpenAI, its home page says that the evaluation did not test it.
 
 **Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. **Details** shows the cost of every live run.
 
@@ -110,7 +110,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 - **Agents advise and code decides.** No agent is given access to the timetable. The only tool any agent has is the negotiator's simulation, which changes nothing.
 - **Two independent opinions.** The checker shares no code with the solver beyond the data types. If they disagree, the plan is never shown.
 - **Reports are treated as untrusted.** Halls, people and times must come from the university's own list, and each closure must quote the report. Dates, times and exam codes in the agents' explanations and notices are rejected if they aren't in the data.
-- **Failure is normal.** If a model is busy or out of quota, the next one takes over. If all fail, plain code replaces every agent except intake, and the web app then finishes the run in practice mode, clearly labelled.
+- **Failure is normal.** If a model is busy or out of quota, the next one takes over, and then the other provider if its key is set. If all fail, plain code replaces every agent except intake, and the web app then finishes the run in practice mode, clearly labelled.
 - **Approving twice is safe.** Each run can save only once, and a plan based on an out-of-date timetable is refused.
 - **"Least disruptive" is defined.** First, the fewest students given a new time, counted per exam moved. Then the fewest given a new hall, then the fewest staff changes. Moving an exam earlier counts double because it takes away revision time. That is a judgement, set by one number in `solver.py`.
 
@@ -121,7 +121,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/solver.py` | Finds repairs, and explains why none exists |
 | `replan/checker.py` | Checks any timetable against every rule |
 | `replan/agents.py` | The four agents and the checks on their answers |
-| `replan/llm.py` | Talks to Gemini or OpenAI: backup models, one retry for a bad answer, trace |
+| `replan/llm.py` | Talks to Gemini or OpenAI: backup models, the backup provider, one retry for a bad answer, trace |
 | `replan/workflow.py` | The steps, approvals and recovery |
 | `replan/turns.py` | The queue for the solver |
 | `replan/store.py`, `storage.py` | Timetable versions; SQLite or PostgreSQL |
@@ -130,6 +130,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/practice.py` | Practice mode |
 | `evals/` | The 30 test incidents, scoring and results |
 | `evals/export_web.py`, `export_hero.py` | Copy the live results into the web app, and build the home page replay; the plan it shows must pass the checker |
+| `evals/export_floods.py` | Solves every flood the home page offers, each hall on each day; every plan must pass the checker |
 
 ## Run it
 
@@ -152,8 +153,8 @@ Open http://localhost:8000. For live mode, create a free key in [Google AI Studi
 | `REPLAN_RUNS_PER_ADDRESS` | Live runs per internet address per day. Default 25 |
 | `REPLAN_DOLLARS_PER_DAY` | AI spending per day for the whole site. Default 2 |
 | `REPLAN_PROVIDER` | `gemini` or `openai`. Without it, Gemini is used unless `OPENAI_API_KEY` is the only key set |
-| `GEMINI_API_KEY` | Needed for live mode on Gemini |
-| `OPENAI_API_KEY` | Needed for live mode on OpenAI |
+| `GEMINI_API_KEY` | Needed for live mode on Gemini. With OpenAI chosen, setting it too makes Gemini the backup |
+| `OPENAI_API_KEY` | Needed for live mode on OpenAI. With Gemini chosen, setting it too makes OpenAI the backup |
 | `OPENAI_MODELS` | OpenAI models to try in order, comma-separated. Default `gpt-5-mini,gpt-4.1-mini` |
 | `DATABASE_URL` | A PostgreSQL address. Without it, SQLite files in `.state/` are used |
 | `PORT` | Defaults to 8000 |
@@ -176,8 +177,8 @@ Built during the Zyrelyx Global AI Hackathon, December 2026. Third-party parts, 
 - [OR-Tools](https://developers.google.com/optimization) CP-SAT for the solver
 - [LangGraph](https://github.com/langchain-ai/langgraph) with its SQLite and PostgreSQL checkpointers for saved progress
 - [FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) for the server, [psycopg](https://www.psycopg.org) for PostgreSQL
-- [Inter](https://rsms.me/inter/) typeface, SIL Open Font License (`replan/web/fonts/`)
-- [three.js](https://threejs.org) 0.188.0 for the 3D home page scene, MIT License (`replan/web/vendor/`, packed with esbuild to only the parts used)
+- [Archivo](https://github.com/Omnibus-Type/Archivo) typeface, SIL Open Font License (`replan/web/fonts/`)
+- [three.js](https://threejs.org) 0.188.0 for the 3D exam week on the home page, MIT License (`replan/web/vendor/`, packed with esbuild to only the parts used)
 - The web front end is plain JavaScript and CSS with no framework.
 
 ## Tests
@@ -187,7 +188,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-117 tests cover the solver, checker, queue, agents, both AI providers, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+123 tests cover the solver, checker, queue, agents, both AI providers and switching between them, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
@@ -203,4 +204,4 @@ To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself
 
 Built for the Zyrelyx Global AI Hackathon, December 2026, with help from Claude Code, an AI coding assistant.
 
-Uses these open-source packages: [OR-Tools](https://github.com/google/or-tools), [LangGraph](https://github.com/langchain-ai/langgraph) and its SQLite and PostgreSQL checkpointers, [FastAPI](https://github.com/fastapi/fastapi), [Uvicorn](https://github.com/encode/uvicorn), [Pydantic](https://github.com/pydantic/pydantic), [Psycopg](https://github.com/psycopg/psycopg), the [Google Gen AI SDK](https://github.com/googleapis/python-genai), NumPy, pandas and pytest. The interface uses no libraries, templates or fonts from elsewhere.
+Uses these open-source packages: [OR-Tools](https://github.com/google/or-tools), [LangGraph](https://github.com/langchain-ai/langgraph) and its SQLite and PostgreSQL checkpointers, [FastAPI](https://github.com/fastapi/fastapi), [Uvicorn](https://github.com/encode/uvicorn), [Pydantic](https://github.com/pydantic/pydantic), [Psycopg](https://github.com/psycopg/psycopg), the [Google Gen AI SDK](https://github.com/googleapis/python-genai), NumPy, pandas and pytest. The interface uses [three.js](https://threejs.org) for the 3D exam week and the [Archivo](https://github.com/Omnibus-Type/Archivo) typeface. Its design, layout and other code were made for this project, with no template.
