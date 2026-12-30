@@ -91,3 +91,10 @@ button:disabled { cursor: default; opacity: .45; }
   #screen footer > .main { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .busy h2::after, .loading::before { animation-duration: 4s; } }
+
+/* The landing page's sections, in the bar along the top */
+#site-nav { display: none; align-items: center; gap: 2px; margin-left: var(--s3); }
+body[data-screen="start"] #site-nav { display: flex; }
+#site-nav button, #site-nav a { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #b9c2d3; text-decoration: none; display: inline-flex; align-items: center; }
+#site-nav button:hover, #site-nav a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+@media (max-width: 1100px) { #site-nav { display: none !important; } }
