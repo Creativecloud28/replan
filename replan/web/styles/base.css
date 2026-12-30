@@ -32,7 +32,7 @@ button:disabled { cursor: default; opacity: .45; }
 .busy h2::after { content: ""; display: inline-block; width: .5em; height: .5em; margin-left: .4em; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: turn .8s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
 
-#toast { position: fixed; z-index: 10; left: 50%; bottom: var(--s3); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--s2)); padding: var(--s2) var(--s3); border-radius: 8px; background: var(--ink); color: #fff; }
+#toast { pointer-events: none; position: fixed; z-index: 10; left: 50%; bottom: var(--s3); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--s2)); padding: var(--s2) var(--s3); border-radius: 8px; background: var(--ink); color: #fff; }
 
 @media (max-width: 760px) {
   .progress { margin-left: 0; }

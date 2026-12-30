@@ -55,6 +55,7 @@ function go(name, { push = true } = {}) {
     if (push && screen) history.pushState({ screen: name }, "");
     else history.replaceState({ screen: name }, "");
     screen = name;
+    $("toast").hidden = true; // a message about the last screen must not cover this one
     shown = "";
     scrollTo(0, 0);
   }
