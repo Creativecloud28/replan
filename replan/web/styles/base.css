@@ -25,9 +25,16 @@ pre { margin: 0; font: 12.5px/1.55 var(--mono); }
 
 /* The bar along the top */
 .top { --bar: var(--caution); --on: var(--ink); position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s3); min-height: 60px; padding: 0 var(--margin); background: var(--bar); color: var(--on); transition: background .5s, color .5s; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 780; font-stretch: var(--wide); letter-spacing: -.02em; }
+.brand { font: 400 25px/1 var(--display); }
 .brand button { display: flex; align-items: center; gap: 10px; }
-.brand svg { width: 32px; height: 30px; flex: none; }
+.brand svg { width: 33px; height: 36px; flex: none; overflow: visible; }
+/* A P for plan. One block moves, and it is an R for Replan. */
+.logo-p { fill: var(--on); fill-rule: evenodd; transition: fill .5s; }
+.logo-leg { fill: var(--leg, var(--water-deep)); transform-box: fill-box; transform-origin: 50% 100%; transition: fill .5s; animation: hop .9s .5s backwards; }
+.brand button:hover .logo-leg { animation: hop-again .9s; }
+@keyframes hop { from { transform: translate(70%, -290%) rotate(-32deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  55% { transform: none; animation-timing-function: ease-out; } 74% { transform: translateY(-34%) rotate(7deg); animation-timing-function: ease-in; } to { transform: none; } }
+@keyframes hop-again { 40% { transform: translate(46%, -90%) rotate(-24deg); animation-timing-function: ease-in; } 72% { transform: none; } 84% { transform: translateY(-18%); } }
 #mode { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-4); font-weight: 600; white-space: nowrap; }
 #mode::before { content: ""; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--on); }
 #mode[data-mode="live"]::before { background: var(--safe); box-shadow: 0 0 0 2px var(--sheet); }
@@ -49,7 +56,7 @@ body[data-screen="start"] #site-nav { display: flex; }
 .progress .count { display: none; }
 
 #screen { flex: 1; width: 100%; padding: var(--s4) var(--margin) var(--s5); }
-#screen h2 { font-size: var(--text-1); line-height: 1.04; font-weight: 740; font-stretch: var(--wide); letter-spacing: -.025em; max-width: 22ch; text-wrap: balance; }
+#screen h2 { font: 400 var(--text-1)/1.08 var(--display); letter-spacing: -.005em; max-width: 24ch; text-wrap: balance; }
 #screen h3 { font-size: var(--text-2); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
 #screen header p { max-width: 62ch; margin-top: 14px; color: var(--soft); text-wrap: pretty; }
 #screen footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -74,4 +81,4 @@ body[data-screen="start"] #site-nav { display: flex; }
   #screen { padding-top: var(--s3); }
   #screen footer > .main { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .busy h2::after { animation-duration: 4s; } .main::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .flood, .logo-leg, .brand button:hover .logo-leg { animation: none; } .busy h2::after { animation-duration: 4s; } .main::after { transition: none; } }

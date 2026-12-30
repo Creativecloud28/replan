@@ -6,8 +6,17 @@
 
 /* The flood */
 .start > .hero { display: flex; flex-direction: column; min-height: calc(100svh - 60px); padding-top: clamp(14px, 2.6vh, 40px); padding-bottom: var(--s3); background: var(--caution); }
-#screen .hero h2 { max-width: none; font-size: var(--text-0); line-height: .96; font-weight: 800; letter-spacing: -.035em; }
-#screen .hero h2 span, .arch h2 span { display: block; }
+#screen .hero h2 { max-width: none; font-size: var(--text-0); line-height: .98; letter-spacing: -.012em; }
+/* Water stands inside the letters of "floods": two waves, clipped to the text, over solid ink. */
+.flood { display: inline-block; padding: .1em .06em 0 0; margin: -.1em -.06em 0 0; color: transparent; --level: .5em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 12Q25-6 50 12T100 12 150 12 200 12V200H0z' fill='%230a6ba3'/%3E%3C/svg%3E") 0 var(--level) / 1.5em 1.5em repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 12Q25-6 50 12T100 12 150 12 200 12V200H0z' fill='%231597d6'/%3E%3C/svg%3E") .5em calc(var(--level) - .07em) / 1.9em 1.5em repeat-x,
+    linear-gradient(var(--ink), var(--ink));
+  -webkit-background-clip: text; background-clip: text;
+  animation: wave 5s linear infinite, rise 2.4s .3s var(--glide) backwards; }
+@keyframes wave { to { background-position-x: 1.5em, -1.4em, 0; } }
+@keyframes rise { from { background-position-y: 1.2em, 1.2em, 0; } }
+#screen .hero h2 > span, .arch h2 span { display: block; }
 .hero-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px var(--s5); margin-top: clamp(14px, 2.2vh, 26px); }
 .hero-side > p { max-width: 56ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.42; font-weight: 480; text-wrap: pretty; }
 .status { margin-top: 10px; font-size: var(--text-4); line-height: 1.45; font-weight: 520; }
@@ -27,7 +36,7 @@
 
 /* A real run */
 .run-section { background: var(--sheet); padding-bottom: var(--s6) !important; }
-#screen h2.typo { max-width: 20ch; font-size: clamp(32px, calc(14px + 3.9vw), 78px); line-height: 1; font-weight: 300; font-stretch: 100%; letter-spacing: -.03em; }
+#screen h2.typo { max-width: 20ch; font: 300 clamp(32px, calc(14px + 3.9vw), 78px)/1 var(--font); letter-spacing: -.03em; }
 .replay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: var(--s4) var(--s5); margin-top: var(--s4); align-items: start; }
 .rp-log { min-height: 660px; }
 .rp-side { position: sticky; top: 84px; display: grid; gap: var(--s2); }
@@ -66,7 +75,7 @@
 .break li p { max-width: 60ch; color: var(--ink-2); }
 
 .site-foot { display: block !important; padding: var(--s5) var(--margin) var(--s4); background: var(--ink); color: #fff; }
-.foot-say { max-width: 18ch; margin-bottom: var(--s3); font-size: var(--text-1); line-height: 1.05; font-weight: 740; font-stretch: var(--wide); letter-spacing: -.025em; text-wrap: balance; }
+.foot-say { max-width: 18ch; margin-bottom: var(--s3); font: 400 var(--text-1)/1.08 var(--display); text-wrap: balance; }
 .site-foot .main { background: var(--caution); color: var(--ink); }
 .site-foot .main:hover:not(:disabled) { background: #fff; }
 .foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px var(--s4); margin-top: var(--s5); font-size: 15px; color: #c3cfd4; }

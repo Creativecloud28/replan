@@ -177,7 +177,7 @@ Built during the Zyrelyx Global AI Hackathon, December 2026. Third-party parts, 
 - [OR-Tools](https://developers.google.com/optimization) CP-SAT for the solver
 - [LangGraph](https://github.com/langchain-ai/langgraph) with its SQLite and PostgreSQL checkpointers for saved progress
 - [FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) for the server, [psycopg](https://www.psycopg.org) for PostgreSQL
-- [Archivo](https://github.com/Omnibus-Type/Archivo) typeface, SIL Open Font License (`replan/web/fonts/`)
+- [Boldonse](https://github.com/googlefonts/boldonse) and [Archivo](https://github.com/Omnibus-Type/Archivo) typefaces, SIL Open Font License (`replan/web/fonts/`)
 - [three.js](https://threejs.org) 0.188.0 for the 3D exam week on the home page, MIT License (`replan/web/vendor/`, packed with esbuild to only the parts used)
 - The web front end is plain JavaScript and CSS with no framework.
 
@@ -204,4 +204,4 @@ To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself
 
 Built for the Zyrelyx Global AI Hackathon, December 2026, with help from Claude Code, an AI coding assistant.
 
-Uses these open-source packages: [OR-Tools](https://github.com/google/or-tools), [LangGraph](https://github.com/langchain-ai/langgraph) and its SQLite and PostgreSQL checkpointers, [FastAPI](https://github.com/fastapi/fastapi), [Uvicorn](https://github.com/encode/uvicorn), [Pydantic](https://github.com/pydantic/pydantic), [Psycopg](https://github.com/psycopg/psycopg), the [Google Gen AI SDK](https://github.com/googleapis/python-genai), NumPy, pandas and pytest. The interface uses [three.js](https://threejs.org) for the 3D exam week and the [Archivo](https://github.com/Omnibus-Type/Archivo) typeface. Its design, layout and other code were made for this project, with no template.
+Uses these open-source packages: [OR-Tools](https://github.com/google/or-tools), [LangGraph](https://github.com/langchain-ai/langgraph) and its SQLite and PostgreSQL checkpointers, [FastAPI](https://github.com/fastapi/fastapi), [Uvicorn](https://github.com/encode/uvicorn), [Pydantic](https://github.com/pydantic/pydantic), [Psycopg](https://github.com/psycopg/psycopg), the [Google Gen AI SDK](https://github.com/googleapis/python-genai), NumPy, pandas and pytest. The interface uses [three.js](https://threejs.org) for the 3D exam week and the [Boldonse](https://github.com/googlefonts/boldonse) and [Archivo](https://github.com/Omnibus-Type/Archivo) typefaces. Its design, layout and other code were made for this project, with no template.

@@ -100,7 +100,7 @@ export function startScreen({ world, hero, runs, floods, note, fixed, onWatch, o
   return h("div", { className: "start" },
     h("section", { className: "hero" },
       h("div", { className: "hero-top" },
-        h("h2", {}, h("span", {}, "An exam hall floods. "), h("span", {}, "No one misses their exam.")),
+        h("h2", {}, h("span", {}, "An exam hall ", h("span", { className: "flood" }, "floods"), ". "), h("span", {}, "No one misses their exam.")),
         h("div", { className: "hero-side" },
           h("p", {}, "Replan reads a plain-English report, finds every exam a new hall and time with no clashes, and changes nothing until you approve."),
           h("div", {}, h("div", { className: "acts" }, mainButton(watchLabel, onWatch), link("Report your own problem", onReport)),
