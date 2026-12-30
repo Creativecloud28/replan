@@ -433,6 +433,11 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
         except ValueError as error:
             raise HTTPException(409, str(error)) from None
 
+    @app.get("/api/history")
+    def sealed_history(who: Who = None) -> list[dict]:
+        """Every version with its seal, for the page to check. No verdict is sent: the browser works it out."""
+        return visitor(who).store.records()
+
     @app.get("/health")
     def health() -> dict:
         return {"ok": True, "mode": mode, "provider": brain["provider"]}
