@@ -41,6 +41,7 @@ TIMED_OUT_DOLLARS = 0.02
 
 MAX_TOKENS = 16_000
 MAX_REPAIRS = 1  # second chances after an unusable answer
+MISREADINGS = {"wrong_day", "wrong_hall", "left_out", "one_too_many"}  # mistakes a failure test can plant in a reading
 MAX_TOOL_CALLS = 6
 SHOWN = 1500  # characters of a rejected answer kept for the trace
 TIMEOUT_MS = 20_000
@@ -195,8 +196,12 @@ class Gemini:
         thinking: str = "medium",
         tools: Sequence[Tool] = (),
         validate: Callable[[T], None] | None = None,
+        spoil: Callable[[T, str], T | None] | None = None,
     ) -> tuple[T, list[dict]]:
-        """Return (answer, trace). `validate` raises ValueError to reject an answer."""
+        """Return (answer, trace). `validate` raises ValueError to reject an answer.
+
+        `spoil` plants the misreading a failure test asks for, or returns None if this answer can't take it.
+        """
         trace: list[dict] = []
         carried, self._carried = self._carried, []
         try:
@@ -204,7 +209,11 @@ class Gemini:
         except AgentUnavailable as error:
             error.trace = [*carried, *trace]
             raise
-        # Exactly what the agent concluded, after every check. Nothing here is reworded.
+        for kind in sorted(self._faults & MISREADINGS) if spoil else ():
+            if (wrong := spoil(answer, kind)) is not None and self._fault(kind):
+                answer = wrong
+                trace.append(self.event(agent, "misread", kind=kind, simulated=True))
+        # Exactly what the agent concluded, after every check. Nothing here is reworded, unless a test planted a mistake.
         trace.append(self.event(
             agent, "answer", answer=answer.model_dump(),
             recovered_from=sorted({e["event"] for e in trace} & {"rejected", "model_failed"})))
@@ -237,7 +246,7 @@ class Gemini:
         # Each turn is either a tool round, a repair, or the final answer.
         for _ in range(MAX_TOOL_CALLS + MAX_REPAIRS + 2):
             # Not during intake, so that there is saved progress to come back to.
-            if agent != "intake" and self._fault("crash"):
+            if agent not in ("intake", "reviewer") and self._fault("crash"):
                 raise SimulatedCrash
             if self._fault("timeout"):
                 raise _ModelFailed("timed out", simulated=True)

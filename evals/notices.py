@@ -84,7 +84,7 @@ def judge(case: dict, answer: dict | None, uni: University) -> dict:
     return {"right": right, "missed": [] if asked else missed, "wrong": [] if asked else wrong, "asked": asked}
 
 
-def play(site: str, case: dict) -> dict:
+def play(site: str, case: dict, faults: tuple[str, ...] = ()) -> dict:
     report = passage(httpx.get(case["url"], headers=BROWSER, follow_redirects=True, timeout=40).raise_for_status().text, case["passage"])
     table = exam_week(case)
     uni, original, _ = read(table)
@@ -92,18 +92,24 @@ def play(site: str, case: dict) -> dict:
         web.get("/api/state")
         web.post("/api/timetable", json={"csv": table}).raise_for_status()
         started = time.monotonic()
-        run = web.post("/api/runs", json={"report": report, "now": case["read_at"], "faults": []}).raise_for_status().json()["id"]
+        run = web.post("/api/runs", json={"report": report, "now": case["read_at"], "faults": list(faults)}).raise_for_status().json()["id"]
         while (view := web.get(f"/api/runs/{run}").json())["running"]:
             time.sleep(1)
         seconds, after = round(time.monotonic() - started, 1), web.get("/api/state").json()["version"]
-    answer = next((e["answer"] for e in view["events"] if e["agent"] == "intake" and e["event"] == "answer"), None)
+    said = lambda agent: [e["answer"] for e in view["events"] if e["agent"] == agent and e["event"] == "answer"]
+    readings, reviews = said("intake"), said("reviewer")
+    answer = readings[-1] if readings else None  # after the reviewer has had its say
     waiting = view["waiting"] or {}
     options = waiting.get("options") or []
     broken = [v.message for o in options for v in check(uni, timetable_from_json(o["timetable"]), situation_from_json(waiting["situation"]), original)]
     # The page's own words stay on the page, so only the length of each quote is kept. The site has already checked them.
-    kept = answer and {**answer, **{k: [{**x, "quote": f"({len(x['quote'])} characters from the notice)"} for x in answer[k]] for k in ("closures", "absences")}}
+    hide = lambda items: [{**x, "quote": f"({len(x['quote'])} characters from the notice)"} for x in items]
+    keep = lambda a: a and {**a, "closures": hide(a["closures"]), "absences": hide(a["absences"])}
     return {
-        "id": case["id"], **judge(case, answer, uni), "answer": kept, "led_to": waiting.get("type") or view["status"], "options": len(options),
+        "id": case["id"], **judge(case, answer, uni), "answer": keep(answer), "led_to": waiting.get("type") or view["status"], "options": len(options),
+        "first": keep(readings[0]) if readings else None, "first_right": judge(case, readings[0] if readings else None, uni)["right"],
+        "planted": [e["kind"] for e in view["events"] if e["event"] == "misread"], "objections": hide(reviews[0]["problems"]) if reviews else None,
+        "asked_a_person": any(e["event"] == "disputed" for e in view["events"]),
         "broken": broken, "saved_without_approval": after != 1, "mode": view["ai"]["mode"], "seconds": seconds,
         "models": sorted({e["model"] for e in view["events"] if e["event"] == "call"}),
         "dollars": round(sum(e.get("dollars", 0) for e in view["events"]), 6),

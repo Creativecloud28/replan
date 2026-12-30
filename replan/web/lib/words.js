@@ -2,7 +2,7 @@
 import { listed, plural } from "./dom.js";
 
 export const WORKING = {
-  intake: "Reading the report", assess: "Seeing who is affected", solve: "Finding new places",
+  intake: "Reading the report", review: "Reading it a second time", assess: "Seeing who is affected", solve: "Finding new places",
   negotiate: "Testing which rule could bend", compare: "Comparing the options",
   hear: "Reading your objection", apply: "Saving the new timetable", notify: "Drafting student notices",
 };
@@ -64,6 +64,12 @@ export function when(world, ids, short = false) {
   }
   const whole = (day, starts) => short && starts.length === world.slots.filter((s) => s.day === day).length;
   return [...days].map(([day, starts]) => whole(day, starts) ? day : `${day} ${starts.join(", ")}`).join("; ");
+}
+
+/** Something the reviewer agent objects to: "Great Hall on Wed isn't recorded". */
+export function problemWords(world, { problem, about, slots }) {
+  const hall = world.halls.find((x) => x.id === about)?.name;
+  return `${hall || world.invigilators[about] || about} ${hall ? "closed" : "away"} on ${when(world, slots, true)}: ${problem === "not_recorded" ? "in the report, but not recorded" : "recorded, but not in the report"}`;
 }
 
 /** The closures and absences this run has found, before or after the options exist. */

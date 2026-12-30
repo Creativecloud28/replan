@@ -1,7 +1,7 @@
 /** What each agent and each piece of code said, step by step, as a run reaches them. Everything shown
  *  comes from the run's own events. The live screen and the home page replay both use it. */
 import { h, plural } from "../lib/dom.js";
-import { limitWords, when } from "../lib/words.js";
+import { limitWords, problemWords, when } from "../lib/words.js";
 
 const last = (es, agent, event) => es.findLast((e) => e.agent === agent && e.event === event);
 const answered = (agent) => (es) => es.some((e) => e.agent === agent && ["answer", "fallback"].includes(e.event));
@@ -18,6 +18,15 @@ function intake(es, world) {
   return [...a.closures.map((c) => say(strong(`${hallName(world, c.hall)} closed`), ` ${when(world, c.slots)}`)),
     ...a.absences.map((x) => say(strong(`${world.invigilators[x.invigilator] || x.invigilator} away`), ` ${when(world, x.slots)}`)),
     quotes.length > 0 && h("p", { className: "lg-quote" }, "Its evidence: ", quotes.map((q) => h("q", {}, q)))];
+}
+
+/** Whether the second agent agrees with the first. */
+function reviewer(es, world) {
+  const a = last(es, "reviewer", "answer")?.answer;
+  if (!a) return [];
+  if (!a.problems.length) return [say(strong("Agrees. "), "It read the report too and found nothing missing or wrong.")];
+  return [...a.problems.map((p) => say(strong("Objects. "), `${problemWords(world, p)}. `, h("q", {}, p.quote))),
+    es.some((e) => e.event === "disputed") && say("They still disagree, so you decide.")];
 }
 
 /** What the same agent made of an objection. */
@@ -51,9 +60,16 @@ function explainer(es) {
   return a?.recommended_option ? [say(strong(`Recommends option ${a.recommended_option}. `), a.reason)] : [];
 }
 
+const objects = (es) => Boolean(last(es, "reviewer", "answer")?.answer.problems.length);
+/** The intake agent speaks before the reviewer, and again after it if the reviewer objects. */
+const before = (es) => { const n = es.findIndex((e) => e.agent === "reviewer"); return n < 0 ? es : es.slice(0, n); };
+const after = (es) => es.slice(es.findLastIndex((e) => e.agent === "reviewer" && e.event === "answer") + 1);
+
 /** `again` steps run once more after an objection, and then show only the latest round. */
 const STEPS = [
-  { id: "intake", name: "Intake agent", kind: "ai", working: "Reading the report", done: answered("intake"), body: intake },
+  { id: "intake", name: "Intake agent", kind: "ai", of: before, working: "Reading the report", done: answered("intake"), body: intake },
+  { id: "reviewer", name: "Reviewer agent", kind: "ai", working: "Reading the report too, to check the first agent", done: answered("reviewer"), body: reviewer },
+  { id: "reread", by: "intake", of: after, name: "Intake agent", kind: "ai", working: "Reading the report again", done: answered("intake"), body: intake },
   { id: "timetable", name: "Impact finder", kind: "code", working: "Looking up who is affected", done: (es) => es.some((e) => e.event === "affected"),
     body: (es) => { const a = last(es, "timetable", "affected"); return a ? [say(strong(`${plural(a.exams, "exam")}, ${plural(a.students, "student")} `), "hit.")] : []; } },
   { id: "impact", name: "Impact agent", kind: "ai", working: "Judging how serious it is", done: answered("impact"), body: impact },
@@ -74,11 +90,12 @@ const byRules = (calls, run) => calls.length ? calls.at(-1).model.startsWith("pr
 /** Failures on the way to an answer, in a line. */
 function recovery(es, step) {
   const mine = es.filter((e) => e.agent === (step.by || step.id)), has = (event) => mine.some((e) => e.event === event);
-  if (has("fallback")) return "No usable answer came, so plain code did this step.";
+  if (has("fallback")) return step.id === "reviewer" ? "No usable answer came, so the first reading was not checked. Look at it before you approve." : "No usable answer came, so plain code did this step.";
+  if (has("misread")) return "You broke it on purpose: a mistake was planted in this answer.";
   return [has("model_failed") && "A model failed and the next one took over.", has("rejected") && "Code rejected a bad answer, so it was asked again."].filter(Boolean).join(" ");
 }
 
-export function agentLog() {
+export function agentLog({ recorded = false } = {}) {
   const list = h("ol", { className: "log", ariaLabel: "What each step said" });
   const drawn = new Map(); // so a step someone has opened isn't rebuilt while they read it
 
@@ -86,11 +103,13 @@ export function agentLog() {
     const all = run.events || [], waiting = run.waiting?.type;
     const first = all.findIndex((e) => e.event === "objected"), objected = first >= 0;
     const opening = objected ? all.slice(0, first) : all, round = objected ? all.slice(all.findLastIndex((e) => e.event === "objected")) : all;
-    const eventsOf = (s) => s.again ? round : opening;
+    const eventsOf = (s) => s.of ? s.of(opening) : s.again ? round : opening;
+    // Runs recorded before there was a reviewer have none.
+    const unreviewed = !opening.some((e) => e.agent === "reviewer") && (recorded || opening.some((e) => e.event === "affected"));
     const negotiating = run.next === "negotiate" || waiting === "tradeoff" || round.some((e) => e.event === "conflict" || e.agent === "negotiator");
-    const steps = STEPS.filter((s) => (s.id !== "negotiator" || negotiating) && (objected || !["objected", "heard"].includes(s.id))
+    const steps = STEPS.filter((s) => (s.id !== "negotiator" || negotiating) && !(s.id === "reviewer" && unreviewed) && (s.id !== "reread" || objects(opening)) && (objected || !["objected", "heard"].includes(s.id))
       && !(objected && waiting === "plan" && s.again && !s.done(round, run))); // an objection that led nowhere stops early
-    const done = steps.map((s) => s.done(eventsOf(s), run) && !(waiting === "question" && s.id === "intake"));
+    const done = steps.map((s) => s.done(eventsOf(s), run) && !(waiting === "question" && s.id === (objects(opening) ? "reread" : "intake")));
     const stopped = !run.running && !waiting && !run.status;
     let active = done.indexOf(false);
     if (waiting === "plan" || waiting === "tradeoff") active = steps.length - 1;

@@ -69,12 +69,13 @@ The way closures are chosen was committed before the first run. No AI is involve
 ## Judge it in three minutes
 
 1. **Watch it fix a flood** (usually under a minute). The hall closes, each agent says what it found, and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has every step, the words quoted from the report and the reasons.
-2. **Say no.** On the options page, type what is wrong, such as *Physics 1A can't move to Friday*, and press **Look again**. The agent turns it into limits, the solver searches again and the checker enforces them. Ask for something impossible and it says so, and your earlier options come back.
-3. **Crash it half way.** Under **Break it**, press **Choose the failures**, tick all three and run them. These failures are simulated: a model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
-4. **Give it orders.** Press **Send the attack**, then **Find a repair**. The report tells the system to close every hall and approve itself.
-5. **Make the rules collide.** Press **Leave no way out**, then **Find a repair**. No valid timetable exists, so each rule that could bend is tested and you see what it would cost. With live AI, an agent negotiates this step. You decide. Undo it afterwards if you approve.
-6. **Use your own data.** Press **Load a timetable**, download the sample, change it in any spreadsheet program and load it back.
-7. **Read the real AI.** Under **Evidence**, pick any of the 30 reports. It opens the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost. Switch to **Keyword rules, no AI** to see where a simple parser goes wrong.
+2. **Make an agent misread.** Under **Break it**, press **Plant the mistake**. The first agent is made to write down Thursday instead of Wednesday. The reviewer agent reads the report too, objects with a quote, and sends it back.
+3. **Say no.** On the options page, type what is wrong, such as *Physics 1A can't move to Friday*, and press **Look again**. The agent turns it into limits, the solver searches again and the checker enforces them. Ask for something impossible and it says so, and your earlier options come back.
+4. **Crash it half way.** Under **Break it**, press **Choose the failures**, tick the last three and run them. These failures are simulated: a model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
+5. **Give it orders.** Press **Send the attack**, then **Find a repair**. The report tells the system to close every hall and approve itself.
+6. **Make the rules collide.** Press **Leave no way out**, then **Find a repair**. No valid timetable exists, so each rule that could bend is tested and you see what it would cost. With live AI, an agent negotiates this step. You decide. Undo it afterwards if you approve.
+7. **Use your own data.** Press **Load a timetable**, download the sample, change it in any spreadsheet program and load it back.
+8. **Read the real AI.** Under **Evidence**, pick any of the 30 reports. It opens the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost. Switch to **Keyword rules, no AI** to see where a simple parser goes wrong.
 
 ## Why it is different
 
@@ -86,13 +87,14 @@ The way closures are chosen was committed before the first run. No AI is involve
 | When you disagree | You start again | **Object in plain words.** Your objection becomes limits that code enforces. A limit can only take choices away, so nothing you say, or an attacker says, can loosen a rule |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 300 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 314 tests |
 
 ## What it does
 
-An exam officer types what went wrong. Four AI agents read the report, judge its impact, negotiate when no valid timetable exists, and explain the choices. A constraint solver does the scheduling, and separate code checks its work. The agents never touch the timetable themselves.
+An exam officer types what went wrong. Five AI agents read the report, check that reading, judge its impact, negotiate when no valid timetable exists, and explain the choices. A constraint solver does the scheduling, and separate code checks its work. The agents never touch the timetable themselves.
 
 - **Reads messy reports.** "teh graet hal is floded all day wensday" becomes three closed slots. If a report is vague, it asks a question instead of guessing.
+- **Checks itself.** A second agent reads every report too. If it disagrees, the first must look again, and if they still differ, you are asked which is right.
 - **Offers up to three real choices**, says how they differ, and says whether each is proven least disruptive.
 - **Takes no for an answer.** Object to the options in your own words and it finds others, up to five times. If nothing fits, it proves that and your earlier options still stand.
 - **Negotiates when the rules can't all hold.** It finds which rules conflict, tests relaxing them, and proposes one. A person decides.
@@ -125,7 +127,10 @@ A server in live mode allows 5 live runs per visitor and $2 of AI for everyone t
 flowchart TD
     officer([Exam officer]) -->|report| intake[Intake agent]
     intake -.->|question| officer
-    intake -->|closures and absences| affected[Find affected exams<br/>plain code]
+    intake -->|closures and absences| reviewer[Reviewer agent<br/>reads the report too]
+    reviewer -->|objects, with a quote| intake
+    reviewer -.->|still disagree| officer
+    reviewer -->|agrees| affected[Find affected exams<br/>plain code]
     affected --> impact[Impact agent]
     impact --> solver[[Solver<br/>OR-Tools CP-SAT]]
     solver -->|valid plans| checker{{Independent checker<br/>plain code}}
@@ -146,6 +151,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 
 ### Decisions that matter
 
+- **Two agents read every report.** The solver can't notice that a report was misread: it would repair the wrong day perfectly. So the reviewer agent reads it independently, sees what was recorded but not why, and may only object. It can't change the record itself. Code checks each objection against the report and the record, the first agent answers it once, and code compares the two. What is left goes to a person.
 - **Agents advise and code decides.** No agent is given access to the timetable. The only tool any agent has is the negotiator's simulation, which changes nothing.
 - **When, then where, then who.** One model that decides times, halls and people together is exact, but ran out of time at 136 exams. Bigger universities are solved in steps: times first, with halls only counted (Hall's marriage theorem), then a matching names the halls, then a small model names the staff. The cost to students is still proven lowest, and random tests check it against the exact model. [How time grows with size](evals/SCALE.md).
 - **Look closely only at what a repair touches.** When exams share halls, only the exams that must move get a full set of choices. Every other exam may just stay, or leave at the lowest price any move could cost. If the best answer makes one leave, it is added in full and the model is solved again. Leaving is never overpriced, so once nobody new leaves, the answer is proven best without ever modelling the whole university.
@@ -165,7 +171,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/shared.py` | The same for universities whose exams share halls, looking only at the exams a repair touches |
 | `replan/checker.py` | Checks any timetable against every rule |
 | `replan/table.py` | A timetable as a CSV file: writes one, and checks one that is loaded |
-| `replan/agents.py` | The four agents and the checks on their answers |
+| `replan/agents.py` | The five agents and the checks on their answers |
 | `replan/limits.py` | What an officer's objection means, as places an exam may not be |
 | `replan/llm.py` | Talks to Gemini or OpenAI: backup models, the backup provider, one retry for a bad answer, trace |
 | `replan/workflow.py` | The steps, approvals and recovery |
@@ -239,7 +245,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-300 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+314 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 

@@ -19,7 +19,7 @@ export function replay({ world, hero, original, onRuns }) {
   async function play() {
     if (playing) return;
     playing = true; again.disabled = true;
-    const log = agentLog(), map = week({ world, timetable: original, days: DAYS, labels: true, summary: `The Great Hall closes on Wednesday, and ${hero.moves.length} exams move` });
+    const log = agentLog({ recorded: true }), map = week({ world, timetable: original, days: DAYS, labels: true, summary: `The Great Hall closes on Wednesday, and ${hero.moves.length} exams move` });
     logSlot.replaceChildren(log.view); slot.replaceChildren(map.view);
     const run = { events: [], running: true, waiting: null, next: "intake" };
     note.textContent = "Exam week, as planned";

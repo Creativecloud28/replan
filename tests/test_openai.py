@@ -137,7 +137,7 @@ class ScriptedOpenAI:
     def __call__(self, request):
         body = json.loads(request.content)
         agent = body["messages"][0]["content"].split(" agent", 1)[0].rsplit(" ", 1)[-1]
-        planned = self.script[agent].pop(0)
+        planned = {"problems": []} if agent == "reviewer" else self.script[agent].pop(0)
         if callable(planned):
             planned = planned(json.loads(body["messages"][1]["content"]))
         if isinstance(planned, tuple):

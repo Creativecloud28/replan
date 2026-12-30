@@ -81,6 +81,26 @@ def _intake(data: dict) -> dict:
     }
 
 
+def _reviewer(data: dict) -> dict:
+    """The same keyword rules, so they only ever object to a mistake that a failure test planted."""
+    mine, theirs = _intake({k: v for k, v in data.items() if k != "recorded"}), data["recorded"]
+    if mine["question"]:
+        return {"problems": []}
+    pairs = lambda r: [(c["hall"], s) for c in r["closures"] for s in c["slots"]] + [(a["invigilator"], s) for a in r["absences"] for s in a["slots"]]
+    ids = [s["id"] for s in data["slots"]]
+    now = ids.index(data["current_slot"]) if data["current_slot"] in ids else len(ids)
+    quote = [*mine["closures"], *mine["absences"]][0]["quote"]
+    problems = []
+    for problem, some, others, why in (("not_recorded", pairs(mine), pairs(theirs), "The report names this and it isn't recorded."),
+                                       ("not_reported", pairs(theirs), pairs(mine), "This is recorded, but the report doesn't say it.")):
+        about: dict[str, list[str]] = {}
+        for who, slot in some:
+            if (who, slot) not in others and ids.index(slot) >= now:
+                about.setdefault(who, []).append(slot)
+        problems += [{"problem": problem, "about": who, "slots": slots, "quote": quote, "why": why} for who, slots in about.items()]
+    return {"problems": problems}
+
+
 def _impact(data: dict) -> dict:
     exams = sorted(data["affected_exams"], key=lambda e: (e["slots_from_now"], -e["students"]))
     students = data["distinct_students"]
@@ -124,7 +144,7 @@ def interaction(body: dict) -> dict:
     agent = re.match(r"You are the (\w+) agent", body["system_instruction"])[1]
     data = json.loads(body["input"][0]["content"][0]["text"])
     reply = _negotiator(data, body["input"]) if agent == "negotiator" else {
-        "intake": _intake, "impact": _impact, "explainer": _explainer}[agent](data)
+        "intake": _intake, "reviewer": _reviewer, "impact": _impact, "explainer": _explainer}[agent](data)
     if isinstance(reply, list):
         status = "requires_action"
         steps = [{"type": "function_call", "id": f"c{n}", "name": name, "arguments": args}
