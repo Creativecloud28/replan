@@ -4,7 +4,7 @@
 
 **[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up.
 
-**The public demo runs in practice mode: simple keyword rules stand in for the AI agents.** The solver, checker, approvals, undo and recovery are the real ones. The demo video and the results below use live Gemini, and you can [run it live yourself](#run-it) with a free key. The top of every page says which mode is on.
+**The public demo runs in practice mode: simple keyword rules stand in for the AI agents.** The solver, checker, approvals, undo and recovery are the real ones. The demo video shows practice mode too. The test results below are from live Gemini, and you can [run it live yourself](#run-it) with a free key. The top of every page says which mode is on.
 
 ![The timetable after a repair. The closed hall is orange, and the three exams that move are blue in their new places](docs/watch.png)
 
