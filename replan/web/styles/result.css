@@ -1,7 +1,8 @@
 /* Result: green once the timetable is repaired, the way a sign turns from a warning to all clear. */
 body[data-screen="result"]:has(.result.done) .top { --bar: var(--safe); --on: #fff; }
 .result { display: grid; gap: var(--s4); }
-.result.done > header { margin: calc(-1 * var(--s4)) calc(-1 * var(--margin)) 0; padding: var(--s4) var(--margin) calc(var(--s4) + 6px); background: var(--safe); color: #fff; }
+.result.done > header { margin: calc(-1 * var(--s4)) calc(-1 * var(--margin)) 0; padding: var(--s4) var(--margin) calc(var(--s4) + 6px); background: var(--safe); color: #fff; animation: all-clear .5s ease; }
+@keyframes all-clear { from { background: var(--caution); } }
 #screen .result.done h2 { font-size: var(--text-0); max-width: none; }
 #screen .result.done header p { color: #fff; font-size: 19px; font-weight: 520; }
 .result-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s4) var(--s5); align-items: start; }

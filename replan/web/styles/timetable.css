@@ -29,6 +29,9 @@
 .key .k-wet::before { background: var(--water); }
 .key .k-bad::before { background: var(--caution); }
 
+/* Laptops: the columns are narrow, so the codes are too. */
+@media (min-width: 861px) and (max-width: 1420px) { .exam { font-size: clamp(11.5px, .98vw, 14px); font-stretch: 72%; } .shut { font-size: 11px; font-stretch: 70%; } .cell { padding-inline: 2px; } .cell:has(.from) .exam.to { inset: 4px 2px; } }
+
 .days { display: none; }
 @media (max-width: 860px) {
   .watch { --shown: 2; --day: calc((100vw - 2 * var(--edge) - var(--hall) - 34px) / var(--shown)); }

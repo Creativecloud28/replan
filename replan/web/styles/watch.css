@@ -3,7 +3,7 @@ body[data-screen="watch"] { --margin: max(var(--edge), calc((100vw - 1560px) / 2
 #screen:has(.watch) { padding: var(--s3) var(--margin) var(--s4); }
 .watch { --hall: clamp(84px, 7vw, 118px); --row: clamp(58px, calc((100vh - 390px) / 5), 104px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: var(--s3) var(--s4); align-items: start; }
 .watch > header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s3) var(--s4); min-height: 84px; }
-#screen .watch h2 { max-width: none; font-size: clamp(25px, calc(14px + 1.45vw), 42px); text-wrap: wrap; }
+#screen .watch h2 { max-width: none; font-size: clamp(25px, calc(13px + 1.35vw), 42px); text-wrap: wrap; }
 #screen .watch header .said { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 90ch; margin: 0 0 6px; color: var(--ink-2); font-size: 16px; }
 #screen .watch header p { margin-top: 8px; }
 .watch footer { flex-direction: row-reverse; flex-shrink: 0; }
