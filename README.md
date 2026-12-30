@@ -122,6 +122,25 @@ A server in live mode allows 5 live runs per visitor and $2 of AI for everyone t
 
 **Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. **Details** shows the cost of every live run.
 
+## For other AI agents (MCP)
+
+Another AI agent can use Replan through the [Model Context Protocol](https://modelcontextprotocol.io). Add this to an MCP client that takes remote servers:
+
+```json
+{
+  "mcpServers": {
+    "replan": {
+      "type": "http",
+      "url": "https://replan-production.up.railway.app/mcp"
+    }
+  }
+}
+```
+
+There are five tools: `get_timetable`, `report_problem`, `get_repair`, `answer_question` and `object_to_options`. Each connection gets its own private copy of the timetable, and the same daily AI limits apply.
+
+There is no approve tool, because a person decides: `get_repair` returns a link that opens the options on the website, works once and expires within 30 minutes.
+
 ## Architecture
 
 ```mermaid
@@ -180,6 +199,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/store.py`, `storage.py` | Timetable versions; SQLite or PostgreSQL |
 | `replan/seal.py` | Seals each saved version, so a later edit shows |
 | `replan/server.py`, `web/` | The web app |
+| `replan/mcp.py` | Tools for other AI agents. None of them can approve |
 | `replan/usage.py` | Daily limits on AI use |
 | `replan/practice.py` | Practice mode |
 | `evals/` | The 30 test incidents, scoring and results |

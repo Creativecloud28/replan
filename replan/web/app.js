@@ -308,7 +308,10 @@ document.querySelectorAll("#site-nav [data-to]").forEach((b) => b.addEventListen
   try { [, state.hero, state.runs, state.floods, state.tested, state.posted] = await Promise.all([refresh(), ...["hero-run", "live-runs", "floods", "real", "notices"].map((name) => optional(`/web/data/${name}.json`))]); }
   catch (error) { toast(error.message); return; }
   state.draft.now = state.world.slots[0].id;
-  const id = recall();
+  // A link passed on by an AI agent (mcp.py) names the run to open.
+  const linked = new URLSearchParams(location.search).get("run");
+  const id = /^[0-9a-f]{12}$/.test(linked) ? linked : recall();
+  if (linked) { remember(id); history.replaceState(null, "", "/"); }
   if (id) {
     try { state.run = await api(`/api/runs/${id}`); } catch { remember(null); }
   }
