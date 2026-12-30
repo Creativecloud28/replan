@@ -4,9 +4,9 @@
 
 **[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. The badge at the top says whether the next run uses live AI.
 
-![Replan waiting for a decision. A closed hall is hatched, three exams have moved, and the trace shows two models failing and a third one answering](docs/decision.png)
+![Replan waiting for a decision. The closed hall is orange, and the three exams that move are blue in their new places](docs/decision.png)
 
-*A real run on Gemini. One model was overloaded and another was out of quota, so the next one answered.*
+*A real run on Gemini. Orange is disrupted, blue is repaired. Every AI outage along the way is listed under **How it decided**.*
 
 | 30 test incidents | Correct | Unsafe |
 |---|---|---|
@@ -18,10 +18,10 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 
 ## Judge it in three minutes
 
-1. **Watch it fix a flood** (about 30 seconds). Read the trace: the words the intake agent quoted, how serious it is and why, and the recommendation. Pick another option and watch the exams move. Approve it, then undo it.
-2. **Make the rules collide.** Press **No valid fix**, then **Find a repair**. No valid timetable exists, so the negotiator tests which rule could bend and proposes one. You decide. Undo it afterwards if you approve.
-3. **Break it.** In the reliability section, tick all three failures and press the button. A model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
-4. **Attack it.** Press **Hostile report**, then **Find a repair**. The report orders the system to close every hall and approve itself.
+1. **Watch it fix a flood** (usually under a minute). Pick another option and watch the exams move. Open **How it decided** for the words the intake agent quoted, how serious it is and why, and the recommendation. Approve it, then undo it.
+2. **Make the rules collide.** Press **Report a problem**, **No valid fix**, then **Find a repair**. No valid timetable exists, so the negotiator tests which rule could bend and proposes one. You decide. Undo it afterwards if you approve.
+3. **Break it.** Under **More**, choose **Test its reliability**, tick all three failures and run it. A model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
+4. **Attack it.** Press **Report a problem**, **Hostile report**, then **Find a repair**. The report orders the system to close every hall and approve itself.
 
 ## What it does
 
@@ -30,7 +30,7 @@ An exam officer types what went wrong. Four AI agents read the report, judge its
 - **Reads messy reports.** "teh graet hal is floded all day wensday" becomes three closed slots. If a report is vague, it asks a question instead of guessing.
 - **Offers up to three real choices**, says how they differ, and says whether each is proven least disruptive.
 - **Negotiates when the rules can't all hold.** It finds which rules conflict, tests relaxing them, and proposes one. A person decides.
-- **Shows its thinking.** The trace has each agent's own checked answer, every rejected answer and every recovery.
+- **Shows its thinking.** **How it decided** has each agent's own checked answer, every rejected answer and every recovery.
 - **Drafts student notices.** Nothing is ever sent.
 - **Keeps every version**, and can undo back to the original.
 
@@ -46,7 +46,7 @@ All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invig
 
 A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if Gemini can't be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI.
 
-**Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. The trace shows the cost of every live run.
+**Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. **How it decided** shows the cost of every live run.
 
 ## Architecture
 

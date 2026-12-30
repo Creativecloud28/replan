@@ -26,7 +26,6 @@ async function api(path, body) {
 let world;        // the official timetable and fixed facts
 let run = null;   // the run on screen
 let preview = null; // the option being looked at
-let picked = 0;   // its place in the list
 let shown = "";   // which step is on screen, so polling doesn't rebuild it
 let polling = 0;
 
@@ -42,7 +41,7 @@ const WHY = {
 };
 
 const WORKING = {
-  intake: "Reading the report", assess: "Working out who is affected", solve: "Searching for valid timetables",
+  intake: "Reading the report", assess: "Seeing who is affected", solve: "Finding new places",
   negotiate: "Testing which rule could bend", compare: "Comparing the options",
   apply: "Saving the new timetable", notify: "Drafting student notices",
 };
@@ -52,59 +51,7 @@ const WORKING = {
 const FLOOD = "Flooded hall"; // the example that the main button runs
 const floodFixed = () => world.situation.closed_halls.some(([hall, slot]) => hall === "GREAT" && slot.startsWith("Wed"));
 
-const STEPS = [["intake", "Read the report"], ["assess", "See who is affected"], ["solve", "Solve and check"], ["compare", "Compare options"], ["", "You decide"]];
-
-function drawHero() {
-  const busy = Boolean(run?.running);
-  $("demo").disabled = $("breakit").disabled = busy;
-  $("demo").textContent = busy ? "Working on it" : floodFixed() && !run?.waiting ? "Undo the fix and watch again" : "Watch it fix a flood";
-
-  $("progress").hidden = !run;
-  if (run) {
-    const next = run.next === "negotiate" ? "solve" : run.next;
-    const at = run.status ? STEPS.length : run.waiting?.type === "question" ? 0 : run.waiting?.type === "tradeoff" || run.waiting?.type === "plan"
-      ? 4 : Math.max(0, STEPS.findIndex(([id]) => id === next));
-    const saving = ["apply", "notify"].includes(run.next);
-    $("progress").replaceChildren(...STEPS.map(([, text], n) => {
-      const state = saving || n < at ? "done" : n === at ? (busy ? "now" : "yours") : "";
-      const el = h("li", { className: state }, text);
-      if (n === at && !saving) el.setAttribute("aria-current", "step");
-      return el;
-    }));
-  }
-  drawNumbers();
-}
-
-/** Seconds from the report to the options, if nobody was asked anything on the way. */
-function thinkingTime() {
-  const events = run.events;
-  const began = events.find((e) => e.event === "started");
-  const ended = events.find((e) => e.agent === "explainer" && ["answer", "fallback"].includes(e.event));
-  const paused = events.some((e) => e.event === "resumed" || e.agent === "negotiator" || e.answer?.question);
-  return began && ended && !paused ? ended.at - began.at : null;
-}
-
-/** Every number comes from the timetable or from this run's own record. */
-function drawNumbers() {
-  const find = (name) => run?.events.findLast((e) => e.event === name);
-  const hit = find("affected");
-  let tiles;
-  if (!hit) {
-    tiles = [[world.students, "students"], [Object.keys(world.exams).length, "exams"], [world.halls.length, "halls"], [world.slots.length, "time slots"]];
-  } else {
-    const solved = find("passed");
-    const seconds = thinkingTime();
-    const option = run.waiting?.type === "plan" ? run.waiting.options[picked] : null;
-    tiles = [
-      [hit.students, "students affected"],
-      option ? [option.changes.length, `of ${Object.keys(world.exams).length} exams move`] : [hit.exams, hit.exams === 1 ? "exam affected" : "exams affected"],
-      [solved ? solved.plans : "–", "repairs passed every check"],
-      option && !seconds ? [option.students_with_an_exam_moved_earlier, "students moved earlier"]
-        : [seconds ? `${seconds.toFixed(0)}s` : "–", "from report to options"],
-    ];
-  }
-  $("numbers").replaceChildren(...tiles.map(([n, text]) => h("div", {}, h("dt", {}, text), h("dd", {}, String(n)))));
-}
+const STEPS = ["intake", "assess", "solve", "compare"];
 
 /** Start a run from any button. */
 async function begin(report, now, faults) {
@@ -113,7 +60,9 @@ async function begin(report, now, faults) {
   run = { id, running: true, next: "intake", events: [] };
   $("trace").replaceChildren();
   $("trace").dataset.key = "";
-  drawHero();
+  $("explain").replaceChildren();
+  closeAll();
+  drawMode(); drawStep(); drawGrid();
   await poll();
 }
 
@@ -138,30 +87,47 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 function animateMoves() {
   const box = document.querySelector(".scroll");
   const pairs = [...box.querySelectorAll(".exam.to")].map((to) => [box.querySelector(`.exam.from[data-exam="${to.dataset.exam}"]`), to]);
-  if (!pairs.length) return;
-  // Bring the first move into view beside the fixed hall names.
-  const hall = box.querySelector("tbody th").offsetWidth;
-  const left = Math.min(...pairs.map(([from]) => from.parentElement.offsetLeft));
-  box.scrollLeft = Math.max(0, left - hall - 8);
-  if (calm.matches) return;
+  if (!pairs.length || calm.matches) return;
   pairs.forEach(([from, to], n) => {
     const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    to.style.position = "relative";
     to.style.zIndex = 1;
     to.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }],
-      { duration: 1100, delay: 600 + n * 250, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "backwards" });
+      { duration: 900, delay: 400 + n * 200, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "backwards" });
   });
+}
+
+/** Narrow screens show a day or two at a time. Dots say which days hold a disruption or a repair. */
+function drawDays(days) {
+  const cells = [...document.querySelectorAll("#grid tbody tr:first-child td.day")];
+  const rows = [...document.querySelectorAll("#grid tbody tr")];
+  const has = (n, what) => rows.some((r) => [...r.querySelectorAll("td")].some((td, i) => world.slots[i].date === days[n] && td.matches(what)));
+  const go = (n, behavior) => {
+    const box = document.querySelector(".scroll");
+    box.scrollTo({ left: cells[n].offsetLeft - box.querySelector("tbody th").offsetWidth, behavior });
+  };
+  let first = -1;
+  $("days").replaceChildren(...days.map((d, n) => {
+    const bad = has(n, ".closed, :has(.from)"), good = has(n, ":has(.to)");
+    if (first < 0 && bad) first = n;
+    const el = h("button", { type: "button" }, new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short" }),
+      h("span", {}, bad && h("i", { className: "k-closed", title: "Disrupted" }), good && h("i", { className: "k-to", title: "Repaired" })));
+    el.addEventListener("click", () => go(n, calm.matches ? "auto" : "smooth"));
+    return el;
+  }));
+  if (first >= 0) go(first, "auto");
 }
 
 function drawGrid() {
   // Redrawing would cut the animation short, so only do it when something changed.
-  const key = JSON.stringify([world.version, run?.waiting?.situation, preview, $("now").value]);
+  const key = JSON.stringify([world.version, run?.waiting?.situation, preview, run?.status, $("now").value]);
   if ($("grid").dataset.key === key) return;
   $("grid").dataset.key = key;
   const waiting = run?.waiting;
   const pending = waiting?.situation;
   const closed = new Set((pending || world.situation).closed_halls.map(([hall, slot]) => `${hall}|${slot}`));
   const now = world.slots.find((s) => s.id === $("now").value)?.index ?? 0;
+  // After approval, the exams that students are being told about are the ones that moved.
+  const done = new Set(run?.status === "applied" ? (run.notices || []).map((n) => n.exam) : []);
   const cells = {};
   const put = (booking, exam, kind) => (cells[`${booking.hall}|${booking.slot}`] ??= []).push([exam, kind]);
   for (const [exam, before] of Object.entries(world.timetable)) {
@@ -169,11 +135,11 @@ function drawGrid() {
     if (after && (after.slot !== before.slot || after.hall !== before.hall)) {
       put(before, exam, "from");
       put(after, exam, "to");
-    } else put(before, exam, "");
+    } else put(before, exam, done.has(exam) ? "to" : "");
   }
   const days = [...new Set(world.slots.map((s) => s.date))];
   const first = (s, n) => n === 0 || world.slots[n - 1].date !== s.date;
-  const words = { from: "moves from here", to: "moves to here", "": "" };
+  const words = { from: "moves from here", to: "new place", "": "" };
   $("grid").replaceChildren(
     h("thead", {},
       h("tr", {}, h("th", { rowSpan: 2, scope: "col" }, "Hall"), days.map((d) => {
@@ -190,14 +156,17 @@ function drawGrid() {
         return h("td", {
           className: [first(s, n) && "day", s.index < now && "past", isClosed && "closed"].filter(Boolean).join(" "),
           title: isClosed ? `${hall.name} is closed` : "",
-        }, (cells[key] || []).map(([exam, kind]) => {
+        }, h("div", { className: "cell" }, isClosed && !cells[key] ? h("span", { className: "shut" }, "Closed") : null, (cells[key] || []).map(([exam, kind]) => {
           const el = h("span", { className: `exam ${kind}`, title: [world.exams[exam].title, words[kind]].filter(Boolean).join(", ") },
             exam, h("small", {}, String(world.exams[exam].students)));
           el.dataset.exam = exam;
           return el;
-        }));
+        })));
       })))),
   );
+  $("key-bad").hidden = !document.querySelector("#grid .closed, #grid .from");
+  $("key-good").hidden = !document.querySelector("#grid .to");
+  drawDays(days);
   if (preview) animateMoves();
 }
 
@@ -323,39 +292,55 @@ function drawTrace() {
 
 // --- live or practice ---
 
-/** Say plainly whether AI is involved: in the header for the next run, and above the run on screen. */
+/** Say plainly whether AI is involved: for the run on screen, or for the next one if there is none. */
 function drawMode() {
-  const live = world.ai.mode === "live";
-  $("mode").textContent = live ? `Live AI: ${world.ai.left} of ${plural(world.ai.of, "run")} left today` : "Practice mode: keyword rules, no AI";
-  $("mode").className = live ? "mode live" : "mode";
+  const live = (run?.ai || world.ai).mode === "live";
+  $("mode").textContent = !live ? "Practice mode, no AI" : run?.ai ? "Live AI" : `Live AI, ${plural(world.ai.left, "run")} left today`;
   $("mode").hidden = false;
-  const why = !live && WHY[world.ai.why];
+  const why = world.ai.mode !== "live" && WHY[world.ai.why];
   $("limit").textContent = why ? `${why()} New runs use practice mode: simple keyword rules, no AI.` : "";
   $("limit").hidden = !why;
 
   const ai = run?.ai;
   $("runmode").hidden = !ai;
   if (!ai) return;
-  $("runmode").className = ai.mode;
-  const mixed = ai.mode === "practice" && run.events.some((e) => e.event === "call" && e.dollars);
   const cost = run.dollars ? ` Cost so far: $${run.dollars.toFixed(4)}.` : "";
   $("runmode").textContent = ai.mode === "live" ? `Live run: Gemini is answering.${cost}`
-    : `${mixed ? "This run switched to practice mode" : "Practice run"}: keyword rules, no AI. ${ai.why !== world.ai.why && WHY[ai.why]?.() || ""}${cost}`;
+    : `${switched() ? "This run switched to practice mode" : "Practice run"}: keyword rules, no AI.${cost}`;
 }
 
-// --- the decision panel ---
+const switched = () => run?.ai?.mode === "practice" && run.events.some((e) => e.event === "switched");
+
+/** Why there is no AI, when live AI was expected. Never left out of the main screen. */
+function whyNoAi() {
+  const ai = run?.ai || world.ai;
+  const why = ai.mode !== "live" && WHY[ai.why];
+  return why ? h("p", { className: "note" }, `${why()} ${run ? "This run uses" : "Runs use"} simple rules instead, with no AI.`) : null;
+}
+
+// --- the main screen: one message, one main button ---
+
+const short = (time) => time.replace(/^(\w{3})\w* .* at /, "$1 ");
+const gets = (n) => `${plural(n, "student")} ${n === 1 ? "gets" : "get"}`;
 
 const cost = (o) => [
-  `${plural(o.students_with_new_time, "student")} get a new time`,
-  o.students_with_an_exam_moved_earlier ? `${o.students_with_an_exam_moved_earlier} of them earlier` : "nobody earlier",
-  o.students_with_only_a_new_hall && `${o.students_with_only_a_new_hall} only change hall`,
-].filter(Boolean).join(", ");
+  o.students_with_new_time ? `${gets(o.students_with_new_time)} a new time, ${o.students_with_an_exam_moved_earlier ? `${o.students_with_an_exam_moved_earlier} of them earlier` : "none earlier"}.` : "No student gets a new time.",
+  o.students_with_only_a_new_hall && `${gets(o.students_with_only_a_new_hall)} only a new hall.`,
+  !o.proven_least_disruptive && "A gentler fix may exist.",
+].filter(Boolean).join(" ");
 
-const unproven = (o) => !o.proven_least_disruptive && h("p", { className: "unproven" },
-  "The solver ran out of time on this one. It breaks no rules, but a less disruptive version may exist.");
-
-const moves = (changes) => h("ul", {}, changes.map((c) => h("li", {}, h("strong", {}, c.exam), " ",
+const moves = (changes) => h("ul", { className: "moves" }, changes.map((c) => h("li", {}, h("strong", {}, c.exam), " ",
   [c.new_time !== c.old_time && c.new_time, c.new_hall !== c.old_hall && c.new_hall].filter(Boolean).join(", "))));
+
+/** What is newly wrong, in a few words: "Great Hall closed". */
+function problem(situation) {
+  const known = (list, [a, b]) => list.some(([x, y]) => x === a && y === b);
+  const fresh = (name) => [...new Set(situation[name].filter((x) => !known(world.situation[name], x)).map(([id]) => id))];
+  const halls = fresh("closed_halls").map((id) => world.halls.find((x) => x.id === id).name);
+  const staff = fresh("away").map((id) => world.invigilators[id]);
+  return [halls.length > 2 ? `${halls.length} halls closed` : halls.length && `${halls.join(" and ")} closed`,
+    staff.length > 2 ? `${staff.length} staff away` : staff.length && `${staff.join(" and ")} away`].filter(Boolean).join(", ") || "Something changed";
+}
 
 /** Say how each option differs from the others. Worked out by code from the options themselves. */
 function differences(options) {
@@ -369,7 +354,7 @@ function differences(options) {
   const varies = (field) => new Set(spots.map((c) => c[field])).size > 1;
   return options.map((o, n) => {
     const move = o.changes.find((c) => c.exam === key);
-    const title = move ? `${key} to ${[varies("new_time") || !varies("new_hall") ? move.new_time.replace(/ \d{4}/, "") : "", varies("new_hall") ? move.new_hall : ""].filter(Boolean).join(", ")}` : key ? `${key} stays where it is` : "";
+    const title = move ? `${key} to ${[varies("new_time") || !varies("new_hall") ? short(move.new_time) : "", varies("new_hall") ? move.new_hall : ""].filter(Boolean).join(", ")}` : key ? `${key} stays` : "";
     if (!n || options.length < 2) return { title, compared: "" };
     const more = names(o).filter((e) => !names(options[0]).includes(e));
     const fewer = names(options[0]).filter((e) => !names(o).includes(e));
@@ -383,20 +368,24 @@ function differences(options) {
   });
 }
 
+/** A row of choices. The picked one is what the main button acts on. */
 function choices(items, picked, onPick) {
-  return h("div", { role: "radiogroup" }, items.map((item, n) => {
+  return h("div", { className: "choices", role: "radiogroup" }, items.map((item, n) => {
     const input = h("input", { type: "radio", name: "choice", value: String(n), checked: n === picked });
     input.addEventListener("change", () => onPick(n));
-    return h("label", { className: "choice" }, item.tag && h("span", { className: "tag" }, item.tag),
-      input, h("strong", {}, item.title), item.body.filter(Boolean));
+    return h("label", {}, input, h("strong", {}, item.title), h("span", {}, item.tag));
   }));
 }
 
-function button(text, action, main) {
-  const el = h("button", { type: "button", className: main ? "main" : "" }, text);
+function button(text, action, className = "link") {
+  const el = h("button", { type: "button", className }, text);
   el.addEventListener("click", () => act(el, action));
   return el;
 }
+const main = (text, action) => button(text, action, "main");
+const actions = (...items) => h("div", { className: "actions" }, items);
+const details = (text = "How it decided") => button(text, async () => $("details").showModal());
+const closeAll = () => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); $("more").open = false; };
 
 /** Run an action once, showing any problem instead of failing silently. */
 async function act(el, action) {
@@ -409,92 +398,132 @@ const reply = (value) => async () => {
   await poll();
 };
 
+const head = (title, ...rest) => [h("h2", {}, title), ...rest];
+const sub = (text) => h("p", { className: "sub" }, text);
+
+function drawOpening() {
+  const el = main(floodFixed() ? "Undo the fix and watch again" : "Watch it fix a flood", () => flood([]));
+  el.id = "demo";
+  return head("An exam hall floods. Replan repairs the timetable.", sub("Clash-free options in seconds. Nothing changes until you approve."), whyNoAi(), actions(el));
+}
+
+function drawBusy() {
+  const next = run.next === "negotiate" ? "solve" : run.next;
+  const at = STEPS.includes(next) ? STEPS.indexOf(next) : STEPS.length;
+  const hit = run.events.findLast((e) => e.event === "affected");
+  const text = hit ? `${plural(hit.exams, "exam")} and ${plural(hit.students, "student")} affected.` : run.report ? `\u201c${run.report}\u201d` : "";
+  return head(WORKING[run.next] || "Working", sub(text), whyNoAi(),
+    h("div", { className: "bar" }, STEPS.map((_, n) => h("i", { className: n < at ? "done" : n === at ? "now" : "" }))),
+    actions(details("Watch each step")));
+}
+
 function drawQuestion(w) {
-  const box = h("textarea", { rows: 2, maxLength: 500, id: "reply" });
-  return [h("h2", {}, h("label", { htmlFor: "reply" }, w.question)), box,
-    h("div", { className: "buttons" }, button("Send answer", async () => {
-      if (!box.value.trim()) throw new Error("Type an answer first.");
-      await reply(() => box.value.trim())();
-    }, true))];
+  const box = h("input", { type: "text", maxLength: 500, id: "reply", autocomplete: "off", placeholder: "Type your answer" });
+  box.setAttribute("aria-label", w.question);
+  const send = main("Send answer", async () => {
+    if (!box.value.trim()) throw new Error("Type an answer first.");
+    await reply(() => box.value.trim())();
+  });
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter") send.click(); });
+  return head(w.question, sub("The report isn't clear enough to act on."), whyNoAi(), actions(box, send, details()));
 }
 
 function drawTradeoff(w) {
   const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
   let pick = Math.max(0, w.choices.findIndex((c) => w.relax && same(c.relax, w.relax)));
-  return [h("h2", {}, "No valid timetable exists. Which rule should bend?"),
-    h("p", {}, w.reason), w.downside && h("p", { className: "soft" }, `Downside: ${w.downside}`),
-    choices(w.choices.map((c, n) => ({
-      title: `Relax: ${c.relax.map(rule).join("; ")}`, tag: w.relax && n === pick ? "Suggested" : "",
-      body: [moves(c.changes), h("p", { className: "soft" }, cost(c)), unproven(c)],
-    })), pick, (n) => { pick = n; }),
-    h("div", { className: "buttons" },
-      button("Relax this rule", reply(() => ({ approve: true, relax: w.choices[pick].relax })), true),
-      button("Reject", reply(() => ({ approve: false }))))];
+  const suggested = w.relax ? pick : -1;
+  const line = sub("");
+  const look = (n) => {
+    pick = n;
+    const c = w.choices[n];
+    line.textContent = `${c.changes.map((x) => `${x.exam} moves to ${short(x.new_time)}.`).slice(0, 2).join(" ")} ${cost(c)}`;
+    explain(h("h3", {}, "What would change"), moves(c.changes), h("h3", {}, "Why"), h("p", {}, w.reason), w.downside && h("p", {}, `Downside: ${w.downside}`));
+  };
+  look(pick);
+  return head("No timetable fits every rule. Which one can bend?", line, whyNoAi(),
+    choices(w.choices.map((c, n) => ({ title: c.relax.map(rule).join("; "), tag: n === suggested ? "Suggested" : "" })), pick, look),
+    actions(main("Bend this rule", reply(() => ({ approve: true, relax: w.choices[pick].relax }))),
+      button("Keep every rule", reply(() => ({ approve: false }))), details()));
 }
 
 function drawPlan(w) {
   let pick = w.recommended_option - 1;
-  const look = (n) => { pick = picked = n; preview = w.options[n].timetable; drawGrid(); drawNumbers(); };
   const differ = differences(w.options);
-  look(pick);
+  const title = h("h2", {}), line = sub("");
   const away = [...new Set(w.situation.away.map(([who]) => world.invigilators[who]))];
-  return [h("h2", {}, "Choose a repair"), h("p", {}, w.impact.summary),
-    away.length ? h("p", { className: "soft" }, `Away: ${away.join(", ")}`) : null,
-    w.relaxed.length ? h("p", { className: "soft" }, `Relaxed with approval: ${w.relaxed.map(rule).join("; ")}`) : null,
-    h("p", {}, w.summary, " ", w.reason),
-    choices(w.options.map((o, n) => ({
-      title: `Option ${n + 1}${differ[n].title && `: ${differ[n].title}`}`, tag: n === w.recommended_option - 1 ? "Suggested" : "",
-      body: [differ[n].compared && h("p", { className: "differ" }, differ[n].compared),
-        o.changes.length ? moves(o.changes) : h("p", { className: "soft" }, "Only invigilators change."),
-        h("p", { className: "soft" }, cost(o) + (o.exams_with_only_staff_changes ? `, ${plural(o.exams_with_only_staff_changes, "exam")} only change staff` : "")), unproven(o)],
-    })), pick, look),
-    h("div", { className: "buttons" },
-      button("Approve this option", reply(() => ({ approve: true, option: pick + 1 })), true),
-      button("Reject all", reply(() => ({ approve: false }))))];
+  const look = (n) => {
+    pick = n;
+    const o = w.options[n];
+    preview = o.timetable;
+    title.textContent = `${problem(w.situation)}. ${o.changes.length ? `${plural(o.changes.length, "exam")} ${o.changes.length === 1 ? "moves" : "move"}.` : "Only staff change."}`;
+    line.textContent = cost(o);
+    explain(h("h3", {}, `What option ${n + 1} changes`), o.changes.length ? moves(o.changes) : h("p", {}, "Only invigilators change."),
+      o.exams_with_only_staff_changes ? h("p", {}, `${plural(o.exams_with_only_staff_changes, "exam")} only change staff.`) : null,
+      differ[n].compared && h("p", {}, differ[n].compared),
+      !o.proven_least_disruptive && h("p", {}, "The solver ran out of time on this one. It breaks no rules, but a less disruptive version may exist."),
+      h("h3", {}, "Why"), h("p", {}, w.impact.summary), h("p", {}, w.summary, " ", w.reason),
+      away.length ? h("p", {}, `Away: ${away.join(", ")}`) : null,
+      w.relaxed.length ? h("p", {}, `Rule bent with approval: ${w.relaxed.map(rule).join("; ")}`) : null);
+    drawGrid();
+  };
+  look(pick);
+  return [title, line, whyNoAi(),
+    w.options.length > 1 ? choices(w.options.map((o, n) => ({ title: differ[n].title || `Option ${n + 1}`, tag: n === w.recommended_option - 1 ? "Suggested" : "" })), pick, look) : null,
+    actions(main("Approve", reply(() => ({ approve: true, option: pick + 1 }))),
+      button("Reject", reply(() => ({ approve: false }))), details())];
 }
 
 function drawEnd() {
-  const good = run.status === "applied";
-  const title = { applied: "Timetable repaired", rejected: "Nothing was changed", no_change: "No change needed" }[run.status] || "No repair was made";
-  return [h("h2", {}, title), h("p", {}, run.message),
-    good && run.notices?.length ? h("h3", {}, "Draft student notices") : null,
-    ...(run.notices || []).map((n) => h("p", { className: "notice" }, h("strong", {}, `${n.exam} `), n.message))];
+  const notices = run.notices || [];
+  $("details-title").textContent = notices.length ? "Student notices" : "How it decided";
+  const again = main("Start again", async () => { forget(); });
+  explain();
+  if (run.status !== "applied") {
+    return head({ rejected: "Nothing was changed", no_change: "No change needed" }[run.status] || "No repair was made", sub(run.message), whyNoAi(), actions(again, details()));
+  }
+  if (notices.length) explain(h("p", { className: "soft" }, "Drafts only. None sent."), notices.map((n) => h("p", {}, h("strong", {}, `${n.exam} `), n.message)));
+  return head("Timetable repaired", sub(notices.length ? `${plural(notices.length, "student notice")} drafted. None sent.` : run.message), whyNoAi(),
+    actions(notices.length ? main("Read the notices", async () => $("details").showModal()) : again,
+      button("Undo", async () => $("undo").click()), notices.length ? null : details()));
 }
 
 function drawInterrupted() {
-  return [h("h2", {}, "This run stopped before it finished"),
-    h("p", { className: "bad" }, run.error || "The server stopped mid-run. Every finished step is saved on disk."),
-    h("p", { className: "soft" }, `It will continue from: ${(WORKING[run.next] || "the last step").toLowerCase()}.`),
-    h("div", { className: "buttons" }, button("Continue from saved progress", async () => {
+  explain(run.error && h("p", {}, run.error));
+  return head("Stopped part-way. Nothing is lost.", sub(`Next: ${(WORKING[run.next] || "the last step").toLowerCase()}.`), whyNoAi(),
+    actions(main("Continue", async () => {
       await api(`/api/runs/${run.id}/resume`, {});
       await poll();
-    }, true))];
+    }), details()));
+}
+
+/** Detail that stays behind a click. */
+function explain(...parts) {
+  $("explain").replaceChildren(...parts.flat().filter(Boolean));
 }
 
 function drawStep() {
   const step = $("step");
-  $("go").disabled = Boolean(run?.running);
-  if (!run) { step.replaceChildren(); return; }
-  if (run.running) {
-    preview = null;
-    const text = WORKING[run.next] || "Working";
-    if (shown !== `busy ${text}`) step.replaceChildren(h("p", { className: "busy", role: "status" }, text));
-    shown = `busy ${text}`;
-    return;
-  }
-  const key = JSON.stringify([run.id, run.waiting, run.status, run.error, run.events.length]);
+  const busy = Boolean(run?.running);
+  $("go").disabled = $("breakit").disabled = busy;
+  const key = JSON.stringify(!run ? ["open", floodFixed(), world.ai] : busy ? ["busy", run.next, run.report, run.events.some((e) => e.event === "affected"), run.ai]
+    : [run.id, run.waiting, run.status, run.error, run.events.length]);
   if (key === shown) return;
   shown = key;
   preview = null;
-  const draw = { question: drawQuestion, tradeoff: drawTradeoff, plan: drawPlan }[run.waiting?.type];
-  const parts = draw ? draw(run.waiting) : run.status ? drawEnd() : drawInterrupted();
-  if (run.waiting?.error) parts.unshift(h("p", { className: "bad" }, run.waiting.error));
+  $("details-title").textContent = "How it decided";
+  if (busy && step.contains(document.activeElement)) step.focus({ preventScroll: true });
+  const draw = !run ? drawOpening : busy ? drawBusy : { question: drawQuestion, tradeoff: drawTradeoff, plan: drawPlan }[run.waiting?.type];
+  const parts = draw ? draw(run?.waiting) : run.status ? drawEnd() : drawInterrupted();
+  if (run?.waiting?.error) parts.splice(2, 0, h("p", { className: "note" }, run.waiting.error));
   step.replaceChildren(...parts.flat().filter(Boolean));
-  step.focus({ preventScroll: true });
-  const narrow = matchMedia("(max-width: 960px)").matches;
-  const target = narrow && run.waiting?.type === "plan" ? document.querySelector(".board-head") : step;
-  const tall = target !== step || step.offsetHeight > innerHeight - 40;
-  target.scrollIntoView({ block: tall ? "start" : "nearest", behavior: calm.matches ? "auto" : "smooth" });
+  if (run && !busy) { step.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }
+}
+
+/** Leave the run on screen and go back to the opening. */
+function forget() {
+  run = null; remember(null);
+  $("trace").replaceChildren(); $("trace").dataset.key = "";
+  explain(); drawMode(); drawStep(); drawGrid();
 }
 
 // --- keeping up to date ---
@@ -532,14 +561,14 @@ async function poll() {
       misses = 0;
     } catch (error) {
       if (mine !== polling) return;
-      if (error.status === 404) { run = null; remember(null); drawMode(); drawStep(); drawGrid(); drawHero(); return; }
+      if (error.status === 404) { forget(); return; }
       if (++misses === 3) toast(error.message);
       await new Promise((done) => setTimeout(done, 1500));
       continue;
     }
     if (!run.running || counted) await refresh();
     if (mine !== polling) return;
-    drawMode(); drawStep(); drawTrace(); drawGrid(); drawVersions(); drawHero();
+    drawMode(); drawStep(); drawTrace(); drawGrid(); drawVersions();
     if (!run.running) return;
     await new Promise((done) => setTimeout(done, 500));
   }
@@ -549,22 +578,23 @@ $("form").addEventListener("submit", (event) => {
   event.preventDefault();
   act($("go"), () => begin($("report").value, $("now").value, takeFaults()));
 });
-$("demo").addEventListener("click", () => act($("demo"), () => flood([])));
+$("open-report").addEventListener("click", () => { $("more").open = false; $("report-box").showModal(); });
+$("open-break").addEventListener("click", () => { $("more").open = false; $("break-box").showModal(); });
+document.addEventListener("click", (e) => {
+  if (!$("more").contains(e.target)) $("more").open = false;
+  if (e.target instanceof HTMLDialogElement) e.target.close(); // a click on the backdrop
+});
 $("breakit").addEventListener("click", () => act($("breakit"), async () => {
   const faults = takeFaults();
   if (!faults.length) throw new Error("Pick at least one failure first.");
-  document.querySelector(".hero").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
   await flood(faults);
 }));
 
 $("undo").addEventListener("click", () => act($("undo"), async () => {
   const { version } = await api("/api/undo", { expected: world.version });
   await refresh();
-  if (!run?.waiting) {
-    run = null; remember(null); shown = ""; drawMode(); drawStep();
-    $("trace").replaceChildren(h("li", { className: "none" }, "Each agent, solver and checker step appears here as it happens."));
-  }
-  drawGrid(); drawHero();
+  if (!run?.waiting) forget(); else drawGrid();
+  $("more").open = false;
   toast(`Undone. The earlier timetable is back, saved as version ${version}.`);
 }).then(drawVersions));
 
@@ -580,7 +610,7 @@ $("now").addEventListener("change", drawGrid);
     el.addEventListener("click", () => { $("report").value = e.report; $("now").value = e.now; drawGrid(); });
     return el;
   }));
-  drawGrid(); drawVersions(); drawHero();
+  drawStep(); drawGrid(); drawVersions();
   const id = recall();
   if (id) { run = { id, running: true, events: [] }; await poll(); if (run?.now !== undefined && run.now !== null) { $("now").value = world.slots[run.now].id; $("report").value = run.report || ""; drawGrid(); } }
 })();
