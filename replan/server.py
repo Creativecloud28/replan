@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 
 from .agents import RULE_MEANINGS
 from .llm import AgentUnavailable, Gemini, NoModel, SimulatedCrash, live_llms
+from .mcp import add_mcp
 from .models import Timetable, University
 from .practice import practice_llm
 from .sample import load_timetable, load_university
@@ -432,6 +433,12 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
             raise HTTPException(409, "The timetable has changed since. Reload and try again.") from None
         except ValueError as error:
             raise HTTPException(409, str(error)) from None
+
+    # For other AI agents. They come in through the same functions as the page, so the same limits hold.
+    add_mcp(app, db, COOKIE, visitor, look,
+            start=lambda who, request, report, now: start(
+                Start(report=report, now=now or next(iter(visitor(who).uni.slots))), request, who),
+            answer=lambda who, run_id, reply: answer(run_id, Answer(reply=reply), who))
 
     @app.get("/health")
     def health() -> dict:
