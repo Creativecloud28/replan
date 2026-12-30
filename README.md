@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-4f46e5)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-067647)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-067647)
-![Tests](https://img.shields.io/badge/tests-107-1f5fe0)
+![Tests](https://img.shields.io/badge/tests-108-1f5fe0)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -15,7 +15,9 @@
 
 **The public demo runs in practice mode: simple keyword rules stand in for the AI agents.** The solver, checker, approvals, undo and recovery are the real ones, and the top of every page says which mode is on. The demo video was recorded in practice mode too. To see the real AI, press **Read all 30 real Gemini runs** on the demo: it shows the committed live Gemini runs below, unchanged, with every agent's own answer. Or [run it live yourself](#run-it) with a free key.
 
-![The Replan home page: a dark header band, the headline "An exam hall floods. Replan repairs the timetable." and a slice of the timetable with the Great Hall closed](docs/opening.png)
+![The Replan home page: the headline "An exam hall floods. Replan repairs the timetable." beside a replay of a recorded live Gemini run, where each agent's answer appears in turn and the exams slide to their new places](docs/opening.png)
+
+*The home page replays one recorded live Gemini run, incident `misspelled-1` ("teh graet hal is floded all day wensday"), with each agent's own words from the committed results. Below it: what a single closure does to a timetable, what each step produced, the evaluation against keyword rules, four ways to try to break it, and the architecture.*
 
 ![The timetable after a repair. The closed hall is orange, and the three exams that move are blue in their new places](docs/watch.png)
 
@@ -48,7 +50,7 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 | When no valid timetable exists | It guesses | A negotiator agent **tests which rule could bend** with the solver, and a person decides |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 107 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 108 tests |
 
 ## What it does
 
@@ -125,6 +127,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/usage.py` | Daily limits on AI use |
 | `replan/practice.py` | Practice mode |
 | `evals/` | The 30 test incidents, scoring and results |
+| `evals/export_web.py`, `export_hero.py` | Copy the live results into the web app, and build the home page replay; the plan it shows must pass the checker |
 
 ## Run it
 
@@ -175,7 +178,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-107 tests cover the solver, checker, queue, agents, trace, recovery, AI limits, scoring, the web copy of the live results and the web app. The agent tests use the real Gemini SDK with scripted replies, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+108 tests cover the solver, checker, queue, agents, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay and the web app. The agent tests use the real Gemini SDK with scripted replies, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 

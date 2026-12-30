@@ -105,7 +105,8 @@ function show(view) {
 }
 
 const drawStart = () => startScreen({
-  world: state.world, note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"),
+  world: state.world, hero: state.hero, runs: state.runs, health: state.health,
+  note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"),
   onExample: async (title) => {
     const { report, now } = state.world.examples.find((e) => e.title === title);
     Object.assign(state.draft, { report, now });
@@ -252,8 +253,18 @@ $("breakit").addEventListener("click", () => act($("breakit"), async () => {
   await flood(faults);
 }));
 
+/** The landing page's sections, from the header. */
+document.querySelectorAll("#site-nav [data-to]").forEach((b) => b.addEventListener("click", () => {
+  if (screen !== "start") go("start");
+  requestAnimationFrame(() => document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+}));
+
 (async () => {
-  try { await refresh(); } catch (error) { toast(error.message); return; }
+  state.health = fetch("/health").then((r) => r.ok).catch(() => false);
+  // The landing page replays a recorded run and shows the evaluation. Without them it still works.
+  const optional = (path) => api(path).catch(() => null);
+  try { [, state.hero, state.runs] = await Promise.all([refresh(), optional("/web/data/hero-run.json"), optional("/web/data/live-runs.json")]); }
+  catch (error) { toast(error.message); return; }
   state.draft.now = state.world.slots[0].id;
   const id = recall();
   if (id) {
