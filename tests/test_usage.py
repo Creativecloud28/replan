@@ -20,7 +20,7 @@ from test_server import answer, start, wait
 
 USAGE = {"total_input_tokens": 1000, "total_output_tokens": 100, "total_thought_tokens": 300,
          "total_cached_tokens": 0, "total_tool_use_tokens": 0, "total_tokens": 1400}
-ONE_CALL = (1000 * 1.50 + 400 * 7.50) / 1e6  # on gemini-helium
+ONE_CALL = (1000 * 0.30 + 400 * 2.50) / 1e6  # on gemini-3.5-flash-lite
 
 
 class FakeGemini:
@@ -71,7 +71,7 @@ def models(run):
 def test_every_billed_token_is_counted():
     usage = type("U", (), USAGE)
     assert set(MODELS) <= set(PRICES)
-    count = _count("gemini-helium", usage)
+    count = _count(MODELS[0], usage)
     assert count["thinking_tokens"] == 300 and count["dollars"] == pytest.approx(ONE_CALL)
     cached = type("U", (), {**USAGE, "total_cached_tokens": 1000})
     assert _count("gemini-helium", cached)["dollars"] == pytest.approx((1000 * 0.075 + 400 * 7.50) / 1e6)
@@ -82,7 +82,7 @@ def test_live_run_reports_its_cost_and_uses_one_run(tmp_path):
     page = Site(tmp_path).visitor()
     assert ai(page) == {"mode": "live", "why": None, "left": 5, "of": 5}
     run = start(page, "Flooded hall")
-    assert run["ai"] == {"mode": "live", "why": None} and models(run) == {"gemini-helium"}
+    assert run["ai"] == {"mode": "live", "why": None} and models(run) == {MODELS[0]}
     assert run["dollars"] == pytest.approx(ONE_CALL * len([e for e in run["events"] if e["event"] == "call"]))
     assert ai(page)["left"] == 4
     done = answer(page, run, {"approve": True, "option": 1})
@@ -118,7 +118,7 @@ def test_daily_budget_stops_new_runs_and_the_rest_of_a_running_one(tmp_path):
     calls = site.gemini.calls
     done = answer(page, run, {"approve": True, "option": 1})
     assert done["status"] == "applied" and done["ai"] == {"mode": "practice", "why": "budget"}
-    assert models(done) == {"gemini-helium", "practice"} and site.gemini.calls == calls
+    assert models(done) == {MODELS[0], "practice"} and site.gemini.calls == calls
     other = site.visitor("2.2.2.2")
     assert ai(other)["why"] == "budget"
     assert start(other, "Flooded hall")["ai"] == {"mode": "practice", "why": "budget"}

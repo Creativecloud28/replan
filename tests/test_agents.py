@@ -382,6 +382,13 @@ def test_tool_loop_cannot_run_forever(world):
     assert len(net.sent_to("negotiator")) <= MAX_TOOL_CALLS + 3
 
 
+def test_a_model_that_repeats_a_test_loses_the_tool_and_answers(world):
+    again = (("simulate_relaxation", {"rules": [NO_SATURDAY]}),)
+    net = FakeNetwork(intake=[closure()], impact=[IMPACT_A], negotiator=[again, again, PROPOSE_SATURDAY])
+    assert world(net).start("r1", REPORT, 0)["waiting"]["relax"] == [NO_SATURDAY]
+    assert ["tools" in sent for sent in net.sent_to("negotiator")] == [True, True, False]
+
+
 def test_notice_with_a_wrong_time_is_replaced(world):
     wrong = {"notices": [{"exam": "B", "message": "Your exam is on Monday."}]}
     run = world(FakeNetwork(intake=[SMALL_CLOSED], impact=[IMPACT_B], explainer=[COMPARE, wrong, wrong]))

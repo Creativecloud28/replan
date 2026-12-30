@@ -23,16 +23,16 @@ from google.genai import types
 from google.genai._interactions_errors import APIConnectionError, APIStatusError, APITimeoutError
 from pydantic import BaseModel
 
-# When one is over its quota or overloaded, the next takes over. The fast one is second to
-# keep people from waiting.
-MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-4-hydrogen")
+# When one is over its quota or overloaded, the next takes over. The two fast ones come
+# first: they answer in seconds, and they are separate models, so one can cover for the other.
+MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-helium")
 
 # US dollars per million tokens on the paid tier: input, cached input, output with thinking.
 # From https://aistudio.google.com/docs/pricing on 30 December 2026.
 PRICES = {
-    "gemini-helium": (1.50, 0.075, 7.50),
     "gemini-3.5-flash-lite": (0.30, 0.03, 2.50),
-    "gemini-4-hydrogen": (1.50, 0.075, 7.50),
+    "gemini-3.1-flash-lite": (0.25, 0.025, 1.50),
+    "gemini-helium": (1.50, 0.075, 7.50),
 }
 # A call that times out may still be billed, and nobody tells us how much. Count this
 # towards the daily limit, so that the limit errs on the safe side.
@@ -42,7 +42,7 @@ MAX_TOKENS = 16_000
 MAX_REPAIRS = 1  # second chances after an unusable answer
 MAX_TOOL_CALLS = 6
 SHOWN = 1500  # characters of a rejected answer kept for the trace
-TIMEOUT_MS = 30_000
+TIMEOUT_MS = 20_000
 REST_SECONDS = 60  # how long a model that just failed goes to the back of the queue
 
 T = TypeVar("T", bound=BaseModel)
@@ -221,6 +221,7 @@ class Gemini:
         history: list[dict] = [_user(json.dumps(data, ensure_ascii=False))]
         by_name = {t.name: t for t in tools}
         repairs = tool_calls = 0
+        asked: set[str] = set()
 
         # Each turn is either a tool round, a repair, or the final answer.
         for _ in range(MAX_TOOL_CALLS + MAX_REPAIRS + 2):
@@ -242,6 +243,12 @@ class Gemini:
                     if step.type == "function_call":
                         tool_calls += 1
                         history.append(self._run_tool(agent, step, by_name, tool_calls, trace))
+                        # A model that repeats itself or runs out of calls can go round in
+                        # circles. Without its tools, all it can do is answer.
+                        question = json.dumps([step.name, step.arguments], sort_keys=True)
+                        if question in asked or tool_calls >= MAX_TOOL_CALLS:
+                            tools = ()
+                        asked.add(question)
                 continue
 
             if reply.status not in ("completed", "incomplete"):

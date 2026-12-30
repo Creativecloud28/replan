@@ -35,7 +35,8 @@ export function label(options, n, suggested, world) {
   if (more > 0 && base !== o) return `Moves ${more === 1 ? "one" : more} more ${more === 1 ? "exam" : "exams"}`;
   const students = o.students_with_new_time - base.students_with_new_time;
   if (students > 0) return `Moves ${plural(students, "more student")}`;
-  return "Same cost, different place";
+  if (only((x) => x.changes.some((c) => dayOf(c.new_time) === "Saturday" && dayOf(c.old_time) !== "Saturday"))) return "Uses Saturday";
+  return others.every((x) => cost(x) === cost(o) && x.changes.length === o.changes.length) ? "Same cost, different place" : "Another way";
 }
 
 /** Costs worth saying. The first two are left out of an option when every option shares them. */

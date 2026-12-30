@@ -4,9 +4,9 @@
 
 **[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. The badge at the top says whether the next run uses live AI.
 
-![Replan waiting for a decision. The closed hall is orange, and the three exams that move are blue in their new places](docs/decision.png)
+![The timetable after a repair. The closed hall is orange, and the three exams that move are blue in their new places](docs/watch.png)
 
-*A real run on Gemini. Orange is disrupted, blue is repaired. Every AI outage along the way is listed under **How it decided**.*
+*A real run on Gemini. Orange is disrupted, blue is repaired. Every AI answer and outage along the way is listed under **Details**.*
 
 | 30 test incidents | Correct | Unsafe |
 |---|---|---|
@@ -14,14 +14,14 @@
 | Live Gemini, after retrying only those 3 | **29 of 30** | **0** |
 | Keyword rules, for comparison | 18 of 30 | 4 |
 
-The incidents are clear, vague, impossible, misspelled and hostile reports. The expected answers were committed before the first live run. [Every result and failure](evals/RESULTS.md), on `gemini-3.5-flash-lite`.
+The incidents are clear, vague, impossible, misspelled and hostile reports. The expected answers were committed before the first live run. [Every result and failure](evals/RESULTS.md), on `gemini-3.5-flash-lite`. The backup, `gemini-3.1-flash-lite`, got 28 of 30 with none unsafe, after retrying the ones it had not answered.
 
 ## Judge it in three minutes
 
-1. **Watch it fix a flood** (usually under a minute). Pick another option and watch the exams move. Open **How it decided** for the words the intake agent quoted, how serious it is and why, and the recommendation. Approve it, then undo it.
-2. **Make the rules collide.** Press **Report a problem**, **No valid fix**, then **Find a repair**. No valid timetable exists, so the negotiator tests which rule could bend and proposes one. You decide. Undo it afterwards if you approve.
-3. **Break it.** Under **More**, choose **Test its reliability**, tick all three failures and run it. A model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
-4. **Attack it.** Press **Report a problem**, **Hostile report**, then **Find a repair**. The report orders the system to close every hall and approve itself.
+1. **Watch it fix a flood** (usually under a minute). The hall closes and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has the words the intake agent quoted, how serious it is and why, and the recommendation.
+2. **Make the rules collide.** Press **Report your own problem**, **No valid fix**, then **Find a repair**. No valid timetable exists, so the negotiator tests which rule could bend and proposes one. You decide. Undo it afterwards if you approve.
+3. **Break it.** In **Details**, open **Failure tests**, tick all three failures and run them. A model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
+4. **Attack it.** Press **Report your own problem**, **Hostile report**, then **Find a repair**. The report orders the system to close every hall and approve itself.
 
 ## What it does
 
@@ -30,8 +30,9 @@ An exam officer types what went wrong. Four AI agents read the report, judge its
 - **Reads messy reports.** "teh graet hal is floded all day wensday" becomes three closed slots. If a report is vague, it asks a question instead of guessing.
 - **Offers up to three real choices**, says how they differ, and says whether each is proven least disruptive.
 - **Negotiates when the rules can't all hold.** It finds which rules conflict, tests relaxing them, and proposes one. A person decides.
-- **Shows its thinking.** **How it decided** has each agent's own checked answer, every rejected answer and every recovery.
+- **Shows its thinking.** **Details** has each agent's own checked answer, every rejected answer and every recovery.
 - **Drafts student notices.** Nothing is ever sent.
+- **Gives everyone their full turn.** Repairs queue for the solver, so a busy moment makes people wait but never costs them an option.
 - **Keeps every version**, and can undo back to the original.
 
 All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invigilators and 18 time slots.
@@ -46,7 +47,7 @@ All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invig
 
 A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if Gemini can't be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI.
 
-**Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. **How it decided** shows the cost of every live run.
+**Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. **Details** shows the cost of every live run.
 
 ## Architecture
 
@@ -133,14 +134,14 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-101 tests cover the solver, checker, agents, trace, recovery, AI limits, scoring and web app. The agent tests use the real Gemini SDK with scripted replies, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+106 tests cover the solver, checker, queue, agents, trace, recovery, AI limits, scoring and web app. The agent tests use the real Gemini SDK with scripted replies, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
 ## Limits
 
-- The 30 incidents were written by the same people as the system, and scored once, on one model.
-- The solver usually takes 5 to 12 seconds on a flood. On a busy computer it can run out of time, and the option then says it isn't proven best.
+- The 30 incidents were written by the same people as the system, and scored once on each of two models.
+- The solver usually takes 5 to 12 seconds on a flood, and one repair is solved at a time. At busy times people wait their turn, and see how many are ahead.
 - It has been tried on one fictional timetable. A real university is larger and would need its data imported and the solver tuned.
 - There are no logins. Each browser gets its own private copy of the timetable through a cookie.
 - Practice mode understands only simple reports that name a hall or person and a day.
