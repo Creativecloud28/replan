@@ -149,7 +149,7 @@ select { min-height: 40px; padding: 0 10px; margin-left: 6px; border: 1px solid 
   .top { gap: 10px; } #place { display: none; } .mode { padding-left: 10px; font-size: 13px; } nav { gap: 16px; font-size: 14px; } nav .wide { display: none; }
   #step h2 { font-size: 27px; } #step { min-height: 0; padding: 22px var(--pad) 10px; }
   .choices { flex-direction: column; gap: 0; } .choices label { min-height: 40px; }
-  #step .actions .main { width: 100%; } .actions input { width: 100%; }
+  #step .actions .main { width: 100%; } .actions input { width: 100%; margin-bottom: 8px; }
   textarea, select, .actions input { font-size: 16px; }
   tbody th { font-size: 14px; } thead th { padding-bottom: 0; }
   dialog { padding: 20px 20px 28px; }
