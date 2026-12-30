@@ -37,7 +37,7 @@ function preview(world) {
     dates.map((d) => h("span", { className: "mini-day" }, dayName(d))),
     world.halls.flatMap((hall) => [
       h("span", { className: "mini-hall" }, hall.name),
-      ...dates.map((d) => h("span", { className: `mini-cells${d === flooded && hall.id === "GREAT" ? " shut" : ""}` },
+      ...dates.map((d) => h("span", { className: `mini-cells${d === flooded && hall.id === "GREAT" ? " flooded" : ""}` },
         slots.filter((s) => s.date === d).map((s) => {
           const exam = at[`${hall.id}|${s.id}`];
           const bad = d === flooded && hall.id === "GREAT";

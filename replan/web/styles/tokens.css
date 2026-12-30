@@ -9,9 +9,9 @@
 
 :root {
   /* Ink and surfaces */
-  --ink: #0b1220; --ink-2: #1e2738; --soft: #5b6475; --mute: #8a93a3;
-  --line: #e4e7ec; --line-2: #eef0f3; --tile: #f1f3f6;
-  --page: #f6f7f9; --card: #fff;
+  --ink: #070b16; --ink-2: #1a2233; --soft: #475063; --mute: #667085;
+  --line: #dde1e7; --line-2: #e9ecf0; --tile: #edf0f4;
+  --page: #f4f6f9; --card: #fff;
 
   /* The brand accent, used for actions and the active step */
   --accent: #4f46e5; --accent-ink: #3730a3; --accent-soft: #eef0ff; --accent-line: #c7cbff;
@@ -23,9 +23,9 @@
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px;
   --r1: 8px; --r2: 12px; --r3: 16px; --r4: 22px;
 
-  --shadow-1: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .06);
-  --shadow-2: 0 2px 4px -2px rgba(16, 24, 40, .06), 0 8px 24px -4px rgba(16, 24, 40, .10);
-  --shadow-3: 0 24px 64px -12px rgba(16, 24, 40, .22);
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, .07), 0 1px 3px rgba(16, 24, 40, .07), inset 0 1px 0 rgba(255, 255, 255, .7);
+  --shadow-2: 0 2px 4px -2px rgba(16, 24, 40, .08), 0 12px 28px -6px rgba(16, 24, 40, .16);
+  --shadow-3: 0 30px 80px -16px rgba(2, 6, 23, .55), 0 0 0 1px rgba(255, 255, 255, .06);
 
   /* Display, title, body and small sizes. They grow a little on big screens. */
   --text-0: clamp(38px, calc(22px + 2.6vw), 66px);

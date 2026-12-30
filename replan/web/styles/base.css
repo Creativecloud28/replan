@@ -81,6 +81,7 @@ button:disabled { cursor: default; opacity: .45; }
   .progress { margin-left: 0; }
   .progress li:not(.here), .progress .name, .progress .num { display: none; }
   .progress .here { padding: 4px 0; background: none; box-shadow: none; }
+  .progress .here::before { display: none; }
   .progress .count { display: inline; font-weight: 500; color: var(--soft); }
   .top { flex-wrap: wrap; row-gap: 0; gap: 10px; padding-block: 8px; }
   .top .progress { order: 5; width: 100%; }

@@ -25,3 +25,5 @@
   .result thead { display: none; }
   .result td span { display: block; }
 }
+.result td span + span::before { content: "· "; color: var(--mute); }
+.before span { text-decoration: inherit; }

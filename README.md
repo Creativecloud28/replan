@@ -6,6 +6,8 @@
 
 **The public demo runs in practice mode: simple keyword rules stand in for the AI agents.** The solver, checker, approvals, undo and recovery are the real ones. The demo video and the results below use live Gemini, and you can [run it live yourself](#run-it) with a free key. The top of every page says which mode is on.
 
+![The Replan home page: a dark header band, the headline "An exam hall floods. Replan repairs the timetable." and a slice of the timetable with the Great Hall closed](docs/opening.png)
+
 ![The timetable after a repair. The closed hall is orange, and the three exams that move are blue in their new places](docs/watch.png)
 
 *A real run on Gemini, on our own computer. Orange is disrupted, blue is repaired. Every AI answer and outage along the way is listed under **Details**.*
