@@ -1,21 +1,4 @@
-/* Decide. While it is on screen, the page shows nothing else. */
-body.on-decide { font-size: var(--text-3); }
-body.on-decide .top { height: auto; padding: var(--s3) max(var(--edge), calc((100vw - var(--content)) / 2)); border: 0; gap: var(--s3); }
-body.on-decide .top h1, body.on-decide .mode { font-size: inherit; }
-body.on-decide .mode { padding: 0; border: 0; margin-left: auto; }
-body.on-decide #place, body.on-decide nav, body.on-decide main > .board { display: none; }
-body.on-decide #step { display: block; min-height: 0; padding: var(--section) max(var(--edge), calc((100vw - var(--content)) / 2)); }
-
-.progress { display: none; }
-body.on-decide .progress { display: flex; gap: var(--s3); margin-left: var(--s4); color: var(--soft); }
-.progress .here { color: var(--ink); font-weight: 650; }
-
 .decide { display: grid; gap: var(--section); }
-#open-details { display: none; }
-body.on-decide #open-details { display: block; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-
-#step .decide h2 { font-size: var(--text-1); line-height: 1.1; font-weight: 650; letter-spacing: -.03em; max-width: 24ch; }
-.decide header p { margin-top: var(--s2); color: var(--soft); max-width: 64ch; text-wrap: balance; }
 
 /* Columns are told apart by space. A line on top marks the picked one. */
 .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s4); }
@@ -29,20 +12,10 @@ body.on-decide #open-details { display: block; min-height: 44px; font-weight: 60
 .option strong { margin-top: var(--s1); font-size: var(--text-2); line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
 .option-line { color: var(--soft); line-height: 1.5; }
 
-.decide footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); }
-.decide button.main { min-height: 56px; padding: 0 var(--s4); }
-.decide .last { margin-left: auto; }
-
-/* The timetable, one click away. On narrow screens it fills the screen, so whole days fit. */
-#timetable-box { font-size: var(--text); }
-@media (max-width: 1100px) { #timetable-box { width: 100vw; height: 100dvh; max-height: none; margin: 0; border-radius: 0; padding-inline: var(--pad); } }
-
 @media (max-width: 760px) {
-  body.on-decide .progress { order: 5; width: 100%; margin: 0; justify-content: space-between; }
-  body.on-decide .top { flex-wrap: wrap; padding-block: var(--s2) 0; row-gap: var(--s2); }
+  .decide { gap: var(--s4); }
   .options { grid-template-columns: 1fr; gap: var(--s3); }
   .option { padding-top: var(--s2); }
   /* Approve stays within reach of a thumb, however long the options are. */
-  .decide footer { position: sticky; bottom: 0; margin-top: calc(-1 * var(--s2)); padding: var(--s2) 0 var(--s1); background: var(--page); column-gap: var(--s3); }
-  .decide button.main { width: 100%; }
+  .decide footer { position: sticky; bottom: 0; margin-top: calc(-1 * var(--s2)); padding: var(--s2) 0 var(--s1); background: var(--page); }
 }

@@ -1,7 +1,7 @@
 /* Every colour, space and text size is defined here once. */
 :root {
-  --ink: #111318; --soft: #5c616b; --line: #dfe1e5; --page: #fff;
-  --orange: #b54708; --blue: #1f5fe0;
+  --ink: #111318; --soft: #5c616b; --line: #dfe1e5; --tile: #f2f3f5; --page: #fff;
+  --orange: #b54708; --orange-line: #f08a3c; --orange-soft: #fff1e5; --blue: #1f5fe0; /* disrupted, repaired */
 
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px;
 
@@ -12,7 +12,7 @@
 
   --section: var(--s5);
   --edge: var(--s5);
-  --content: max(1200px, 72vw);
+  --margin: max(var(--edge), 5vw); /* the left and right edge of every screen */
 }
 @media (min-width: 2000px) { :root { --section: var(--s6); } }
 @media (max-width: 760px) { :root { --section: var(--s4); --edge: var(--s3); } }

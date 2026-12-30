@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import operator
 import time
+from contextlib import nullcontext
 from datetime import date
 from typing import Annotated, TypedDict
 
@@ -34,6 +35,9 @@ from .store import (
 )
 
 MAX_QUESTIONS = 3
+# For each option. Most take a few seconds. The rest is room for a slow or busy computer,
+# which would otherwise run out of time and offer fewer options.
+SOLVER_SECONDS = 60
 
 
 class State(TypedDict, total=False):
@@ -99,7 +103,8 @@ def _cost(plan: Plan) -> dict:
     }
 
 
-def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpointer):
+def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpointer, turn=nullcontext):
+    """`turn()` is held while the solver works, so that repairs can take turns."""
     def unpack(state: State) -> tuple[Timetable, Situation]:
         return timetable_from_json(state["base_timetable"]), situation_from_json(state["situation"])
 
@@ -183,10 +188,11 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
     def solve(state: State) -> Command:
         original, situation = unpack(state)
         relaxed = frozenset(state["relaxed"])
-        started = time.monotonic()
         try:
-            plans = repair(uni, original, situation, relaxed)
-            why = None if plans else explain(uni, original, situation, relaxed)
+            with turn():
+                started = time.monotonic()
+                plans = repair(uni, original, situation, relaxed, seconds=SOLVER_SECONDS)
+                why = None if plans else explain(uni, original, situation, relaxed, seconds=SOLVER_SECONDS)
         except SolverTimeout as error:
             return Command(goto=END, update={"status": "timeout", "message": str(error)})
 
@@ -223,7 +229,8 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
 
         def simulate(rules: frozenset[str]) -> dict:
             try:
-                plans = repair(uni, original, situation, already | rules, max_plans=1)
+                with turn():
+                    plans = repair(uni, original, situation, already | rules, max_plans=1, seconds=SOLVER_SECONDS)
             except SolverTimeout:
                 return {"possible": False, "note": "The solver ran out of time, so this is unknown"}
             if not plans:
@@ -353,10 +360,11 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
 class Runner:
     """What an interface needs: start a run, answer it, or resume it after a crash."""
 
-    def __init__(self, uni: University, store: TimetableStore, llm: Gemini, checkpointer, visitor: str = "local") -> None:
+    def __init__(self, uni: University, store: TimetableStore, llm: Gemini, checkpointer, visitor: str = "local",
+                 turn=nullcontext) -> None:
         self._uni = uni
         self._visitor = visitor
-        self._graph = build_workflow(uni, store, llm, checkpointer)
+        self._graph = build_workflow(uni, store, llm, checkpointer, turn)
 
     def _config(self, run_id: str) -> dict:
         return {"configurable": {"thread_id": f"{self._visitor}:{run_id}"}}  # no one can open another visitor's run

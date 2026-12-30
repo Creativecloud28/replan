@@ -7,75 +7,46 @@
 <meta name="description" content="Replan turns a plain-English report of a flooded exam hall into clash-free new timetables, and changes nothing until a person approves.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23111318'/%3E%3Cpath d='M3 5h6M3 11h4M9 11h4' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M9 5l3 6' stroke='%236b9bff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/web/styles/tokens.css">
-<link rel="stylesheet" href="/web/style.css">
+<link rel="stylesheet" href="/web/styles/base.css">
+<link rel="stylesheet" href="/web/styles/timetable.css">
+<link rel="stylesheet" href="/web/styles/details.css">
+<link rel="stylesheet" href="/web/styles/start.css">
+<link rel="stylesheet" href="/web/styles/report.css">
+<link rel="stylesheet" href="/web/styles/watch.css">
 <link rel="stylesheet" href="/web/styles/decide.css">
+<link rel="stylesheet" href="/web/styles/result.css">
 <script type="module" src="/web/app.js"></script>
 </head>
 <body>
 <header class="top">
   <h1>Replan</h1>
-  <p id="place"></p>
-  <ol id="progress" class="progress" aria-label="Progress"></ol>
-  <span id="mode" class="mode" hidden></span>
+  <ol id="progress" class="progress" aria-label="Progress" hidden></ol>
+  <span id="mode"></span>
   <button id="open-details" type="button">Details</button>
-  <nav>
-    <button id="open-report" type="button">Report<span class="wide"> a problem</span></button>
-    <details id="more">
-      <summary>More</summary>
-      <div class="menu">
-        <button id="open-break" type="button">Test its reliability</button>
-        <button id="undo" type="button" disabled>Undo last change</button>
-        <h2 id="version">Version</h2>
-        <ol id="versions"></ol>
-      </div>
-    </details>
-  </nav>
 </header>
+<main id="screen" tabindex="-1"></main>
 <p id="toast" role="status" hidden></p>
-<main>
-  <section id="step" tabindex="-1" aria-live="polite"></section>
-  <section class="board" aria-label="Exam timetable">
-    <div id="days" class="days" role="group" aria-label="Go to a day"></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="Exam timetable"><table id="grid"></table></div>
-    <ul class="key">
-      <li id="key-bad"><i class="k-closed"></i>Disrupted</li>
-      <li id="key-good"><i class="k-to"></i>Repaired</li>
-    </ul>
-  </section>
-</main>
 
 <dialog id="details" aria-labelledby="details-title">
-  <form method="dialog"><h2 id="details-title">How it decided</h2><button aria-label="Close">Close</button></form>
-  <div id="explain"></div>
-  <h3>Step by step</h3>
-  <p id="runmode" hidden></p>
-  <ol id="trace" class="trace"></ol>
-</dialog>
-
-<dialog id="timetable-box" aria-labelledby="timetable-title">
-  <form method="dialog"><h2 id="timetable-title">On the timetable</h2><button aria-label="Close">Close</button></form>
-</dialog>
-
-<dialog id="report-box" aria-labelledby="report-title">
-  <form method="dialog"><h2 id="report-title">What has gone wrong?</h2><button aria-label="Close">Close</button></form>
-  <form id="form">
-    <textarea id="report" rows="4" maxlength="1000" required aria-labelledby="report-title" placeholder="The Great Hall is flooded all day Wednesday."></textarea>
-    <div class="examples" id="examples" role="group" aria-label="Examples"></div>
-    <label class="now">Pretend it is <select id="now"></select></label>
-    <p id="limit" class="soft" hidden></p>
-    <button id="go" class="main">Find a repair</button>
-  </form>
-</dialog>
-
-<dialog id="break-box" aria-labelledby="break-title">
-  <form method="dialog"><h2 id="break-title">Test its reliability</h2><button aria-label="Close">Close</button></form>
-  <p class="soft">Pick what goes wrong, then watch it recover.</p>
-  <div class="break" role="group" aria-labelledby="break-title">
-    <label><input type="checkbox" value="timeout"><span><strong>The AI stops responding</strong> Another model takes over.</span></label>
-    <label><input type="checkbox" value="bad_answer"><span><strong>The AI gives a broken answer</strong> It is rejected and asked again.</span></label>
-    <label><input type="checkbox" value="crash"><span><strong>The server crashes</strong> Finished steps are saved. You press Continue.</span></label>
-  </div>
-  <button id="breakit" class="main" type="button">Run the flood with these</button>
+  <form method="dialog"><h2 id="details-title">Details</h2><button>Close</button></form>
+  <details id="why" open><summary>Why this suggestion</summary><div id="why-text"></div></details>
+  <details open><summary>Every step</summary><p id="runmode"></p><ol id="trace" class="trace"></ol></details>
+  <details>
+    <summary>Version history</summary>
+    <ol id="versions"></ol>
+    <button id="undo" type="button" class="link" disabled>Undo last change</button>
+  </details>
+  <details>
+    <summary>Failure tests</summary>
+    <p>Pick what goes wrong, then watch the flood repair recover.</p>
+    <div id="faults" role="group" aria-label="Failures">
+      <label><input type="checkbox" value="timeout"> The AI stops responding</label>
+      <label><input type="checkbox" value="bad_answer"> The AI gives a broken answer</label>
+      <label><input type="checkbox" value="crash"> The server crashes</label>
+    </div>
+    <button id="breakit" class="main" type="button">Run the flood with these</button>
+  </details>
+  <p class="about">The university, its students and its exams are fictional.</p>
 </dialog>
 <noscript>This page needs JavaScript.</noscript>
 </body>

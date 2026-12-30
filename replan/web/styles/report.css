@@ -1,0 +1,8 @@
+.report { display: grid; gap: var(--s4); }
+.field { max-width: 46em; }
+.field textarea { display: block; width: 100%; padding: var(--s2) var(--s3); border: 1px solid #a4a8b1; border-radius: 8px; resize: vertical; }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); margin-top: var(--s1); color: var(--soft); }
+.examples button { text-decoration: underline; text-underline-offset: 4px; }
+.examples button:hover { color: var(--ink); }
+.now { color: var(--soft); }
+.now select { min-height: 44px; border: 0; background: none; font-weight: 600; color: var(--ink); cursor: pointer; }

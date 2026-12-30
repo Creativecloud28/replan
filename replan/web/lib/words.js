@@ -1,0 +1,57 @@
+/** Plain words for what the server reports. */
+import { listed, plural } from "./dom.js";
+
+export const WORKING = {
+  intake: "Reading the report", assess: "Seeing who is affected", solve: "Finding new places",
+  negotiate: "Testing which rule could bend", compare: "Comparing the options",
+  apply: "Saving the new timetable", notify: "Drafting student notices",
+};
+
+/** Why keyword rules are standing in for the AI. */
+const NO_AI = {
+  visitor: (ai) => `You have used today's live AI allowance (${ai.of} a day). It comes back at midnight UTC.`,
+  address: () => "Your network has used today's live AI runs. They come back at midnight UTC.",
+  budget: () => "This site has used today's AI budget. Live AI comes back at midnight UTC.",
+  outage: () => "Gemini could not be reached.",
+};
+
+/** Said on the main screen whenever live AI was expected but isn't answering. */
+export function whyNoAi(world, run) {
+  const ai = run?.ai || world.ai;
+  return ai.mode !== "live" && NO_AI[ai.why] ? `${NO_AI[ai.why](world.ai)} ${run ? "This run uses" : "Runs use"} simple rules instead, with no AI.` : "";
+}
+
+export const modeName = (world, run) => (run?.ai || world.ai).mode === "live" ? "Live AI" : "Practice mode, no AI";
+
+/** "Thursday 10 June 2027 at 09:00" becomes "Thursday 09:00". The whole timetable is one week. */
+export const dayTime = (time) => time.replace(/^(\w+) .* at /, "$1 ");
+export const dayOf = (time) => time.split(" ")[0];
+
+/** Keep "Physics 1A" on one line at its number. */
+export const examName = (world, id) => world.exams[id].title.replace(/ (?=\S+$)/, "\u00a0");
+
+/** Where an exam goes, saying only what changes. */
+export const newPlace = (c) => [c.new_time !== c.old_time && dayTime(c.new_time), c.new_hall !== c.old_hall && c.new_hall].filter(Boolean).join(", ");
+
+/** The closures and absences this run has found, before or after the options exist. */
+export function found(run) {
+  if (run?.waiting?.situation) return run.waiting.situation;
+  const answer = run?.events.findLast((e) => e.agent === "intake" && e.event === "answer")?.answer;
+  if (!answer || answer.question) return null;
+  return {
+    closed_halls: answer.closures.flatMap((c) => c.slots.map((s) => [c.hall, s])),
+    away: answer.absences.flatMap((a) => a.slots.map((s) => [a.invigilator, s])),
+  };
+}
+
+/** What is newly wrong, in a few words: "Great Hall closed". */
+export function problem(world, situation) {
+  const known = (list, [a, b]) => list.some(([x, y]) => x === a && y === b);
+  const fresh = (name) => [...new Set(situation[name].filter((x) => !known(world.situation[name], x)).map(([id]) => id))];
+  const halls = fresh("closed_halls").map((id) => world.halls.find((x) => x.id === id).name);
+  const staff = fresh("away").map((id) => world.invigilators[id]);
+  return [halls.length > 2 ? `${halls.length} halls closed` : halls.length && `${listed(halls)} closed`,
+    staff.length > 2 ? `${staff.length} staff away` : staff.length && `${listed(staff)} away`].filter(Boolean).join(", ") || "Something changed";
+}
+
+export const examsMove = (n) => n ? `${plural(n, "exam")} ${n === 1 ? "moves" : "move"}` : "Only staff change";

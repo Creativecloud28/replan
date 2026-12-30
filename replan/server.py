@@ -33,6 +33,7 @@ from .practice import practice_llm
 from .sample import load_timetable, load_university
 from .storage import open_storage
 from .store import StaleVersion, TimetableStore, situation_to_json, timetable_to_json
+from .turns import Turns
 from .usage import Limits, Meter
 from .workflow import Runner
 
@@ -40,7 +41,8 @@ log = logging.getLogger("replan")
 WEB = Path(__file__).parent / "web"
 COOKIE = "replan_visitor"
 Who = Annotated[str | None, Cookie(alias=COOKIE)]
-MAX_RUNNING = 2  # across all visitors: the solver is heavy
+MAX_RUNNING = 8  # across all visitors, counting those waiting for the solver
+SOLVING_AT_ONCE = 1  # more only helps with more processor cores
 MAX_IN_MEMORY = 100  # visitors; older ones are reloaded from the database when they return
 
 EXAMPLES = [
@@ -82,6 +84,7 @@ class Live:
     events: list[dict] = field(default_factory=list)
     running: bool = False
     error: str | None = None
+    ahead: int = 0  # repairs that will use the solver first
     ai: dict | None = None  # {"mode": "live" or "practice", "why": reason it isn't live}
 
 
@@ -106,6 +109,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
     visitors: OrderedDict[str, Visitor] = OrderedDict()
     visitors_lock = threading.Lock()
     slots_free = threading.BoundedSemaphore(MAX_RUNNING)
+    turns = Turns(SOLVING_AT_ONCE)
     app = FastAPI(title="Replan", docs_url=None, redoc_url=None, openapi_url=None)
 
     def visitor(name: str | None) -> Visitor:
@@ -138,11 +142,13 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
         ai = live.ai or (meter.saved(who.name, run_id) if meter and not running else unlimited)
         return {
             "id": run_id, "running": running, "error": error, "next": view["next"], "ai": ai,
+            "ahead": live.ahead if running else 0,
             "dollars": round(sum(e.get("dollars", 0) for e in merged.values()), 6),
             "waiting": None if running else view["waiting"],
             "interrupted": not running and not view["waiting"] and not saved.get("status"),
             "events": sorted(merged.values(), key=lambda e: e["at"]),
             **{k: saved.get(k) for k in ("report", "now", "status", "message", "notices", "impact", "version")},
+            "applied": saved["options"][saved["chosen"] - 1] if saved.get("status") == "applied" else None,
         }
 
     def launch(name: str, who: Visitor, run_id: str, faults: list[str], work, address: str | None = None,
@@ -152,7 +158,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
         `address` is given only for a new run, which then takes a place in today's AI limits.
         """
         if not slots_free.acquire(blocking=False):
-            raise HTTPException(429, "Several repairs are running right now. Try again in a few seconds.")
+            raise HTTPException(429, "The queue is full right now. Your report is safe: try again in a minute.")
         with who.lock:
             if any(r.running for r in who.runs.values()):
                 slots_free.release()
@@ -168,7 +174,11 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
 
         def runner(source: Gemini, faults=()) -> Runner:
             # A step that failed saved nothing, so hand its trace to the next one.
-            return Runner(uni, who.store, source.for_run(record, faults, unsaved()), saver, who.name)
+            return Runner(uni, who.store, source.for_run(record, faults, unsaved()), saver, who.name,
+                          lambda: turns.take(tell))
+
+        def tell(ahead: int) -> None:
+            live.ahead = ahead
 
         def unsaved() -> list[dict]:
             try:

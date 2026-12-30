@@ -1,0 +1,13 @@
+/* Watch: the timetable takes all the height that is left. */
+.watch { --hall: clamp(88px, 11vw, 250px); --row: clamp(64px, calc((100vh - 400px) / 5), 200px); }
+#screen:has(.watch) { padding-top: var(--s2); padding-bottom: var(--s3); }
+.watch header { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); min-height: 56px; margin-bottom: var(--section); }
+#screen .watch h2 { font-size: var(--text-2); max-width: none; }
+.watch footer { flex-direction: row-reverse; flex-shrink: 0; }
+/* On phones the button sits at the bottom, within reach of a thumb. */
+@media (max-width: 760px) {
+  .watch { --row: 72px; display: flex; flex-direction: column; gap: var(--s3); }
+  .watch header { display: contents; }
+  #screen .watch h2 { min-height: 2.4em; }
+  .watch footer { order: 1; flex-direction: row; }
+}
