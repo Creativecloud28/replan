@@ -3,10 +3,13 @@
 State is saved after every step, so a run survives a restart and carries on where it
 stopped. Everything in the state is plain JSON.
 
-  intake -> assess -> solve -> compare -> approve_plan -> apply -> notify
-     ^ |                | ^              |
-     | v                v |              v
-   clarify      negotiate -> approve_tradeoff
+  intake <-> review -> assess -> solve -> compare -> approve_plan -> apply -> notify
+     ^         |                  | ^
+     |         v                  v |
+     +----- clarify       negotiate -> approve_tradeoff
+
+intake may also go straight to clarify. The reviewer agent reads every report again. If it disagrees,
+intake reads it once more, and if the two still differ, a person is asked.
 
 At approve_plan the officer may also object in plain words: hear -> solve again, with limits.
 """
@@ -52,6 +55,9 @@ class State(TypedDict, total=False):
     now: int
     clarifications: list[dict]
     question: str | None
+    reading: dict  # what intake made of the report
+    doubts: list[dict] | None  # what the reviewer objects to. None until it has looked
+    settled: bool  # a person has answered what the two agents disagree on
     base_version: int
     base_timetable: dict
     base_relaxed: list[str]
@@ -85,6 +91,17 @@ def _when(uni: University, slot_id: str) -> str:
     slot = uni.slots[slot_id]
     day = date.fromisoformat(slot.date)
     return f"{day:%A} {day.day} {day:%B %Y} at {slot.start}"
+
+
+def _dispute(uni: University, problem: dict) -> str:
+    """What to ask a person when two agents read a report differently."""
+    days: dict[str, list[str]] = {}
+    for s in problem["slots"]:
+        days.setdefault(f"{date.fromisoformat(uni.slots[s].date):%A}", []).append(uni.slots[s].start)
+    times = "; ".join(f"{day} {', '.join(starts)}" for day, starts in days.items())
+    hall = uni.halls.get(problem["about"])
+    who = hall.name if hall else uni.invigilators[problem["about"]].name
+    return f"Two agents read your report differently. Is {who} {'closed' if hall else 'away'} on {times}?"
 
 
 def _changes(uni: University, before: Timetable, after: Timetable) -> list[dict]:
@@ -123,9 +140,9 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
 
     def intake(state: State) -> dict:
         version = store.current()
+        doubts = [] if state.get("settled") else state.get("doubts") or []
         answer, trace = agents.intake(
-            llm, uni, state["report"], state.get("clarifications", []), state["now"]
-        )
+            llm, uni, state["report"], state.get("clarifications", []), state["now"], state.get("reading"), doubts)
         if answer.question:
             return {"question": answer.question, "trace": trace}
         # Add to closures already in force, or a repair could reopen a flooded hall.
@@ -136,6 +153,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
         )
         return {
             "question": None,
+            "reading": answer.model_dump(),
             "base_version": version.number,
             "base_timetable": timetable_to_json(version.timetable),
             "base_relaxed": sorted(version.relaxed),
@@ -145,7 +163,24 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
         }
 
     def after_intake(state: State) -> str:
-        return "clarify" if state["question"] else "assess"
+        return "clarify" if state["question"] else "review"
+
+    def review(state: State) -> Command:
+        """A second agent reads the report too. It can only make intake look again, or have a person asked."""
+        doubts = state.get("doubts")
+        if doubts is None:
+            try:
+                answer, trace = agents.review(
+                    llm, uni, state["report"], state.get("clarifications", []), state["now"], state["reading"])
+                doubts = agents.unresolved([p.model_dump() for p in answer.problems], state["reading"])
+            except AgentUnavailable as error:  # a person still sees what was recorded before approving anything
+                doubts, trace = [], [*error.trace, llm.event("reviewer", "fallback", why=str(error))]
+            return Command(goto="intake" if doubts else "assess", update={"doubts": doubts, "trace": trace})
+        left = [] if state.get("settled") else agents.unresolved(doubts, state["reading"])
+        if left:
+            return Command(goto="clarify", update={"question": _dispute(uni, left[0]), "settled": True, "trace": [
+                llm.event("reviewer", "disputed", left=len(left))]})
+        return Command(goto="assess", update={"trace": [llm.event("reviewer", "resolved")] if doubts and not state.get("settled") else []})
 
     def clarify(state: State) -> Command:
         asked = state.get("clarifications", [])
@@ -396,6 +431,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
 
     graph = StateGraph(State)
     graph.add_node("intake", intake)
+    graph.add_node("review", review, destinations=("intake", "clarify", "assess"))
     graph.add_node("clarify", clarify, destinations=("intake", END))
     graph.add_node("assess", assess, destinations=("solve", END))
     graph.add_node("solve", solve, destinations=("compare", "negotiate", "approve_plan", END))
@@ -407,7 +443,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
     graph.add_node("apply", apply, destinations=("notify", END))
     graph.add_node("notify", notify)
     graph.add_edge(START, "intake")
-    graph.add_conditional_edges("intake", after_intake, ["clarify", "assess"])
+    graph.add_conditional_edges("intake", after_intake, ["clarify", "review"])
     graph.add_edge("negotiate", "approve_tradeoff")
     graph.add_edge("compare", "approve_plan")
     graph.add_edge("notify", END)

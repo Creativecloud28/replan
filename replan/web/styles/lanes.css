@@ -1,6 +1,6 @@
 /* Who may do what: one lane each for agents, code and a person, with a report's path through them. */
 .lanes-box { position: relative; margin-top: var(--s4); }
-.lanes { position: relative; z-index: 1; display: grid; grid-template-columns: 122px repeat(9, minmax(0, 1fr)) 2px; grid-auto-rows: minmax(158px, auto); align-items: center; column-gap: 14px; }
+.lanes { position: relative; z-index: 1; display: grid; grid-template-columns: 122px repeat(10, minmax(0, 1fr)) 2px; grid-auto-rows: minmax(158px, auto); align-items: center; column-gap: 14px; }
 .ln-lane { grid-column: 1 / -1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-left: 18px; border-radius: var(--r2); }
 .ln-lane strong { font-size: 18px; font-weight: 740; }
 .ln-lane span { width: 100px; font-size: 14px; line-height: 1.3; }

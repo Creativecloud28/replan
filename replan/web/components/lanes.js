@@ -5,6 +5,7 @@ const LANES = [["ai", "AI agents", "may only advise"], ["code", "Plain code", "w
 const NODES = [
   ["you", "Report", "Typed in plain words. Treated as untrusted text."],
   ["ai", "Intake", "Lists closures and absences, quoting its evidence."],
+  ["ai", "Reviewer", "Reads the report too, and objects to mistakes."],
   ["code", "Impact finder", "Looks up the exams and students hit."],
   ["ai", "Impact", "Judges how serious it is and what to protect."],
   ["code", "Solver", "OR-Tools finds the least disruptive repairs."],
@@ -22,14 +23,14 @@ export function lanes() {
     return el;
   });
   const side = h("li", { className: "ln ai side" }, h("strong", {}, "Negotiator"), h("span", {}, "Only if nothing fits. Tests which rule could bend."));
-  side.style.gridColumn = 6; side.style.gridRow = 1;
+  side.style.gridColumn = 7; side.style.gridRow = 1;
   const path = svg("path", { class: "ln-path" }), loop = svg("path", { class: "ln-loop" }), saves = svg("g", { class: "ln-saves" });
   const lines = svg("svg", { class: "ln-lines", "aria-hidden": "true" }, path, loop, saves);
   const grid = h("ol", { className: "lanes" }, LANES.map(([id, name, note], n) => {
     const el = h("li", { className: `ln-lane ${id}` }, h("strong", {}, name), h("span", {}, note));
     el.style.gridRow = n + 1;
     return el;
-  }), nodes.slice(0, 5), side, nodes.slice(5));
+  }), nodes.slice(0, 6), side, nodes.slice(6));
   const root = h("div", { className: "lanes-box" }, grid, lines);
 
   function draw() {
@@ -48,7 +49,7 @@ export function lanes() {
       dots.push([from.x, (y0 + y1) / 2]);
     });
     path.setAttribute("d", d);
-    const s = at(side), solver = boxes[4];
+    const s = at(side), solver = boxes[5];
     loop.setAttribute("d", `M${solver.x} ${solver.t}V${s.b}`);
     saves.replaceChildren(...dots.map(([x, y]) => svg("circle", { cx: x, cy: y, r: 4.5 })));
   }

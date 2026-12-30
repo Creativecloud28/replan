@@ -1,6 +1,6 @@
 /** Every step of a run: what each agent concluded, what was rejected, and how it recovered. */
 import { h, plural } from "../lib/dom.js";
-import { limitWords, when, WORKING } from "../lib/words.js";
+import { limitWords, problemWords, when, WORKING } from "../lib/words.js";
 
 let world, run;
 const rule = (id) => world.rules[id] || id;
@@ -27,6 +27,9 @@ function conclusion(e) {
       ...a.absences.map((x) => [world.invigilators[x.invigilator] || x.invigilator, "away", x])]
       .map(([name, state, item]) => line(h("strong", {}, `${name} ${state}: `), `${when(world, item.slots)}. Evidence: `, quoted(item.quote)));
   }
+  if (e.agent === "reviewer") return a.problems.length
+    ? a.problems.map((p) => line(h("strong", {}, `Objects: ${problemWords(world, p)}. `), `${p.why} Evidence: `, quoted(p.quote)))
+    : [line("Agrees with the intake agent's reading.")];
   if (e.agent === "impact") return [
     line(h("span", { className: `sev ${a.severity}` }, `${a.severity} severity`), " ", a.summary),
     line(h("strong", {}, "Most urgent first: "), a.priority.join(", "))];
@@ -65,7 +68,10 @@ function describe(e) {
   switch (e.event) {
     case "call": return [`${model} ${e.status === "requires_action" ? "asked the solver to test a rule" : e.status === "completed" ? "answered" : `stopped: ${e.status}`}`];
     case "model_failed": return [`${model} ${e.simulated ? "timed out" : "failed"}${forced}${e.simulated ? "" : `: ${reason(e.why)}`}. ${practice ? "Trying the backup." : "Moving to the next model."}`, true];
-    case "fallback": return [`${/^No usable answer/.test(e.why) ? "Two unusable answers" : "No model available"}, so plain code took over this step`, true];
+    case "misread": return ["You broke it on purpose: a mistake was planted in the next answer", true];
+    case "disputed": return ["The two agents still disagree, so a person is asked", true];
+    case "resolved": return ["The second reading settles every objection"];
+    case "fallback": return [e.agent === "reviewer" ? "No usable answer, so the first reading was not checked" : `${/^No usable answer/.test(e.why) ? "Two unusable answers" : "No model available"}, so plain code took over this step`, true];
     case "resumed": return [`Picked up from saved progress after the run stopped. Next step: ${(WORKING[e.next] || "the last one").toLowerCase()}.`];
     case "switched": return [`${/^No (\w+) (?:model|key)/.exec(e.why || "")?.[1] || world.provider || "The AI"} could not be reached, so ${e.to ? `${e.to} took over` : "the run carried on in practice mode"}${e.why ? `. It said: ${e.why}` : ""}`, true];
     case "affected": return [`${plural(e.exams, "exam")} and ${plural(e.students, "student")} affected`];

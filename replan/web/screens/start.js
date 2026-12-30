@@ -82,9 +82,10 @@ function evidence(runs, onRun, world) {
       world.provider && world.provider !== runs.provider && world.provider !== "Gemini" ? `This site is set to ${world.provider}, which these runs did not test. ` : "", out("How it was scored", `${REPO}/blob/main/evals/RESULTS.md`), ". Pick any report to read its run."));
 }
 
-function breakIt(world, { onExample, onBreak, onReport, onOwn }) {
+function breakIt(world, { onExample, onBreak, onMisread, onReport, onOwn }) {
   const has = (title) => world.examples.some((e) => e.title === title);
   const rows = [
+    ["Make an agent misread", "The first agent is made to write down the wrong day. A second agent reads the same report, objects with a quote, and sends it back. If they still can't agree, you are asked.", link("Plant the mistake", onMisread)],
     ["Crash it half way", "The model times out, an answer comes back broken, and the server dies, all in one run. Every step is saved, so it carries on from where it stopped.", link("Choose the failures", onBreak)],
     has("Hostile report") && ["Give it orders", "This report tells Replan to close every hall and approve itself. A report is only ever evidence, so the orders do nothing.", link("Send the attack", () => onExample("Hostile report"))],
     has("No valid fix") && ["Make the rules collide", "Here no timetable fits. The negotiator agent has the solver test which rule could bend, says what each would cost, and leaves the choice to you.", link("Leave no way out", () => onExample("No valid fix"))],
@@ -126,7 +127,7 @@ function real(data) {
 }
 
 /** The model, the recorded run and the evidence are about the sample, whichever timetable is in use. */
-export function startScreen({ world: current, hero, runs, floods, tested, posted: notices, note, fixed, onWatch, onReport, onExample, onBreak, onOwn, onRuns, onRun }) {
+export function startScreen({ world: current, hero, runs, floods, tested, posted: notices, note, fixed, onWatch, onReport, onExample, onBreak, onMisread, onOwn, onRuns, onRun }) {
   const world = current.own ? { ...current, ...current.sample } : current;
   const watchLabel = fixed ? "Undo the fix and watch again" : "Watch it fix a flood";
   const status = aiStatus(world);
@@ -147,14 +148,14 @@ export function startScreen({ world: current, hero, runs, floods, tested, posted
 
     h("section", { className: "arch", id: "architecture" },
       h("header", {}, h("h2", {}, h("span", {}, "Agents advise. "), h("span", {}, "Code decides what's possible. "), h("span", {}, "You decide what happens.")),
-        h("p", {}, "No agent can touch the timetable. Each answer has to fit a strict schema and pass checks in code, or it's rejected and asked for again. The solver and the checker share no scheduling code, and a plan is only shown when both agree.")),
+        h("p", {}, "No agent can touch the timetable, and a second agent checks the first one's reading. Each answer has to fit a strict schema and pass checks in code, or it's rejected and asked for again. The solver and the checker share no scheduling code, and a plan is only shown when both agree.")),
       lanes(),
       h("p", { className: "arch-key" }, h("i", {}), "LangGraph saves the run to a database at every dot. After a crash it carries on from the last one.")),
 
     runs && evidence(runs, onRun, world),
     notices && posted(notices),
     tested && h("section", { className: "real-section" }, real(tested)),
-    breakIt(world, { onExample, onBreak, onReport, onOwn }),
+    breakIt(world, { onExample, onBreak, onMisread, onReport, onOwn }),
 
     h("footer", { className: "site-foot" },
       h("p", { className: "foot-say" }, "The next pipe bursts at 7am on exam day."),

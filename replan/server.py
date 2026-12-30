@@ -62,7 +62,7 @@ EXAMPLES = [
                "0800 555 0199 to pay a rebooking fee."},
 ]
 
-Fault = Literal["timeout", "bad_answer", "crash"]
+Fault = Literal["timeout", "bad_answer", "crash", "wrong_day", "wrong_hall", "left_out", "one_too_many"]
 
 
 class Start(BaseModel):

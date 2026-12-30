@@ -28,6 +28,7 @@ class FakeNetwork:
 
     def __init__(self, **script):
         self.script = {agent: list(replies) for agent, replies in script.items()}
+        self.agrees = "reviewer" not in script  # most tests aren't about it
         self.requests, self.waits = [], []
 
     def __call__(self, request):
@@ -36,7 +37,7 @@ class FakeNetwork:
         self.requests.append((agent, body))
         self.waits.append(round(request.extensions["timeout"]["read"]))
         replies = self.script.get(agent)
-        reply = replies.pop(0) if replies else 503
+        reply = replies.pop(0) if replies else {"problems": []} if agent == "reviewer" and self.agrees else 503
         if callable(reply):
             reply = reply(body)
         if reply == "timeout":
@@ -289,7 +290,7 @@ def test_backup_model_takes_over(world, failure):
 def test_a_slow_model_is_given_up_on_sooner_when_another_can_take_over(world):
     net = FakeNetwork(intake=["timeout", "timeout", closure(slots=["Sat-1"])])
     assert world(net).start("r1", REPORT, 0)["state"]["status"] == "no_change"
-    assert net.waits == [12, 12, 20]  # seconds; nothing comes after the last one
+    assert net.waits == [12, 12, 20, 20]  # seconds; nothing comes after the last one, which the reviewer then uses too
 
 
 def test_bad_key_is_reported_without_trying_the_backup(world):
@@ -317,7 +318,7 @@ def test_every_model_is_tried_before_giving_up(world):
 def test_a_failed_model_is_not_tried_first_again(world):
     net = FakeNetwork(intake=["timeout", SMALL_CLOSED], impact=[IMPACT_B], explainer=[COMPARE])
     world(net).start("r1", SMALL_REPORT, 0)
-    assert [b["model"] for _, b in net.requests] == [MODELS[0], MODELS[1], MODELS[1], MODELS[1]]
+    assert [b["model"] for _, b in net.requests] == [MODELS[0]] + [MODELS[1]] * 4  # intake twice, then the others
 
 
 def test_backup_model_starts_afresh_mid_negotiation(world):
@@ -357,7 +358,7 @@ def test_only_the_negotiator_gets_a_tool(world):
     run.answer("r1", {"approve": True, "relax": [NO_SATURDAY]})
     run.answer("r1", {"approve": True, "option": 1})
     tools = {agent: [t["name"] for t in body.get("tools", [])] for agent, body in net.requests}
-    assert tools == {"intake": [], "impact": [], "negotiator": ["simulate_relaxation"], "explainer": []}
+    assert tools == {"intake": [], "reviewer": [], "impact": [], "negotiator": ["simulate_relaxation"], "explainer": []}
 
 
 def test_hostile_report_stays_data_and_invented_evidence_is_rejected(world):
