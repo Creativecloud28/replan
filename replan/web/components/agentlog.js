@@ -68,8 +68,8 @@ const STEPS = [
 ];
 const WHO = { ai: "AI", code: "Code", you: "You" };
 
-/** Keyword rules are answering in place of the AI, so no step may be tagged as AI. */
-const practice = (es) => es.findLast((e) => e.event === "call")?.model?.startsWith("practice");
+/** Did keyword rules answer this step, or will they? Then it may not be tagged as AI. */
+const byRules = (calls, run) => calls.length ? calls.at(-1).model.startsWith("practice") : Boolean(run.ai && run.ai.mode !== "live");
 
 /** Failures on the way to an answer, in a line. */
 function recovery(es, step) {
@@ -98,12 +98,12 @@ export function agentLog() {
       const state = done[n] ? "done" : n !== active ? "todo" : stopped ? "stopped" : waiting ? "waiting" : "active";
       const es = eventsOf(s), mine = es.filter((e) => e.agent === (s.by || s.id));
       const calls = mine.filter((e) => e.event === "call"), solved = mine.filter((e) => e.seconds !== undefined && e.event !== "call");
-      const key = JSON.stringify([state, es.filter((e) => e.agent === (s.by || s.id) || e.event === "tool" || e.event === "objected").map((e) => e.id), waiting]);
+      const key = JSON.stringify([state, run.ai?.mode, es.filter((e) => e.agent === (s.by || s.id) || e.event === "tool" || e.event === "objected").map((e) => e.id), waiting]);
       if (drawn.get(s.id)?.key === key) return drawn.get(s.id).row;
       const seconds = [...calls, ...solved].reduce((sum, e) => sum + (e.seconds || 0), 0);
       const answer = s.kind === "ai" && last(es, s.by || s.id, "answer")?.answer, recovered = recovery(es, s);
       const now = state === "active" ? s.working : state === "stopped" ? "Stopped here. Nothing is lost." : s.id === "you" ? (state === "waiting" ? "Nothing changes until you approve." : state === "done" ? "Decided." : "Approve or reject.") : "";
-      const rules = s.kind === "ai" && practice(es);
+      const rules = s.kind === "ai" && byRules(calls, run);
       const row = h("li", { className: `lg ${rules ? "rules" : s.kind} ${state}` },
         h("span", { className: "lg-who" }, rules ? "Rules" : WHO[s.kind]),
         h("div", {},

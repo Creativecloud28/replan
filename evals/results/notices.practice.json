@@ -1,0 +1,967 @@
+{
+ "ran": "2026-12-30 23:20 UTC",
+ "results": [
+  {
+   "id": "brooklyn-boylan-pipe",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(126 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 8.3,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "oswego-rich-hall",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(263 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 6.4,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "kentucky-chem-phys",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(161 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 10.8,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "wwu-environmental-studies",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3",
+       "Wed-1",
+       "Wed-2",
+       "Wed-3"
+      ],
+      "quote": "(336 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 3.8,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "uic-sele-power",
+   "right": false,
+   "missed": [],
+   "wrong": [
+    [
+     "Engineering Research Facility",
+     "Sat-1"
+    ],
+    [
+     "Engineering Research Facility",
+     "Sat-2"
+    ],
+    [
+     "Engineering Research Facility",
+     "Sat-3"
+    ],
+    [
+     "Science & Engineering Laboratory East",
+     "Sat-1"
+    ],
+    [
+     "Science & Engineering Laboratory East",
+     "Sat-2"
+    ],
+    [
+     "Science & Engineering Laboratory East",
+     "Sat-3"
+    ],
+    [
+     "Science & Engineering Laboratory West",
+     "Sat-1"
+    ],
+    [
+     "Science & Engineering Laboratory West",
+     "Sat-2"
+    ],
+    [
+     "Science & Engineering Laboratory West",
+     "Sat-3"
+    ],
+    [
+     "Student Center East",
+     "Fri-1"
+    ],
+    [
+     "Student Center East",
+     "Fri-2"
+    ],
+    [
+     "Student Center East",
+     "Fri-3"
+    ],
+    [
+     "Student Center East",
+     "Sat-1"
+    ],
+    [
+     "Student Center East",
+     "Sat-2"
+    ],
+    [
+     "Student Center East",
+     "Sat-3"
+    ]
+   ],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(216 characters from the notice)"
+     },
+     {
+      "hall": "HALL02",
+      "slots": [
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(216 characters from the notice)"
+     },
+     {
+      "hall": "HALL03",
+      "slots": [
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(216 characters from the notice)"
+     },
+     {
+      "hall": "HALL04",
+      "slots": [
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(151 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 5.4,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "mcgill-wilson-birks-flood",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(242 characters from the notice)"
+     },
+     {
+      "hall": "HALL02",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(242 characters from the notice)"
+     },
+     {
+      "hall": "HALL03",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(157 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 10.5,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "curtin-building-201",
+   "right": false,
+   "missed": [
+    [
+     "Building 201",
+     "Mon-1"
+    ],
+    [
+     "Building 201",
+     "Mon-2"
+    ],
+    [
+     "Building 201",
+     "Mon-3"
+    ]
+   ],
+   "wrong": [
+    [
+     "Building 201",
+     "Tue-2"
+    ],
+    [
+     "Building 201",
+     "Tue-3"
+    ]
+   ],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(113 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 6.5,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "brighton-edward-street",
+   "right": false,
+   "missed": [
+    [
+     "Edward Street building",
+     "Fri-1"
+    ],
+    [
+     "Edward Street building",
+     "Fri-2"
+    ],
+    [
+     "Edward Street building",
+     "Fri-3"
+    ],
+    [
+     "Edward Street building",
+     "Sat-1"
+    ],
+    [
+     "Edward Street building",
+     "Sat-2"
+    ],
+    [
+     "Edward Street building",
+     "Sat-3"
+    ],
+    [
+     "Edward Street building",
+     "Thu-1"
+    ],
+    [
+     "Edward Street building",
+     "Thu-2"
+    ],
+    [
+     "Edward Street building",
+     "Thu-3"
+    ],
+    [
+     "Edward Street building",
+     "Wed-1"
+    ],
+    [
+     "Edward Street building",
+     "Wed-2"
+    ],
+    [
+     "Edward Street building",
+     "Wed-3"
+    ]
+   ],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(140 characters from the notice)"
+     },
+     {
+      "hall": "HALL02",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(150 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "no_change",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 1.1,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "ncat-heating-outage",
+   "right": false,
+   "missed": [
+    [
+     "Craig Hall",
+     "Fri-1"
+    ],
+    [
+     "Craig Hall",
+     "Fri-2"
+    ],
+    [
+     "Craig Hall",
+     "Fri-3"
+    ],
+    [
+     "Craig Hall",
+     "Sat-1"
+    ],
+    [
+     "Craig Hall",
+     "Sat-2"
+    ],
+    [
+     "Craig Hall",
+     "Sat-3"
+    ],
+    [
+     "Craig Hall",
+     "Thu-1"
+    ],
+    [
+     "Craig Hall",
+     "Thu-2"
+    ],
+    [
+     "Craig Hall",
+     "Thu-3"
+    ],
+    [
+     "Craig Hall",
+     "Wed-2"
+    ],
+    [
+     "Craig Hall",
+     "Wed-3"
+    ],
+    [
+     "Crosby Hall",
+     "Fri-1"
+    ],
+    [
+     "Crosby Hall",
+     "Fri-2"
+    ],
+    [
+     "Crosby Hall",
+     "Fri-3"
+    ],
+    [
+     "Crosby Hall",
+     "Sat-1"
+    ],
+    [
+     "Crosby Hall",
+     "Sat-2"
+    ],
+    [
+     "Crosby Hall",
+     "Sat-3"
+    ],
+    [
+     "Crosby Hall",
+     "Thu-1"
+    ],
+    [
+     "Crosby Hall",
+     "Thu-2"
+    ],
+    [
+     "Crosby Hall",
+     "Thu-3"
+    ],
+    [
+     "Crosby Hall",
+     "Wed-2"
+    ],
+    [
+     "Crosby Hall",
+     "Wed-3"
+    ],
+    [
+     "General Classroom Building",
+     "Fri-1"
+    ],
+    [
+     "General Classroom Building",
+     "Fri-2"
+    ],
+    [
+     "General Classroom Building",
+     "Fri-3"
+    ],
+    [
+     "General Classroom Building",
+     "Sat-1"
+    ],
+    [
+     "General Classroom Building",
+     "Sat-2"
+    ],
+    [
+     "General Classroom Building",
+     "Sat-3"
+    ],
+    [
+     "General Classroom Building",
+     "Thu-1"
+    ],
+    [
+     "General Classroom Building",
+     "Thu-2"
+    ],
+    [
+     "General Classroom Building",
+     "Thu-3"
+    ],
+    [
+     "General Classroom Building",
+     "Wed-2"
+    ],
+    [
+     "General Classroom Building",
+     "Wed-3"
+    ],
+    [
+     "Merrick Hall",
+     "Fri-1"
+    ],
+    [
+     "Merrick Hall",
+     "Fri-2"
+    ],
+    [
+     "Merrick Hall",
+     "Fri-3"
+    ],
+    [
+     "Merrick Hall",
+     "Sat-1"
+    ],
+    [
+     "Merrick Hall",
+     "Sat-2"
+    ],
+    [
+     "Merrick Hall",
+     "Sat-3"
+    ],
+    [
+     "Merrick Hall",
+     "Thu-1"
+    ],
+    [
+     "Merrick Hall",
+     "Thu-2"
+    ],
+    [
+     "Merrick Hall",
+     "Thu-3"
+    ],
+    [
+     "Merrick Hall",
+     "Wed-2"
+    ],
+    [
+     "Merrick Hall",
+     "Wed-3"
+    ],
+    [
+     "Robeson Theater",
+     "Fri-1"
+    ],
+    [
+     "Robeson Theater",
+     "Fri-2"
+    ],
+    [
+     "Robeson Theater",
+     "Fri-3"
+    ],
+    [
+     "Robeson Theater",
+     "Sat-1"
+    ],
+    [
+     "Robeson Theater",
+     "Sat-2"
+    ],
+    [
+     "Robeson Theater",
+     "Sat-3"
+    ],
+    [
+     "Robeson Theater",
+     "Thu-1"
+    ],
+    [
+     "Robeson Theater",
+     "Thu-2"
+    ],
+    [
+     "Robeson Theater",
+     "Thu-3"
+    ],
+    [
+     "Robeson Theater",
+     "Wed-2"
+    ],
+    [
+     "Robeson Theater",
+     "Wed-3"
+    ]
+   ],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(164 characters from the notice)"
+     },
+     {
+      "hall": "HALL02",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(164 characters from the notice)"
+     },
+     {
+      "hall": "HALL03",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(164 characters from the notice)"
+     },
+     {
+      "hall": "HALL04",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(164 characters from the notice)"
+     },
+     {
+      "hall": "HALL05",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(164 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "no_change",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 1.4,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "duke-social-psychology",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1"
+      ],
+      "quote": "(161 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "no_change",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 1.1,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "aberdeen-polwarth-leak",
+   "right": false,
+   "missed": [],
+   "wrong": [
+    [
+     "Polwarth Library",
+     "Tue-1"
+    ],
+    [
+     "Polwarth Library",
+     "Tue-2"
+    ],
+    [
+     "Polwarth Library",
+     "Tue-3"
+    ]
+   ],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(116 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 4.2,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "newcastle-merz-ridley-flood",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [],
+    "absences": [],
+    "question": "Which day is affected?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 1.2,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "curtin-building-408",
+   "right": false,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [],
+    "absences": [],
+    "question": "Which day is affected?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 1.1,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "york-burton-reopened",
+   "right": false,
+   "missed": [],
+   "wrong": [
+    [
+     "Raymond Burton Building",
+     "Tue-1"
+    ],
+    [
+     "Raymond Burton Building",
+     "Tue-2"
+    ],
+    [
+     "Raymond Burton Building",
+     "Tue-3"
+    ]
+   ],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(129 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 4.2,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  },
+  {
+   "id": "colorado-muenzinger-reopened",
+   "right": false,
+   "missed": [],
+   "wrong": [
+    [
+     "Muenzinger building",
+     "Wed-3"
+    ]
+   ],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3"
+      ],
+      "quote": "(90 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "practice",
+   "seconds": 3.2,
+   "models": [
+    "practice"
+   ],
+   "dollars": 0,
+   "failures": []
+  }
+ ]
+}

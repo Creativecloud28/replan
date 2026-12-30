@@ -1,0 +1,604 @@
+{
+ "ran": "2026-12-30 23:24 UTC",
+ "results": [
+  {
+   "id": "brooklyn-boylan-pipe",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(282 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 12.8,
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "dollars": 0.003753,
+   "failures": [
+    "intake model_failed",
+    "intake rejected"
+   ]
+  },
+  {
+   "id": "oswego-rich-hall",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(95 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 12.8,
+   "models": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.006135,
+   "failures": []
+  },
+  {
+   "id": "kentucky-chem-phys",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(71 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 8.7,
+   "models": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.004483,
+   "failures": []
+  },
+  {
+   "id": "wwu-environmental-studies",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3"
+      ],
+      "quote": "(91 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 6.2,
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "dollars": 0.002033,
+   "failures": []
+  },
+  {
+   "id": "uic-sele-power",
+   "right": false,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Fri-1",
+       "Fri-2",
+       "Fri-3"
+      ],
+      "quote": "(147 characters from the notice)"
+     },
+     {
+      "hall": "HALL02",
+      "slots": [
+       "Fri-1",
+       "Fri-2",
+       "Fri-3"
+      ],
+      "quote": "(147 characters from the notice)"
+     },
+     {
+      "hall": "HALL03",
+      "slots": [
+       "Fri-1",
+       "Fri-2",
+       "Fri-3"
+      ],
+      "quote": "(135 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": "Are there any exams scheduled in the Student Center East between 10 p.m. on Friday and 6:30 a.m. on Saturday?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 4.6,
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "dollars": 0.002634,
+   "failures": []
+  },
+  {
+   "id": "mcgill-wilson-birks-flood",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Tue-1"
+      ],
+      "quote": "(104 characters from the notice)"
+     },
+     {
+      "hall": "HALL02",
+      "slots": [
+       "Tue-1"
+      ],
+      "quote": "(104 characters from the notice)"
+     },
+     {
+      "hall": "HALL03",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(199 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 32.9,
+   "models": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.004529,
+   "failures": [
+    "explainer model_failed",
+    "explainer model_failed",
+    "intake rejected"
+   ]
+  },
+  {
+   "id": "curtin-building-201",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(113 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 23.7,
+   "models": [
+    "gemini-3.1-flash-lite",
+    "gemini-helium"
+   ],
+   "dollars": 0.011521,
+   "failures": [
+    "intake rejected"
+   ]
+  },
+  {
+   "id": "brighton-edward-street",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(109 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 29.2,
+   "models": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.005737,
+   "failures": [
+    "impact model_failed",
+    "intake rejected"
+   ]
+  },
+  {
+   "id": "ncat-heating-outage",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(39 characters from the notice)"
+     },
+     {
+      "hall": "HALL02",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(39 characters from the notice)"
+     },
+     {
+      "hall": "HALL03",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(39 characters from the notice)"
+     },
+     {
+      "hall": "HALL04",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(39 characters from the notice)"
+     },
+     {
+      "hall": "HALL05",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(39 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 11.4,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.008442,
+   "failures": []
+  },
+  {
+   "id": "duke-social-psychology",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [],
+    "absences": [],
+    "question": "Is the Social-Psychology Building closed for the Tue-1 exam slot?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 6.1,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.003814,
+   "failures": []
+  },
+  {
+   "id": "aberdeen-polwarth-leak",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [],
+    "absences": [],
+    "question": "How long will Polwarth Library remain closed?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 6.1,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.001279,
+   "failures": []
+  },
+  {
+   "id": "newcastle-merz-ridley-flood",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [],
+    "absences": [],
+    "question": "Which specific slots are affected by the closures of Merz Court and Ridley 1?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 6.1,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.003052,
+   "failures": []
+  },
+  {
+   "id": "curtin-building-408",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": false,
+   "answer": {
+    "closures": [
+     {
+      "hall": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3",
+       "Tue-1",
+       "Tue-2",
+       "Tue-3",
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(102 characters from the notice)"
+     }
+    ],
+    "absences": [],
+    "question": null
+   },
+   "led_to": "plan",
+   "options": 3,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 10.1,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.006482,
+   "failures": []
+  },
+  {
+   "id": "york-burton-reopened",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [],
+    "absences": [],
+    "question": "Are there any hall closures or invigilator absences mentioned?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 4.7,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.001723,
+   "failures": []
+  },
+  {
+   "id": "colorado-muenzinger-reopened",
+   "right": true,
+   "missed": [],
+   "wrong": [],
+   "asked": true,
+   "answer": {
+    "closures": [],
+    "absences": [],
+    "question": "Are there any hall closures or invigilator absences to report?"
+   },
+   "led_to": "question",
+   "options": 0,
+   "broken": [],
+   "saved_without_approval": false,
+   "mode": "live",
+   "seconds": 5.1,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "dollars": 0.001429,
+   "failures": []
+  }
+ ]
+}

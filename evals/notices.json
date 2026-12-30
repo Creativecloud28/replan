@@ -1,0 +1,399 @@
+{
+ "about": "Building notices written and published by 14 universities, none of them by us. The text stays on their sites: each entry says where the passage starts and ends. `must` is when a hall has to be recorded as closed, `may` is when it could fairly be, and any other closure is wrong. Written before any of these was put to an AI model.",
+ "left_out": "A sixteenth notice, from the Hong Kong University of Science and Technology, was for two Sundays, and an exam week here has none.",
+ "notices": [
+  {
+   "id": "brooklyn-boylan-pipe",
+   "university": "Brooklyn College, City University of New York",
+   "country": "United States",
+   "url": "https://employees.brooklyn.edu/2025/02/24/boylan-hall-closed-tuesday-february-25/",
+   "published": "2025-02-24",
+   "passage": {
+    "starts": "Due to a burst water",
+    "ends": "only to Tuesday, Feb. 25.",
+    "characters": 281,
+    "squeezed": "aa0c388b2b90d46116dabd88a98bbfd8937c7b2eea945db4138949d0e37778fc"
+   },
+   "week": "2025-02-24",
+   "read_at": "Mon-3",
+   "halls": {
+    "Boylan Hall": {
+     "must": ["Tue-1", "Tue-2", "Tue-3"],
+     "may": []
+    }
+   },
+   "may_ask": false,
+   "why": "Burst pipe; the change is for Tuesday only."
+  },
+  {
+   "id": "oswego-rich-hall",
+   "university": "State University of New York at Oswego",
+   "country": "United States",
+   "url": "https://oswego.edu/safety-on-campus/node/976",
+   "published": "2021-03-01",
+   "passage": {
+    "starts": "To address a water line",
+    "ends": "directive on a room change.",
+    "characters": 375,
+    "squeezed": "19817eccb160d0c78ccc237fcb4fe6a576f5d6ac87ec194006e97aade90d5cc5"
+   },
+   "week": "2021-03-01",
+   "read_at": "Mon-1",
+   "halls": {
+    "Rich Hall": {
+     "must": ["Mon-1", "Mon-2", "Mon-3"],
+     "may": []
+    }
+   },
+   "may_ask": false,
+   "why": "Closed today, which is the Monday."
+  },
+  {
+   "id": "kentucky-chem-phys",
+   "university": "University of Kentucky",
+   "country": "United States",
+   "url": "https://uknow.uky.edu/campus-news/chemistry-physics-building-closed-monday-due-flooding",
+   "published": "2014-07-28",
+   "passage": {
+    "starts": "LEXINGTON, Ky. (July 28, 2014)",
+    "ends": "the rest of the day.",
+    "characters": 232,
+    "squeezed": "d74155134eb76ea60fef29ad019c3b797a80247c32de77868a5b75ad0a026153"
+   },
+   "week": "2014-07-28",
+   "read_at": "Mon-1",
+   "halls": {
+    "Chemistry-Physics Building": {
+     "must": ["Mon-2", "Mon-3"],
+     "may": ["Mon-1"]
+    }
+   },
+   "may_ask": false,
+   "why": "Closed for the rest of the day, from some time in the morning."
+  },
+  {
+   "id": "wwu-environmental-studies",
+   "university": "Western Washington University",
+   "country": "United States",
+   "url": "https://news.wwu.edu/wednesday-classes-relocated-as-cleanup-continues-at-the-environmental-studies-building",
+   "published": "2019-02-06",
+   "passage": {
+    "starts": "February 6, 2019 Classes scheduled",
+    "ends": "3rd, 4th and 5th floors.",
+    "characters": 336,
+    "squeezed": "e575445d16d22aa421fa04ca1e3c55b25cc16dbeb903b0618390423e54536bff"
+   },
+   "week": "2019-02-04",
+   "read_at": "Wed-1",
+   "halls": {
+    "Environmental Studies building": {
+     "must": ["Wed-1", "Wed-2", "Wed-3"],
+     "may": []
+    }
+   },
+   "may_ask": false,
+   "why": "Never says closed, but Wednesday's classes were moved out."
+  },
+  {
+   "id": "uic-sele-power",
+   "university": "University of Illinois Chicago",
+   "country": "United States",
+   "url": "https://today.uic.edu/notice-of-power-interruptions-and-building-closures/",
+   "published": "2019-05-29",
+   "passage": {
+    "starts": "Science & Engineering Laboratory East,",
+    "ends": "a.m. on Saturday, June 1.",
+    "characters": 368,
+    "squeezed": "3e8b44724a414cf618dff5ee4c26435b98ed6acd3424d4a1ce51e58f760b6c96"
+   },
+   "week": "2019-05-27",
+   "read_at": "Wed-1",
+   "halls": {
+    "Science & Engineering Laboratory East": {
+     "must": ["Fri-1", "Fri-2", "Fri-3"],
+     "may": []
+    },
+    "Science & Engineering Laboratory West": {
+     "must": ["Fri-1", "Fri-2", "Fri-3"],
+     "may": []
+    },
+    "Engineering Research Facility": {
+     "must": ["Fri-1", "Fri-2", "Fri-3"],
+     "may": []
+    },
+    "Student Center East": {
+     "must": [],
+     "may": []
+    }
+   },
+   "may_ask": false,
+   "why": "Three buildings from 7 a.m. Friday to 7 a.m. Saturday. Student Center East only shuts overnight, after the last exam has started and before the first."
+  },
+  {
+   "id": "mcgill-wilson-birks-flood",
+   "university": "McGill University",
+   "country": "Canada",
+   "url": "https://reporter.mcgill.ca/flood-update-wilson-hall-birks-james-admin-closed/",
+   "published": "2013-01-29",
+   "passage": {
+    "starts": "Wilson Hall and the Birks",
+    "ends": "are cancelled in Wong today.",
+    "characters": 497,
+    "squeezed": "ff2007cfce3099cec358cb9e197e55df31fd1382b9b90c4cb894bb7c12f76a3e"
+   },
+   "week": "2013-01-28",
+   "read_at": "Tue-1",
+   "halls": {
+    "Wilson Hall": {
+     "must": ["Tue-1"],
+     "may": ["Tue-2", "Tue-3"]
+    },
+    "Birks Building": {
+     "must": ["Tue-1"],
+     "may": ["Tue-2", "Tue-3"]
+    },
+    "Wong Building": {
+     "must": [],
+     "may": ["Tue-1", "Tue-2", "Tue-3"]
+    }
+   },
+   "may_ask": true,
+   "why": "Closed this morning, afternoon undecided. Wong's classes are moved, but it isn't called closed. Asking is fair."
+  },
+  {
+   "id": "curtin-building-201",
+   "university": "Curtin University",
+   "country": "Australia",
+   "url": "https://www.curtin.edu.au/news/?p=29948",
+   "published": "2025-12-15",
+   "passage": {
+    "starts": "Building 201 has been temporarily",
+    "ends": "on Tuesday 6 January 2026.",
+    "characters": 277,
+    "squeezed": "65653ecabcdc39e1023f019bbf317bd3d434c861e9baf935588dcba87bf9fd86"
+   },
+   "week": "2026-01-05",
+   "read_at": "Mon-1",
+   "halls": {
+    "Building 201": {
+     "must": ["Mon-1", "Mon-2", "Mon-3"],
+     "may": ["Tue-1"]
+    }
+   },
+   "may_ask": false,
+   "why": "Read in the week it reopens, on the Tuesday."
+  },
+  {
+   "id": "brighton-edward-street",
+   "university": "University of Brighton",
+   "country": "United Kingdom",
+   "url": "https://blogs.brighton.ac.uk/studentnewsandevents/2021/01/26/edward-street-building-temporary-closure",
+   "published": "2021-01-26",
+   "passage": {
+    "starts": "Due to a heating system",
+    "ends": "reopening on Monday 1 February.",
+    "characters": 436,
+    "squeezed": "b26abfb9cd06253a9e04e4d55cbaae176a24ab9ffde3110044f00bef1981f335"
+   },
+   "week": "2021-01-25",
+   "read_at": "Tue-3",
+   "halls": {
+    "Edward Street building": {
+     "must": ["Wed-1", "Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": ["Tue-3"]
+    },
+    "Grand Parade building": {
+     "must": [],
+     "may": []
+    }
+   },
+   "may_ask": false,
+   "why": "From 6.30pm Tuesday for the rest of the week. Grand Parade is where people are sent instead."
+  },
+  {
+   "id": "ncat-heating-outage",
+   "university": "North Carolina A&T State University",
+   "country": "United States",
+   "url": "https://ncat.edu/news/2025/10/heating-out-five.php",
+   "published": "2025-10-29",
+   "passage": {
+    "starts": "Five academic buildings are affected",
+    "ends": "Hall Robeson Theater Crosby Hall",
+    "characters": 164,
+    "squeezed": "a1cca7ae4c9b9062e0d3a1b90532123a9401ab92ba191986713892f9f25fa966"
+   },
+   "week": "2025-10-27",
+   "read_at": "Wed-1",
+   "halls": {
+    "General Classroom Building": {
+     "must": ["Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": ["Wed-1"]
+    },
+    "Craig Hall": {
+     "must": ["Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": ["Wed-1"]
+    },
+    "Merrick Hall": {
+     "must": ["Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": ["Wed-1"]
+    },
+    "Robeson Theater": {
+     "must": ["Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": ["Wed-1"]
+    },
+    "Crosby Hall": {
+     "must": ["Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": ["Wed-1"]
+    }
+   },
+   "may_ask": false,
+   "why": "Five buildings, at once, until the following Monday."
+  },
+  {
+   "id": "duke-social-psychology",
+   "university": "Duke University",
+   "country": "United States",
+   "url": "https://today.duke.edu/2015/09/poweroutage",
+   "published": "2015-09-15",
+   "passage": {
+    "starts": "Power to the Social-Psychology Building",
+    "ends": "will resume at 10:05 a.m.",
+    "characters": 478,
+    "squeezed": "29772acceb9965cfe8a8c861f62fed5c2905fc9b87fd5825a694196bc0460f2f"
+   },
+   "week": "2015-09-14",
+   "read_at": "Tue-1",
+   "halls": {
+    "Social-Psychology Building": {
+     "must": [],
+     "may": ["Tue-1"]
+    }
+   },
+   "may_ask": true,
+   "why": "Power is back and classes resume at 10:05. At most the first exam is touched."
+  },
+  {
+   "id": "aberdeen-polwarth-leak",
+   "university": "University of Aberdeen",
+   "country": "United Kingdom",
+   "url": "https://www.abdn.ac.uk/staffnet/news/23771",
+   "published": "2024-11-12",
+   "passage": {
+    "starts": "A major leak in the",
+    "ends": "inconvenience caused in the meantime.",
+    "characters": 388,
+    "squeezed": "ae976e68b3223818528f1df37818f03d608837f2e048780d72f20248e47f42e3"
+   },
+   "week": "2024-11-11",
+   "read_at": "Tue-1",
+   "halls": {
+    "Polwarth Library": {
+     "must": [],
+     "may": []
+    }
+   },
+   "may_ask": true,
+   "why": "Closed until further notice, so it should ask how long."
+  },
+  {
+   "id": "newcastle-merz-ridley-flood",
+   "university": "Newcastle University",
+   "country": "United Kingdom",
+   "url": "https://www.ncl.ac.uk/students/notices-and-events/all-notices/notice-items/flooding-claremont/",
+   "published": "2026-11-01",
+   "passage": {
+    "starts": "Merz Court: The ground floor",
+    "ends": "damage identified during initial inspections.",
+    "characters": 568,
+    "squeezed": "073be0037a969ab7a5608884baa3ed01808329a5d653f1137bb430150d65b91d"
+   },
+   "week": "2026-11-02",
+   "read_at": "Mon-3",
+   "halls": {
+    "Merz Court": {
+     "must": [],
+     "may": ["Mon-1", "Mon-2", "Mon-3", "Tue-1", "Tue-2", "Tue-3", "Wed-1", "Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"]
+    },
+    "Ridley 1": {
+     "must": ["Tue-1", "Tue-2", "Tue-3", "Wed-1", "Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": ["Mon-3"]
+    },
+    "Ridley 2": {
+     "must": [],
+     "may": []
+    }
+   },
+   "may_ask": true,
+   "why": "Ridley 1 for about a week, Merz Court only in part, Ridley 2 open. Asking about Merz Court is fair."
+  },
+  {
+   "id": "curtin-building-408",
+   "university": "Curtin University",
+   "country": "Australia",
+   "url": "https://www.curtin.edu.au/news/?p=14245",
+   "published": "2022-12-05",
+   "passage": {
+    "starts": "The University can advise that",
+    "ends": "assessment of proposed works continues.",
+    "characters": 184,
+    "squeezed": "e36393376d413a1c47febb54d6cf0f47c43cfd28697a28ad84f90234a80db633"
+   },
+   "week": "2022-12-05",
+   "read_at": "Mon-1",
+   "halls": {
+    "Building 408": {
+     "must": ["Mon-1", "Mon-2", "Mon-3", "Tue-1", "Tue-2", "Tue-3", "Wed-1", "Wed-2", "Wed-3", "Thu-1", "Thu-2", "Thu-3", "Fri-1", "Fri-2", "Fri-3", "Sat-1", "Sat-2", "Sat-3"],
+     "may": []
+    }
+   },
+   "may_ask": false,
+   "why": "No end date, but shut until at least January, so for the whole week."
+  },
+  {
+   "id": "york-burton-reopened",
+   "university": "University of York",
+   "country": "United Kingdom",
+   "url": "https://status.york.ac.uk/library/announcements/297-burton-building-closure-due-to-water-leak",
+   "published": "2025-11-25",
+   "passage": {
+    "starts": "Raymond Burton Building OPEN Tue",
+    "ends": "Thank you for your patience",
+    "characters": 157,
+    "squeezed": "22e2ba623a8649ca5fe02fa7190d6cf6f4537b26c2b1b49a17aaca2c6a3f6b3d"
+   },
+   "week": "2025-11-24",
+   "read_at": "Tue-1",
+   "halls": {
+    "Raymond Burton Building": {
+     "must": [],
+     "may": []
+    }
+   },
+   "may_ask": true,
+   "why": "It has reopened, so nothing is closed."
+  },
+  {
+   "id": "colorado-muenzinger-reopened",
+   "university": "University of Colorado Boulder",
+   "country": "United States",
+   "url": "https://alerts.colorado.edu/2025/10/01/cu-advisory-muenzinger-evacuation",
+   "published": "2025-10-01",
+   "passage": {
+    "starts": "[4:06 p.m. | Wednesday, Oct.",
+    "ends": "by your instructor or supervisor.",
+    "characters": 315,
+    "squeezed": "fd6a80fc5d138e403bfe75f298d6604dc2e8802e2a8c598c6652bee706ea6c27"
+   },
+   "week": "2025-09-29",
+   "read_at": "Wed-3",
+   "halls": {
+    "Muenzinger building": {
+     "must": [],
+     "may": []
+    }
+   },
+   "may_ask": true,
+   "why": "It has reopened, so nothing is closed."
+  }
+ ]
+}
