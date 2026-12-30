@@ -120,6 +120,19 @@
   .wall-row { grid-template-columns: 92px repeat(6, 150px); }
 }
 
+/* Notices that universities really posted */
+.posted header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3) var(--s5); align-items: end; margin-bottom: var(--s4); }
+.posted h2 > span { display: block; }
+.posted header p { max-width: 60ch; margin: 0; color: var(--soft); }
+.posted ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: var(--s5); }
+.posted li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); align-items: start; padding: 12px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.posted h3 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.35; }
+.posted li p { grid-column: 1; margin: 0; font-size: 15px; line-height: 1.45; color: var(--soft); }
+.posted .mark { grid-column: 2; grid-row: 1; padding: 2px 8px; border-radius: var(--r1); font-size: 14px; font-weight: 650; background: var(--safe); color: #fff; }
+.posted .mark.wrong { background: var(--ink); }
+.posted .fine { margin-top: var(--s3); }
+@media (max-width: 860px) { .posted header { grid-template-columns: minmax(0, 1fr); } .posted ul { columns: 1; } }
+
 /* As the university grows */
 .real header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3) var(--s5); align-items: end; margin-bottom: var(--s4); }
 .real h2 > span { display: block; }

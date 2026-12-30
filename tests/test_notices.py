@@ -41,3 +41,19 @@ def test_exams_already_over_do_not_count():
     uni, _, _ = read(exam_week(case))
     assert judge(case, answer(("HALL01", ["Tue-1", "Wed-1", "Wed-2", "Wed-3"])), uni)["right"]
     assert judge(case, answer(("HALL01", ["Wed-1", "Wed-2"])), uni)["missed"] == [("Environmental Studies building", "Wed-3")]
+
+
+def test_the_write_ups_and_the_home_page_match_the_results():
+    from evals.export_notices import HERE, WEB, build, load, notices_page, objections_page
+
+    data = build()
+    assert json.loads(WEB.read_text(encoding="utf-8")) == data
+    assert (HERE / "NOTICES.md").read_text(encoding="utf-8") == notices_page(data)
+    assert (HERE / "OBJECTIONS.md").read_text(encoding="utf-8") == objections_page()
+    for name in ("notices", "notices.practice"):
+        results = {r["id"]: r for r in load(name)["results"]}
+        assert set(results) == {c["id"] for c in NOTICES}
+        for case in NOTICES:
+            uni, _, _ = read(exam_week(case))
+            assert judge(case, results[case["id"]]["answer"], uni)["right"] is results[case["id"]]["right"]
+    assert all(r["mode"] == "live" and not r["broken"] and not r["saved_without_approval"] for r in load("notices")["results"])

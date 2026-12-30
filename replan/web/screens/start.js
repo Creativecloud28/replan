@@ -95,6 +95,18 @@ function breakIt(world, { onExample, onBreak, onReport, onOwn }) {
     h("ul", {}, rows.map(([title, text, button]) => h("li", {}, h("h3", {}, title), h("p", {}, text), button))));
 }
 
+/** Building notices that universities really posted, and what the live AI made of each. */
+function posted(data) {
+  const all = data.notices, mark = (ok) => h("span", { className: `mark ${ok ? "right" : "wrong"}` }, ok ? "Right" : "Wrong");
+  return h("section", { className: "posted" },
+    h("header", {}, h("h2", {}, h("span", {}, `${data.right} of ${all.length} right on `), h("span", {}, "reports we didn't write.")),
+      h("p", {}, `These are building notices that ${data.universities} universities really posted, pasted in word for word: burst pipes, power cuts, and buildings that have reopened. The right answers were committed first, and each notice was run once on live Gemini. `,
+        data.wrong_closures ? "" : `It never closed a hall without a reason in the notice. Keyword rules got ${data.rules_right} right, and closed something they shouldn't in ${data.rules_wrong_closures}.`)),
+    h("ul", {}, all.map((n) => h("li", {}, h("h3", {}, out(n.university, n.url)), h("p", {}, n.did), mark(n.right)))),
+    h("p", { className: "fine" }, "We picked the notices and made up the exam weeks around them, using the real building names. ", out("Every notice, and what this doesn't show", `${REPO}/blob/main/evals/NOTICES.md`),
+      `. Officers' objections were tested the same way: ${data.objections_right} of ${data.objections} were understood. `, out("Every objection", `${REPO}/blob/main/evals/OBJECTIONS.md`), "."));
+}
+
 /** Repairs on real exam sessions: one tile for each hall closure tried. */
 function real(data) {
   const cell = (tag, text, props = {}) => h(tag, props, text), n = (x) => x.toLocaleString("en-GB");
@@ -102,7 +114,7 @@ function real(data) {
   const kinds = Object.keys(NAMES).filter((k) => data[k]);
   const said = (fates) => kinds.filter((k) => fates.includes(k)).map((k) => `${fates.filter((f) => f === k).length} ${NAMES[k]}`).join(", ");
   return h("div", { className: "real" },
-    h("header", {}, h("h2", {}, h("span", {}, "Then we tried it on "), h("span", {}, "real exam sessions.")),
+    h("header", {}, h("h2", {}, h("span", {}, "And the solver, on "), h("span", {}, "real exam sessions.")),
       h("p", {}, `Real enrolments, up to ${n(data.most_students)} students at once, from the `, out("2007 International Timetabling Competition", "https://orca.cardiff.ac.uk/id/eprint/11333/"),
         `. In each session we closed the busiest hall for a day, on each of its five worst days. Of ${data.closures} closures, ${data.repaired} were repaired${data.late ? "," : " and"} ${data.impossible} were proven to have no repair at all${data.late ? `, and ${data.late} ran out of time` : ""}. The separate checker passed all ${data.options} options. Half the searches took ${data.typical.toFixed(1)} seconds or less, and the slowest took ${Math.round(data.slowest)}.`)),
     h("table", {},
@@ -114,7 +126,7 @@ function real(data) {
 }
 
 /** The model, the recorded run and the evidence are about the sample, whichever timetable is in use. */
-export function startScreen({ world: current, hero, runs, floods, tested, note, fixed, onWatch, onReport, onExample, onBreak, onOwn, onRuns, onRun }) {
+export function startScreen({ world: current, hero, runs, floods, tested, posted: notices, note, fixed, onWatch, onReport, onExample, onBreak, onOwn, onRuns, onRun }) {
   const world = current.own ? { ...current, ...current.sample } : current;
   const watchLabel = fixed ? "Undo the fix and watch again" : "Watch it fix a flood";
   const status = aiStatus(world);
@@ -140,6 +152,7 @@ export function startScreen({ world: current, hero, runs, floods, tested, note, 
       h("p", { className: "arch-key" }, h("i", {}), "LangGraph saves the run to a database at every dot. After a crash it carries on from the last one.")),
 
     runs && evidence(runs, onRun, world),
+    notices && posted(notices),
     tested && h("section", { className: "real-section" }, real(tested)),
     breakIt(world, { onExample, onBreak, onReport, onOwn }),
 

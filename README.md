@@ -38,6 +38,19 @@ It happens: in finals week, December 2025, [a broken sprinkler line flooded a bu
 
 The incidents are clear, vague, impossible, misspelled and hostile reports. The expected answers were committed before the first live run. [Every result and failure](evals/RESULTS.md), on `gemini-3.5-flash-lite`. The backup, `gemini-3.1-flash-lite`, got 28 of 30 with none unsafe, after retrying the ones it had not answered.
 
+### On reports nobody here wrote
+
+Those 30 reports are our own, so the live site was also given 15 building notices that 14 universities really posted: burst pipes, power cuts, heating failures and buildings that have reopened. Each was pasted in word for word and run once.
+
+| 15 real notices, first pass | Right | Closed a hall it shouldn't |
+|---|---|---|
+| Live Gemini | **14** | **0** |
+| Keyword rules, for comparison | 7 | 5 |
+
+The one miss asked a question it didn't need to. We picked the notices, and the exam weeks around them are made up. [Every notice, with links, and what this does not show](evals/NOTICES.md).
+
+Officers' objections were tested the same way: live Gemini understood **20 of 20**, hostile ones included, against 12 for keyword rules. We wrote those ourselves. [Every objection](evals/OBJECTIONS.md). In both tests the expected answers were committed first, and no option offered broke a rule.
+
 ### On real exam sessions
 
 The sample university is fictional, so the solver and checker were also tried on eight real exam sessions from the [2007 International Timetabling Competition](https://orca.cardiff.ac.uk/id/eprint/11333/): real enrolments, up to 16,365 students and 1,096 exams, with shared halls, exam lengths and exams that must come before or after each other. In each, the busiest hall was closed for a day, on each of its five worst days.
@@ -73,7 +86,7 @@ The way closures are chosen was committed before the first run. No AI is involve
 | When you disagree | You start again | **Object in plain words.** Your objection becomes limits that code enforces. A limit can only take choices away, so nothing you say, or an attacker says, can loosen a rule |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 282 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 300 tests |
 
 ## What it does
 
@@ -163,6 +176,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/practice.py` | Practice mode |
 | `evals/` | The 30 test incidents, scoring and results |
 | `evals/objections.py` | 20 officers' objections, put to the live AI through the website |
+| `evals/notices.py` | 15 building notices from universities, put to the live AI the same way |
 | `evals/export_web.py`, `export_hero.py` | Copy the live results into the web app, and build the home page replay; the plan it shows must pass the checker |
 | `evals/real.py` | Repairs on the real exam sessions of the 2007 timetabling competition |
 | `evals/scale.py` | How repair time grows with the size of the university |
@@ -225,7 +239,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-282 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+300 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
