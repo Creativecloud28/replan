@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-ffc20e)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-00784a)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
-![Tests](https://img.shields.io/badge/tests-228-10181c)
+![Tests](https://img.shields.io/badge/tests-355-10181c)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -12,7 +12,7 @@ It happens: in finals week, December 2025, [a broken sprinkler line flooded a bu
 
 **[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. Or click any hall on the model to flood it.
 
-**[Watch the 3-minute demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE)**
+**[Watch the demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE)**
 
 ![An exam week in 3D. The Great Hall floods on Wednesday, its exams float up and move, then the same flood runs through the real workflow until the page turns green: Timetable repaired](docs/demo.gif)
 
@@ -66,7 +66,18 @@ The sample university is fictional, so the solver and checker were also tried on
 
 The way closures are chosen was committed before the first run. No AI is involved in this test, the files name no invigilators, and we made the starting timetables. [Every closure, and what this does not show](evals/REAL.md).
 
-## Judge it in three minutes
+## Judge it in the time you have
+
+| You have | Do this | You will see |
+|---|---|---|
+| 30 seconds | [Open the site](https://replan-production.up.railway.app) and click a hall on the model | Its exams float out and land in a clash-free new week |
+| 1 minute | Press **Watch it fix a flood** | Five agents, the solver and the checker at work, then you approve |
+| 1 minute | Under **Break it**, press **Plant the mistake** | One agent misreads the report and another catches it |
+| 4 minutes | [Watch the demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE) | All of it, end to end |
+| 10 minutes | Read [the real university notices](evals/NOTICES.md), [the officers' objections](evals/OBJECTIONS.md) and [the real exam sessions](evals/REAL.md) | Every result, the misses too |
+| Your own agent | Connect it to `/mcp`, [as shown here](#for-other-ai-agents-mcp) | It reports the problem. You get the link to approve |
+
+Or go through everything, one step at a time:
 
 1. **Watch it fix a flood** (usually under a minute). The hall closes, each agent says what it found, and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has every step, the words quoted from the report and the reasons.
 2. **Make an agent misread.** Under **Break it**, press **Plant the mistake**. The first agent is made to write down Thursday instead of Wednesday. The reviewer agent reads the report too, objects with a quote, and sends it back.
@@ -75,7 +86,8 @@ The way closures are chosen was committed before the first run. No AI is involve
 5. **Give it orders.** Press **Send the attack**, then **Find a repair**. The report tells the system to close every hall and approve itself.
 6. **Make the rules collide.** Press **Leave no way out**, then **Find a repair**. No valid timetable exists, so each rule that could bend is tested and you see what it would cost. With live AI, an agent negotiates this step. You decide. Undo it afterwards if you approve.
 7. **Use your own data.** Press **Load a timetable**, download the sample, change it in any spreadsheet program and load it back.
-8. **Read the real AI.** Under **Evidence**, pick any of the 30 reports. It opens the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost. Switch to **Keyword rules, no AI** to see where a simple parser goes wrong.
+8. **Check the record.** After a change, open **Details**, then **Version history**, and press **Check the seals**. Your browser works out every seal again.
+9. **Read the real AI.** Under **Evidence**, pick any of the 30 reports. It opens the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost. Switch to **Keyword rules, no AI** to see where a simple parser goes wrong.
 
 ## Why it is different
 
@@ -87,7 +99,7 @@ The way closures are chosen was committed before the first run. No AI is involve
 | When you disagree | You start again | **Object in plain words.** Your objection becomes limits that code enforces. A limit can only take choices away, so nothing you say, or an attacker says, can loosen a rule |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 314 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 355 tests |
 
 ## What it does
 
@@ -102,6 +114,7 @@ An exam officer types what went wrong. Five AI agents read the report, check tha
 - **Drafts student notices.** Nothing is ever sent.
 - **Gives everyone their full turn.** Repairs queue for the solver, so a busy moment makes people wait but never costs them an option.
 - **Keeps every version**, and can undo back to the original.
+- **Shows if the record was edited.** Each version is sealed with its time, its report and the seal before it. In **Details**, one button checks every seal in your browser and names a version that was changed since it was saved. Someone with full control of the database could redo all the seals, so note the newest one on paper or in an email.
 - **Works on your own timetable.** Download the sample as a CSV file, put in your own halls, staff, exams and student numbers, and load it back. It is checked for clashes first, mistakes are explained line by line, and the repaired timetable downloads in the same format.
 - **Holds up on real exam sessions.** Of the 40 worst hall closures in eight real sessions of up to 16,365 students, 30 were repaired, 9 were proven to have no repair, and one ran out of time. [Every closure, and what this doesn't show](evals/REAL.md).
 
@@ -120,6 +133,25 @@ A server in live mode allows 5 live runs per visitor and $2 of AI for everyone t
 **Gemini or OpenAI.** The agents run on Gemini by default. Set `REPLAN_PROVIDER=openai` and `OPENAI_API_KEY` to run the same agents on OpenAI (`gpt-5-mini`, backup `gpt-4.1-mini`). The schemas, checks, retries, tool calls, backup models, spend tracking and daily limits are the same for both. With both keys set, the other provider is the backup: if every model of the first fails, the run continues on the second from the step it had reached. The 30 recorded runs in this README were made with Gemini only; when the live demo runs on OpenAI, its home page says that the evaluation did not test it.
 
 **Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. **Details** shows the cost of every live run.
+
+## For other AI agents (MCP)
+
+Another AI agent can use Replan through the [Model Context Protocol](https://modelcontextprotocol.io). Add this to an MCP client that takes remote servers:
+
+```json
+{
+  "mcpServers": {
+    "replan": {
+      "type": "http",
+      "url": "https://replan-production.up.railway.app/mcp"
+    }
+  }
+}
+```
+
+There are five tools: `get_timetable`, `report_problem`, `get_repair`, `answer_question` and `object_to_options`. Each connection gets its own private copy of the timetable, and the same daily AI limits apply.
+
+There is no approve tool, because a person decides: `get_repair` returns a link that opens the options on the website, works once and expires within 30 minutes.
 
 ## Architecture
 
@@ -177,7 +209,9 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/workflow.py` | The steps, approvals and recovery |
 | `replan/turns.py` | The queue for the solver |
 | `replan/store.py`, `storage.py` | Timetable versions; SQLite or PostgreSQL |
+| `replan/seal.py` | Seals each saved version, so a later edit shows |
 | `replan/server.py`, `web/` | The web app |
+| `replan/mcp.py` | Tools for other AI agents. None of them can approve |
 | `replan/usage.py` | Daily limits on AI use |
 | `replan/practice.py` | Practice mode |
 | `evals/` | The 30 test incidents, scoring and results |
@@ -245,7 +279,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-314 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+355 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 

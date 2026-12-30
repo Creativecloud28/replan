@@ -127,7 +127,23 @@ function real(data) {
 }
 
 /** The model, the recorded run and the evidence are about the sample, whichever timetable is in use. */
-export function startScreen({ world: current, hero, runs, floods, tested, posted: notices, note, fixed, onWatch, onReport, onExample, onBreak, onMisread, onOwn, onRuns, onRun }) {
+/** What sits around the workflow: a way in for other agents, and a record that shows if it was edited. */
+function around(onSeals) {
+  const address = `${location.origin}/mcp`;
+  const copy = link("Copy the address", async () => {
+    await navigator.clipboard.writeText(address);
+    copy.textContent = "Copied";
+  });
+  return h("div", { className: "around" },
+    h("div", {}, h("h3", {}, "Other AI agents can ask"),
+      h("p", {}, "Any agent that speaks MCP can report a closure, answer questions and object to the options. It gets no tool to approve one. It gets a link, for a person to open."),
+      h("p", { className: "around-act" }, h("code", {}, address), copy)),
+    h("div", {}, h("h3", {}, "An edited record shows"),
+      h("p", {}, "Each saved version is sealed with a code worked out from everything in it and the seal before it. Your browser checks them and names a version that was changed later. Note the newest seal: someone with full control of the database could redo them all, but not your note."),
+      h("p", { className: "around-act" }, link("Check the seals", onSeals))));
+}
+
+export function startScreen({ world: current, hero, runs, floods, tested, posted: notices, note, fixed, onWatch, onReport, onExample, onBreak, onMisread, onSeals, onOwn, onRuns, onRun }) {
   const world = current.own ? { ...current, ...current.sample } : current;
   const watchLabel = fixed ? "Undo the fix and watch again" : "Watch it fix a flood";
   const status = aiStatus(world);
@@ -150,7 +166,8 @@ export function startScreen({ world: current, hero, runs, floods, tested, posted
       h("header", {}, h("h2", {}, h("span", {}, "Agents advise. "), h("span", {}, "Code decides what's possible. "), h("span", {}, "You decide what happens.")),
         h("p", {}, "No agent can touch the timetable, and a second agent checks the first one's reading. Each answer has to fit a strict schema and pass checks in code, or it's rejected and asked for again. The solver and the checker share no scheduling code, and a plan is only shown when both agree.")),
       lanes(),
-      h("p", { className: "arch-key" }, h("i", {}), "LangGraph saves the run to a database at every dot. After a crash it carries on from the last one.")),
+      h("p", { className: "arch-key" }, h("i", {}), "LangGraph saves the run to a database at every dot. After a crash it carries on from the last one."),
+      around(onSeals)),
 
     runs && evidence(runs, onRun, world),
     notices && posted(notices),

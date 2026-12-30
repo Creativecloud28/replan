@@ -46,10 +46,16 @@
   <form method="dialog"><div><h2 id="details-title">Details</h2></div><button aria-label="Close">Close</button></form>
   <details id="why" open><summary>Why this suggestion</summary><div id="why-text"></div></details>
   <details open><summary>Every step</summary><p id="runmode"></p><ol id="trace" class="trace"></ol></details>
-  <details>
+  <details id="history-box">
     <summary>Version history</summary>
     <ol id="versions"></ol>
-    <button id="undo" type="button" class="link" disabled>Undo last change</button>
+    <div class="version-acts">
+      <button id="check-seals" type="button" class="link">Check the seals</button>
+      <button id="undo" type="button" class="link" disabled>Undo last change</button>
+    </div>
+    <p id="seal-verdict" role="status"></p>
+    <p class="about">A seal is a code worked out from everything in a version, its time and the seal before it. If a saved version is edited, its seal stops matching.</p>
+    <p id="newest-seal" class="about" hidden></p>
   </details>
   <details id="faults-box">
     <summary>Failure tests</summary>
