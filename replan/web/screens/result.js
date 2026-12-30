@@ -3,6 +3,7 @@ import { h, plural } from "../lib/dom.js";
 import { cost } from "../lib/options.js";
 import { dayTime, examName, WORKING } from "../lib/words.js";
 import { link, mainButton } from "../components/buttons.js";
+import { download } from "../components/own.js";
 import { week } from "../components/week.js";
 
 const TITLES = { rejected: "Nothing was changed", no_change: "No change is needed", impossible: "No repair is possible", stale: "The timetable changed first" };
@@ -33,6 +34,6 @@ export function resultScreen({ world, run, note, onAgain, onUndo, onResume }) {
         h("thead", {}, h("tr", {}, h("td", {}), h("th", { scope: "col" }, "Before"), h("th", { scope: "col" }, "After"))),
         h("tbody", {}, done.changes.map((c) => changeRow(world, c)))),
       repairedWeek(world, done.changes)),
-    !run.running && h("footer", {}, stopped ? mainButton("Continue", onResume) : mainButton("Start again", onAgain), done && link("Undo this change", onUndo)),
+    !run.running && h("footer", {}, stopped ? mainButton("Continue", onResume) : mainButton("Start again", onAgain), done && link("Undo this change", onUndo), done && download("Download the timetable")),
     notices.length > 0 && h("section", {}, h("h3", {}, "Student notices, not sent"), h("div", { className: "notices" }, notices.map((n) => h("p", {}, n.message)))));
 }

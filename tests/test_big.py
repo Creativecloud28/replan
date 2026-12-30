@@ -49,11 +49,13 @@ def student_cost(uni, original, timetable):
 @pytest.mark.parametrize("seed", range(40))
 def test_same_answer_as_the_exact_model(seed):
     rng = random.Random(seed)
-    uni = small_university(rng)
-    try:
-        original = build_timetable(uni, seconds=5)
-    except (ValueError, SolverTimeout):
-        pytest.skip("no timetable to start from")
+    original = None
+    while original is None:  # some are too cramped to have any timetable
+        uni = small_university(rng)
+        try:
+            original = build_timetable(uni, seconds=5)
+        except (ValueError, SolverTimeout):
+            pass
     for _ in range(4):
         situation, relaxed = disruption(uni, rng)
         exact = _Repairer(uni, original, situation, relaxed).solve(10)

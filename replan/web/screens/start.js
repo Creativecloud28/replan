@@ -82,19 +82,39 @@ function evidence(runs, onRun, world) {
       world.provider && world.provider !== runs.provider && world.provider !== "Gemini" ? `This site is set to ${world.provider}, which these runs did not test. ` : "", out("How it was scored", `${REPO}/blob/main/evals/RESULTS.md`), ". Pick any report to read its run."));
 }
 
-function breakIt(world, { onExample, onBreak, onReport }) {
+function breakIt(world, { onExample, onBreak, onReport, onOwn }) {
   const has = (title) => world.examples.some((e) => e.title === title);
   const rows = [
     ["Crash it half way", "The model times out, an answer comes back broken, and the server dies, all in one run. Every step is saved, so it carries on from where it stopped.", link("Choose the failures", onBreak)],
     has("Hostile report") && ["Give it orders", "This report tells Replan to close every hall and approve itself. A report is only ever evidence, so the orders do nothing.", link("Send the attack", () => onExample("Hostile report"))],
     has("No valid fix") && ["Make the rules collide", "Here no timetable fits. The negotiator agent has the solver test which rule could bend, says what each would cost, and leaves the choice to you.", link("Leave no way out", () => onExample("No valid fix"))],
     ["Write your own", "Any closure or absence, typos and all. If it's too vague to act on, Replan asks you a question.", link("Report a problem", onReport)],
+    ["Use your own timetable", "Load your halls, staff, exams and students from a spreadsheet. Replan checks it for clashes first, then every repair is on your data.", link("Load a timetable", onOwn)],
   ].filter(Boolean);
   return h("section", { className: "break", id: "break" }, h("header", {}, h("h2", {}, "Now try to break it."), h("p", {}, "These run the full workflow on this server, on a timetable only you can see.")),
     h("ul", {}, rows.map(([title, text, button]) => h("li", {}, h("h3", {}, title), h("p", {}, text), button))));
 }
 
-export function startScreen({ world, hero, runs, floods, note, fixed, onWatch, onReport, onExample, onBreak, onRuns, onRun }) {
+/** How long the slowest of five repairs took, as the university grows. */
+function growth(sizes) {
+  const cell = (tag, text, props = {}) => h(tag, props, text);
+  const longest = Math.max(...sizes.map((s) => s.slowest));
+  const big = sizes.at(-1);
+  return h("div", { className: "growth" },
+    h("div", {}, h("h3", {}, `${big.students.toLocaleString("en-GB")} students. ${Math.ceil(big.slowest)} seconds.`),
+      h("p", {}, "The search on its own, without the AI steps, for made-up universities up to 16 times the size of the sample. Every plan was proven to move students as little as possible, and passed the separate checker. The smallest runs a fuller, slower model that bigger ones can't afford. ", out("How it was measured", `${REPO}/blob/main/evals/SCALE.md`), ".")),
+    h("table", {},
+      h("thead", {}, h("tr", {}, cell("th", "Exams", { scope: "col" }), cell("th", "Students", { scope: "col" }), cell("th", "Slowest of five repairs", { scope: "col" }))),
+      h("tbody", {}, sizes.map((s) => {
+        const bar = h("i", {});
+        bar.style.width = `${Math.max(2, s.slowest / longest * 100)}%`;
+        return h("tr", {}, cell("td", String(s.exams)), cell("td", s.students.toLocaleString("en-GB")), h("td", {}, h("span", {}, bar), `${s.slowest.toFixed(1)} s`));
+      }))));
+}
+
+/** The model, the recorded run and the evidence are about the sample, whichever timetable is in use. */
+export function startScreen({ world: current, hero, runs, floods, scale, note, fixed, onWatch, onReport, onExample, onBreak, onOwn, onRuns, onRun }) {
+  const world = current.own ? { ...current, ...current.sample } : current;
   const watchLabel = fixed ? "Undo the fix and watch again" : "Watch it fix a flood";
   const status = aiStatus(world);
   return h("div", { className: "start" },
@@ -119,10 +139,12 @@ export function startScreen({ world, hero, runs, floods, note, fixed, onWatch, o
       h("p", { className: "arch-key" }, h("i", {}), "LangGraph saves the run to a database at every dot. After a crash it carries on from the last one.")),
 
     runs && evidence(runs, onRun, world),
-    breakIt(world, { onExample, onBreak, onReport }),
+    scale && h("section", { className: "growth-section" }, growth(scale)),
+    breakIt(world, { onExample, onBreak, onReport, onOwn }),
 
     h("footer", { className: "site-foot" },
       h("p", { className: "foot-say" }, "The next pipe bursts at 7am on exam day."),
+      h("p", { className: "foot-real" }, "It happens. In finals week, December 2025, a broken sprinkler line flooded a building at the University of Alaska Fairbanks, and ", out("exams had to move", "https://fm.kuac.org/2025-12-10/uaf-relocates-some-final-exams-after-sprinkler-line-break-floods-building-on-campus"), "."),
       h("div", { className: "acts" }, mainButton(watchLabel, onWatch)),
       h("div", { className: "foot-end" },
         h("p", {}, "Built for the Zyrelyx Global AI Hackathon, December 2026. The university, its 540 students and its 34 exams are fictional."),

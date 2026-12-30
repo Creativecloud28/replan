@@ -106,8 +106,8 @@ function show(view) {
 }
 
 const drawStart = () => startScreen({
-  world: state.world, hero: state.hero, runs: state.runs, floods: state.floods,
-  note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"),
+  world: state.world, hero: state.hero, runs: state.runs, floods: state.floods, scale: state.scale,
+  note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"), onOwn: async () => { go("report"); document.querySelector(".own").scrollIntoView({ block: "center" }); },
   onExample: async (title) => {
     const { report, now } = state.world.examples.find((e) => e.title === title);
     Object.assign(state.draft, { report, now });
@@ -127,6 +127,8 @@ async function openRuns(id = "") {
 
 const drawReport = () => reportScreen({
   world: state.world, draft: state.draft, note: whyNoAi(state.world, null), onSend: () => begin([]),
+  onLoad: async (csv) => { const { exams, bent } = await api("/api/timetable", { csv }); await changed(`Loaded. ${exams} exams, no clashes.${bent.length ? ` It already breaks a flexible rule, so repairs may too: ${bent.map((id) => state.world.rules[id] || id).join(", ")}.` : ""}`); },
+  onSample: async () => { await api("/api/timetable/sample", {}); await changed("Back to the sample timetable."); },
   back: state.run && !state.run.status ? ["Return to your repair", async () => go(state.run.waiting?.type === "question" ? "question" : "watch")] : ["Back", async () => go("start")],
 });
 
@@ -171,7 +173,21 @@ function suggestion(w) {
 // --- doing things ---
 
 const refresh = async () => { state.world = await api("/api/state"); };
-const floodFixed = () => state.world.situation.closed_halls.some(([hall, slot]) => hall === "GREAT" && slot.startsWith("Wed"));
+const floodFixed = () => {
+  const [hall, day] = state.world.examples.find((e) => e.title === FLOOD).closes;
+  return state.world.situation.closed_halls.some(([h, slot]) => h === hall && slot.startsWith(day));
+};
+
+/** A different timetable: runs and drafts about the last one no longer apply. */
+async function changed(text) {
+  polling++;
+  await refresh();
+  Object.assign(state, { run: null, picked: 0, draft: { report: "", now: state.world.slots[0].id } });
+  remember(null);
+  shown = "";
+  go("report");
+  toast(text);
+}
 
 async function begin(faults) {
   const { id } = await api("/api/runs", { ...state.draft, faults });
@@ -268,7 +284,7 @@ document.querySelectorAll("#site-nav [data-to]").forEach((b) => b.addEventListen
 (async () => {
   // The home page plays solved floods, replays a recorded run and shows the evaluation. Without them it still works.
   const optional = (path) => api(path).catch(() => null);
-  try { [, state.hero, state.runs, state.floods] = await Promise.all([refresh(), ...["hero-run", "live-runs", "floods"].map((name) => optional(`/web/data/${name}.json`))]); }
+  try { [, state.hero, state.runs, state.floods, state.scale] = await Promise.all([refresh(), ...["hero-run", "live-runs", "floods", "scale"].map((name) => optional(`/web/data/${name}.json`))]); }
   catch (error) { toast(error.message); return; }
   state.draft.now = state.world.slots[0].id;
   const id = recall();

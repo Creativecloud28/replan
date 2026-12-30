@@ -64,4 +64,7 @@ export function problem(world, situation) {
     staff.length > 2 ? `${staff.length} staff away` : staff.length && `${listed(staff)} away`].filter(Boolean).join(", ") || "Something changed";
 }
 
+/** "EEE110B" on two lines: letters, then the rest. */
+export const codeParts = (code) => { const [, letters, rest] = code.match(/^(\D*)(.*)$/); return letters && rest ? [letters, rest] : [code.slice(0, 5), code.slice(5)]; };
+
 export const examsMove = (n) => n ? `${plural(n, "exam")} ${n === 1 ? "moves" : "move"}` : "Only staff change";

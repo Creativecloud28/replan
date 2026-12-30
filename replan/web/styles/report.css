@@ -12,3 +12,12 @@
 .example span { font-size: 15px; line-height: 1.42; color: var(--ink-2); overflow-wrap: anywhere; }
 .now { display: inline-flex; align-items: center; gap: 8px; color: var(--soft); }
 .now select { min-height: 40px; padding: 0 4px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; font-weight: 650; color: var(--ink); cursor: pointer; }
+
+/* Your own timetable. The whole box takes a dropped file. */
+.own { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s3); padding: var(--s3); border: 2px dashed #9fb0b8; border-radius: var(--r2); transition: border-color .15s, background .15s; }
+.own.over { border-color: var(--water); background: var(--water-soft); }
+.own.reading { opacity: .6; }
+.own p { max-width: 60ch; margin-top: 4px; color: var(--soft); }
+.own .acts { align-items: center; gap: 12px 20px; }
+.own .own-said { grid-column: 1 / -1; max-width: 80ch; margin: 0; padding: 12px 16px; border-radius: var(--r1); background: var(--stop-soft); color: var(--stop); font-weight: 600; }
+@media (max-width: 860px) { .own { grid-template-columns: minmax(0, 1fr); } }

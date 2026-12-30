@@ -46,7 +46,8 @@ class StaleVersion(RuntimeError):
 class TimetableStore:
     """One visitor's timetable. `db` is a storage.py database, or a path to a SQLite file."""
 
-    def __init__(self, db, initial: Timetable, visitor: str = "local") -> None:
+    def __init__(self, db, initial: Timetable, visitor: str = "local", relaxed: frozenset[str] = frozenset()) -> None:
+        """`relaxed` names the flexible rules that `initial` already breaks."""
         self._db = SqliteDb(db) if isinstance(db, (str, Path)) else db
         self._visitor = visitor
         with self._db.transaction("create tables") as run:
@@ -59,9 +60,10 @@ class TimetableStore:
             )
         with self._db.transaction(visitor) as run:
             run(
-                "INSERT INTO versions VALUES (?, 1, 'initial', ?, ?, '[]', NULL, 'Original timetable')"
+                "INSERT INTO versions VALUES (?, 1, 'initial', ?, ?, ?, NULL, 'Original timetable')"
                 " ON CONFLICT DO NOTHING",
-                (visitor, json.dumps(timetable_to_json(initial)), json.dumps(situation_to_json(Situation()))),
+                (visitor, json.dumps(timetable_to_json(initial)), json.dumps(situation_to_json(Situation())),
+                 json.dumps(sorted(relaxed))),
             )
 
     def _latest(self, run) -> Version:

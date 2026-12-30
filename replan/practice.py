@@ -34,8 +34,20 @@ def _intake(data: dict) -> dict:
     def quote(name: str) -> str:
         return next(s for t in texts for s in re.split(r"(?<=[.!?])\s+(?=[A-Z][a-z])", t) if name in s.lower())
 
-    halls = [h for h in data["halls"] if h["name"].lower() in said]
-    people = [p for p in data["invigilators"] if re.search(rf"\b{p['name'].split()[-1].lower()}\b", said)]
+    def named(things: list[dict], short) -> list[dict]:
+        """Longest name first, so "Great Hall 2" isn't also read as "Great Hall". A short form only counts if one thing has it."""
+        left, found = said, []
+        shorts = [short(t["name"]) for t in things]
+        for t in sorted(things, key=lambda t: -len(t["name"])):
+            for name in (t["name"].lower(), short(t["name"])):
+                if name and (name == t["name"].lower() or shorts.count(name) == 1) and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", left):
+                    left = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "…", left)
+                    found.append(t)
+                    break
+        return sorted(found, key=things.index)
+
+    halls = named(data["halls"], lambda name: "")
+    people = named(data["invigilators"], lambda name: name.split()[-1].lower())
     question = None
     if not halls and not people:
         question = "Which hall is closed, or who is away?"

@@ -2,7 +2,7 @@
 
 Bigger universities are copies of the sample that share one week and one pool of halls and staff.
 Some students also take an exam from another copy, so the copies can't be solved separately.
-Every plan is checked by checker.py. Results go to evals/results/scale.json and evals/SCALE.md.
+Every plan is checked by checker.py. Results go to evals/results/scale.json, evals/SCALE.md and the home page.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from replan.sample import STUDENTS_PER_INVIGILATOR, load_timetable, load_univers
 from replan.solver import SolverTimeout, _Repairer, repair
 
 HERE = Path(__file__).parent
+WEB = HERE.parent / "replan" / "web" / "data" / "scale.json"
 SIZES = (1, 2, 4, 8, 16)
 LIMIT = 60  # seconds for each option, as on the live site
 CROSSOVER = 0.15  # share of students who also take an exam from another copy
@@ -101,6 +102,13 @@ def one_model(copies: int) -> dict:
         return {"copies": copies, "seconds": None}
 
 
+def web_copy(data: dict) -> list[dict]:
+    """What the home page shows. It says "all proven" and "none broken", so refuse to write it if either is untrue."""
+    cases = [c for r in data["sizes"] for c in r["cases"]]
+    assert all(c["proven"] and not c["problems"] for c in cases)
+    return [{"exams": r["exams"], "students": r["students"], "slowest": max(c["seconds"] for c in r["cases"])} for r in data["sizes"]]
+
+
 def report(data: dict) -> str:
     rows = ["| Exams | Students | Halls | Staff | Typical | Slowest | Options | Rules broken |", "|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for r in data["sizes"]:
@@ -142,6 +150,7 @@ def main() -> None:
                 "sizes": sorted(sizes, key=lambda r: r["copies"]), "one_model": list(exact)}
     (HERE / "results" / "scale.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     (HERE / "SCALE.md").write_text(report(data), encoding="utf-8")
+    WEB.write_text(json.dumps(web_copy(data)) + "\n", encoding="utf-8")
     print(report(data))
 
 

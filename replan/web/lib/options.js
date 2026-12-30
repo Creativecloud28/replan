@@ -47,8 +47,8 @@ export const cost = (o) => o.students_with_new_time ? `${newTimes(o)}, ${earlier
 export function planOptions(options, suggested, world) {
   const exam = mainExam(options, world);
   const same = (say) => new Set(options.map(say)).size === 1;
-  const shared = [newTimes, earlier].filter(same);
-  const own = [newTimes, earlier].filter((say) => !same(say));
+  const shared = same(newTimes) ? [newTimes, earlier].filter(same) : []; // "earlier" only makes sense after "new times"
+  const own = [newTimes, earlier].filter((say) => !shared.includes(say));
   const places = options.map((o) => change(o, exam));
   const onlyTimes = places.every((c) => c && c.new_time !== c.old_time) && new Set(places.map((c) => c.new_time)).size === options.length;
   return {

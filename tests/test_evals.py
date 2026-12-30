@@ -81,3 +81,12 @@ def test_every_flood_on_the_home_page_is_a_checked_repair():
         assert f["possible"] and set(f["hit"]) <= {m["exam"] for m in f["moves"]}
         broken = check(uni, repaired, situation, original)
         assert not broken, (f["hall"], f["day"], broken)
+
+
+def test_the_home_page_scale_numbers_match_the_benchmark():
+    import json
+
+    from evals.scale import HERE, WEB, report, web_copy
+    data = json.loads((HERE / "results" / "scale.json").read_text(encoding="utf-8"))
+    assert json.loads(WEB.read_text(encoding="utf-8")) == web_copy(data)
+    assert (HERE / "SCALE.md").read_text(encoding="utf-8") == report(data)

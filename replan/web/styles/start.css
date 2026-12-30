@@ -75,6 +75,7 @@
 .break li p { max-width: 60ch; color: var(--ink-2); }
 
 .site-foot { display: block !important; padding: var(--s5) var(--margin) var(--s4); background: var(--ink); color: #fff; }
+.foot-real { max-width: 58ch; margin-bottom: var(--s4); font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; }
 .foot-say { max-width: 18ch; margin-bottom: var(--s3); font: 400 var(--text-1)/1.08 var(--display); text-wrap: balance; }
 .site-foot .main { background: var(--caution); color: var(--ink); }
 .site-foot .main:hover:not(:disabled) { background: #fff; }
@@ -100,3 +101,16 @@
   .rp-side .sheet { padding: 14px 12px; }
   .wall-row { grid-template-columns: 92px repeat(6, 150px); }
 }
+
+/* As the university grows */
+.start > .growth-section { padding-top: var(--s5); }
+.growth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--s3) var(--s5); align-items: center; padding-top: var(--s4); border-top: 2px solid var(--ink); }
+#screen .growth h3 { font: 400 clamp(26px, calc(14px + 1.7vw), 42px)/1.1 var(--display); }
+.growth p { max-width: 54ch; margin-top: 12px; color: var(--soft); }
+.growth table { width: 100%; border-collapse: collapse; }
+.growth th { padding: 0 var(--s2) 8px 0; font-size: 14px; font-weight: 600; text-align: left; color: var(--soft); }
+.growth td { padding: 9px var(--s2) 9px 0; border-top: 1px solid var(--line); font-weight: 650; white-space: nowrap; }
+.growth td:last-child { display: flex; align-items: center; gap: 12px; padding-right: 0; }
+.growth td span { flex: 1; }
+.growth i { display: block; height: 14px; border-radius: 3px; background: var(--water); }
+@media (max-width: 860px) { .growth { grid-template-columns: minmax(0, 1fr); } }
