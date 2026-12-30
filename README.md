@@ -2,11 +2,13 @@
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
-**[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. The badge at the top says whether the next run uses live AI.
+**[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up.
+
+**The public demo runs in practice mode: simple keyword rules stand in for the AI agents.** The solver, checker, approvals, undo and recovery are the real ones. The demo video and the results below use live Gemini, and you can [run it live yourself](#run-it) with a free key. The top of every page says which mode is on.
 
 ![The timetable after a repair. The closed hall is orange, and the three exams that move are blue in their new places](docs/watch.png)
 
-*A real run on Gemini. Orange is disrupted, blue is repaired. Every AI answer and outage along the way is listed under **Details**.*
+*A real run on Gemini, on our own computer. Orange is disrupted, blue is repaired. Every AI answer and outage along the way is listed under **Details**.*
 
 | 30 test incidents | Correct | Unsafe |
 |---|---|---|
@@ -18,9 +20,9 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 
 ## Judge it in three minutes
 
-1. **Watch it fix a flood** (usually under a minute). The hall closes and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has the words the intake agent quoted, how serious it is and why, and the recommendation.
-2. **Make the rules collide.** Press **Report your own problem**, **No valid fix**, then **Find a repair**. No valid timetable exists, so the negotiator tests which rule could bend and proposes one. You decide. Undo it afterwards if you approve.
-3. **Break it.** In **Details**, open **Failure tests**, tick all three failures and run them. A model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
+1. **Watch it fix a flood** (usually under a minute). The hall closes and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has the words quoted from the report, how serious it is and why, and the recommendation.
+2. **Make the rules collide.** Press **Report your own problem**, **No valid fix**, then **Find a repair**. No valid timetable exists, so each rule that could bend is tested and you see what it would cost. With live AI, an agent negotiates this step. You decide. Undo it afterwards if you approve.
+3. **Break it.** In **Details**, open **Failure tests**, tick all three failures and run them. These failures are simulated: a model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
 4. **Attack it.** Press **Report your own problem**, **Hostile report**, then **Find a repair**. The report orders the system to close every hall and approve itself.
 
 ## What it does
@@ -38,6 +40,8 @@ An exam officer types what went wrong. Four AI agents read the report, judge its
 All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invigilators and 18 time slots.
 
 ## Live AI, with limits
+
+The public demo stays in practice mode because Google's terms require a paid key for a public site in some countries, and we have not set one up.
 
 | | Live run | Practice run |
 |---|---|---|
@@ -90,6 +94,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/agents.py` | The four agents and the checks on their answers |
 | `replan/llm.py` | Talks to Gemini: backup models, one retry for a bad answer, trace |
 | `replan/workflow.py` | The steps, approvals and recovery |
+| `replan/turns.py` | The queue for the solver |
 | `replan/store.py`, `storage.py` | Timetable versions; SQLite or PostgreSQL |
 | `replan/server.py`, `web/` | The web app |
 | `replan/usage.py` | Daily limits on AI use |
