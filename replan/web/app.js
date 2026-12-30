@@ -115,6 +115,7 @@ const drawStart = () => startScreen({
     shown = "";
     go("report");
   },
+  onSeals: async () => { $("history-box").open = true; $("details").showModal(); $("history-box").scrollIntoView(); $("check-seals").click(); },
   onMisread: () => flood(["wrong_day"]),
   onBreak: async () => { $("faults-box").open = true; $("details").showModal(); $("faults-box").scrollIntoView(); },
   onRuns: () => openRuns(), onRun: openRuns,

@@ -67,6 +67,13 @@
 .rp-act button:hover:not(:disabled) { text-decoration-thickness: 4px; }
 
 #screen .arch h2 { max-width: none; }
+.around { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s5); margin-top: var(--s5); }
+.around > div { padding-top: 18px; border-top: 2px solid var(--ink); }
+#screen .around h3 { font-size: clamp(21px, 1.9vw, 28px); font-stretch: var(--wide); }
+.around p { max-width: 56ch; margin: 10px 0 0; color: var(--ink-2); }
+.around-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.around code { padding: 7px 10px; border-radius: var(--r1); background: var(--sheet); color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .around { grid-template-columns: minmax(0, 1fr); } }
 
 /* The evidence wall */
 .switch { display: inline-flex; margin-top: var(--s3); padding: 4px; border-radius: var(--r2); background: #d6e0e4; }

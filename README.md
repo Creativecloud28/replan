@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-ffc20e)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-00784a)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
-![Tests](https://img.shields.io/badge/tests-228-10181c)
+![Tests](https://img.shields.io/badge/tests-355-10181c)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -12,7 +12,7 @@ It happens: in finals week, December 2025, [a broken sprinkler line flooded a bu
 
 **[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. Or click any hall on the model to flood it.
 
-**[Watch the 3-minute demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE)**
+**[Watch the demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE)**
 
 ![An exam week in 3D. The Great Hall floods on Wednesday, its exams float up and move, then the same flood runs through the real workflow until the page turns green: Timetable repaired](docs/demo.gif)
 
@@ -66,7 +66,18 @@ The sample university is fictional, so the solver and checker were also tried on
 
 The way closures are chosen was committed before the first run. No AI is involved in this test, the files name no invigilators, and we made the starting timetables. [Every closure, and what this does not show](evals/REAL.md).
 
-## Judge it in three minutes
+## Judge it in the time you have
+
+| You have | Do this | You will see |
+|---|---|---|
+| 30 seconds | [Open the site](https://replan-production.up.railway.app) and click a hall on the model | Its exams float out and land in a clash-free new week |
+| 1 minute | Press **Watch it fix a flood** | Five agents, the solver and the checker at work, then you approve |
+| 1 minute | Under **Break it**, press **Plant the mistake** | One agent misreads the report and another catches it |
+| 4 minutes | [Watch the demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE) | All of it, end to end |
+| 10 minutes | Read [the real university notices](evals/NOTICES.md), [the officers' objections](evals/OBJECTIONS.md) and [the real exam sessions](evals/REAL.md) | Every result, the misses too |
+| Your own agent | Connect it to `/mcp`, [as shown here](#for-other-ai-agents-mcp) | It reports the problem. You get the link to approve |
+
+Or go through everything, one step at a time:
 
 1. **Watch it fix a flood** (usually under a minute). The hall closes, each agent says what it found, and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has every step, the words quoted from the report and the reasons.
 2. **Make an agent misread.** Under **Break it**, press **Plant the mistake**. The first agent is made to write down Thursday instead of Wednesday. The reviewer agent reads the report too, objects with a quote, and sends it back.
@@ -75,7 +86,8 @@ The way closures are chosen was committed before the first run. No AI is involve
 5. **Give it orders.** Press **Send the attack**, then **Find a repair**. The report tells the system to close every hall and approve itself.
 6. **Make the rules collide.** Press **Leave no way out**, then **Find a repair**. No valid timetable exists, so each rule that could bend is tested and you see what it would cost. With live AI, an agent negotiates this step. You decide. Undo it afterwards if you approve.
 7. **Use your own data.** Press **Load a timetable**, download the sample, change it in any spreadsheet program and load it back.
-8. **Read the real AI.** Under **Evidence**, pick any of the 30 reports. It opens the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost. Switch to **Keyword rules, no AI** to see where a simple parser goes wrong.
+8. **Check the record.** After a change, open **Details**, then **Version history**, and press **Check the seals**. Your browser works out every seal again.
+9. **Read the real AI.** Under **Evidence**, pick any of the 30 reports. It opens the trace of its live Gemini run: what each agent answered, what code rejected, and what it cost. Switch to **Keyword rules, no AI** to see where a simple parser goes wrong.
 
 ## Why it is different
 
@@ -87,7 +99,7 @@ The way closures are chosen was committed before the first run. No AI is involve
 | When you disagree | You start again | **Object in plain words.** Your objection becomes limits that code enforces. A limit can only take choices away, so nothing you say, or an attacker says, can loosen a rule |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 314 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 355 tests |
 
 ## What it does
 
@@ -267,7 +279,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-314 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+355 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
