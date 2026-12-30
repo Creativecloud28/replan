@@ -88,26 +88,30 @@ def _explainer(data: dict) -> dict:
     }
 
 
+def interaction(body: dict) -> dict:
+    """The reply to one request, in the shape Gemini uses."""
+    agent = re.match(r"You are the (\w+) agent", body["system_instruction"])[1]
+    data = json.loads(body["input"][0]["content"][0]["text"])
+    reply = _negotiator(data, body["input"]) if agent == "negotiator" else {
+        "intake": _intake, "impact": _impact, "explainer": _explainer}[agent](data)
+    if isinstance(reply, list):
+        status = "requires_action"
+        steps = [{"type": "function_call", "id": f"c{n}", "name": name, "arguments": args}
+                 for n, (name, args) in enumerate(reply)]
+    else:
+        status = "completed"
+        steps = [{"type": "model_output", "content": [{"type": "text", "text": json.dumps(reply)}]}]
+    when = "2026-12-29T00:00:00Z"
+    return {"id": "practice", "object": "interaction", "status": status, "model": body["model"],
+            "created": when, "updated": when, "steps": steps}
+
+
 def practice_llm(delay: float = 0.7) -> Gemini:
     def handler(request: httpx.Request) -> httpx.Response:
         time.sleep(delay)
-        body = json.loads(request.content)
-        agent = re.match(r"You are the (\w+) agent", body["system_instruction"])[1]
-        data = json.loads(body["input"][0]["content"][0]["text"])
-        reply = _negotiator(data, body["input"]) if agent == "negotiator" else {
-            "intake": _intake, "impact": _impact, "explainer": _explainer}[agent](data)
-        if isinstance(reply, list):
-            status = "requires_action"
-            steps = [{"type": "function_call", "id": f"c{n}", "name": name, "arguments": args}
-                     for n, (name, args) in enumerate(reply)]
-        else:
-            status = "completed"
-            steps = [{"type": "model_output", "content": [{"type": "text", "text": json.dumps(reply)}]}]
-        when = "2026-12-29T00:00:00Z"
-        return httpx.Response(200, json={
-            "id": "practice", "object": "interaction", "status": status, "model": body["model"],
-            "created": when, "updated": when, "steps": steps})
+        return httpx.Response(200, json=interaction(json.loads(request.content)))
 
-    return Gemini(genai.Client(api_key="practice", http_options=types.HttpOptions(
+    # Named so that no trace can be mistaken for Gemini's.
+    return Gemini(models=("practice", "practice-backup"), client=genai.Client(api_key="practice", http_options=types.HttpOptions(
         httpx_client=httpx.Client(transport=httpx.MockTransport(handler)),
         retry_options=types.HttpRetryOptions(attempts=1))))

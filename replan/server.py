@@ -4,6 +4,8 @@
 Each visitor gets a private copy of the sample timetable, found through a cookie. Everything
 needed to carry on after a restart is saved, in SQLite files or in PostgreSQL if DATABASE_URL
 is set. REPLAN_MODE=practice is the same as --practice.
+
+A live server has daily limits on AI use (usage.py). Past them, runs use practice mode.
 """
 
 from __future__ import annotations
@@ -26,10 +28,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .agents import RULE_MEANINGS
-from .llm import AgentUnavailable, Gemini, SimulatedCrash
+from .llm import AgentUnavailable, Gemini, NoModel, SimulatedCrash
+from .practice import practice_llm
 from .sample import load_timetable, load_university
 from .storage import open_storage
 from .store import StaleVersion, TimetableStore, situation_to_json, timetable_to_json
+from .usage import Limits, Meter
 from .workflow import Runner
 
 log = logging.getLogger("replan")
@@ -78,6 +82,7 @@ class Live:
     events: list[dict] = field(default_factory=list)
     running: bool = False
     error: str | None = None
+    ai: dict | None = None  # {"mode": "live" or "practice", "why": reason it isn't live}
 
 
 class Visitor:
@@ -89,8 +94,15 @@ class Visitor:
         self.lock = threading.Lock()
 
 
-def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"]) -> FastAPI:
+def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
+               practice: Gemini | None = None, meter: Meter | None = None) -> FastAPI:
+    """A live app also needs `practice`, which takes over when `meter` says so."""
     uni, original = load_university(), load_timetable()
+    if mode == "practice":
+        practice = llm
+    else:
+        practice, meter = practice or practice_llm(), meter or Meter(db, Limits.from_env())
+    unlimited = {"mode": "practice", "why": None}
     visitors: OrderedDict[str, Visitor] = OrderedDict()
     visitors_lock = threading.Lock()
     slots_free = threading.BoundedSemaphore(MAX_RUNNING)
@@ -123,16 +135,21 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"]) -> Fas
             view = {"state": {}, "waiting": None, "next": "intake"}
         saved = view["state"]
         merged = {e["id"]: e for e in [*saved.get("trace", []), *events]}
+        ai = live.ai or (meter.saved(who.name, run_id) if meter and not running else unlimited)
         return {
-            "id": run_id, "running": running, "error": error, "next": view["next"],
+            "id": run_id, "running": running, "error": error, "next": view["next"], "ai": ai,
+            "dollars": round(sum(e.get("dollars", 0) for e in merged.values()), 6),
             "waiting": None if running else view["waiting"],
             "interrupted": not running and not view["waiting"] and not saved.get("status"),
             "events": sorted(merged.values(), key=lambda e: e["at"]),
             **{k: saved.get(k) for k in ("report", "now", "status", "message", "notices", "impact", "version")},
         }
 
-    def launch(name: str, who: Visitor, run_id: str, faults: list[str], work) -> None:
-        """Run `work(runner)` in the background. The page polls for progress."""
+    def launch(name: str, who: Visitor, run_id: str, faults: list[str], work, address: str | None = None) -> None:
+        """Run `work(runner)` in the background. The page polls for progress.
+
+        `address` is given only for a new run, which then takes a place in today's AI limits.
+        """
         if not slots_free.acquire(blocking=False):
             raise HTTPException(429, "Several repairs are running right now. Try again in a few seconds.")
         with who.lock:
@@ -142,9 +159,41 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"]) -> Fas
             live = who.runs.setdefault(run_id, Live())
             live.running, live.error = True, None
 
+        def record(event: dict) -> None:
+            live.events.append(event)
+            dollars = event.get("dollars") or event.get("maybe_dollars")
+            if meter and dollars:
+                meter.spend(dollars)
+
+        def runner(source: Gemini, faults=()) -> Runner:
+            return Runner(uni, who.store, source.for_run(record, faults), saver, who.name)
+
+        def carry_on(source: Gemini) -> None:
+            """Pick the run up where it stopped, or start it if nothing was saved yet."""
+            again = runner(source)
+            try:
+                again.view(run_id)
+            except KeyError:
+                work(again)
+            else:
+                again.resume(run_id)
+
         def go() -> None:
             try:
-                work(Runner(uni, who.store, llm.for_run(live.events.append, faults), saver, who.name))
+                if not meter:
+                    live.ai = unlimited
+                elif address is not None:
+                    live.ai = meter.claim(who.name, run_id, address)
+                else:
+                    live.ai = meter.carry_on(who.name, run_id)
+                try:
+                    work(runner(llm if live.ai["mode"] == "live" else practice, faults))
+                except NoModel:
+                    if live.ai["mode"] != "live":
+                        raise
+                    # Google is down, or its own spending cap is reached. Carry on, clearly labelled.
+                    live.ai = meter.drop(who.name, run_id, "outage")
+                    carry_on(practice)
             except SimulatedCrash:
                 # Forget everything in memory, as a real crash would. Only the database is left.
                 with visitors_lock:
@@ -159,6 +208,10 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"]) -> Fas
                 slots_free.release()
 
         threading.Thread(target=go, daemon=True).start()
+
+    def address(request: Request) -> str:
+        # Railway sets X-Real-IP itself, so a visitor can't choose it.
+        return request.headers.get("x-real-ip") or (request.client.host if request.client else "")
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -177,7 +230,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"]) -> Fas
         store = visitor(who).store
         now = store.current()
         return {
-            "mode": mode, "university": uni.name, "examples": EXAMPLES, "rules": RULE_MEANINGS,
+            "mode": mode, "ai": meter.status(who, address(request)) if meter else unlimited, "university": uni.name, "examples": EXAMPLES, "rules": RULE_MEANINGS,
             "halls": [{"id": h.id, "name": h.name, "capacity": h.capacity, "step_free": h.step_free}
                       for h in uni.halls.values()],
             "slots": [{"id": s.id, "index": s.index, "date": s.date, "day": s.day, "start": s.start}
@@ -190,14 +243,15 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"]) -> Fas
         }
 
     @app.post("/api/runs", status_code=202)
-    def start(body: Start, who: Who = None) -> dict:
+    def start(body: Start, request: Request, who: Who = None) -> dict:
         person = visitor(who)
         if body.now not in uni.slots:
             raise HTTPException(422, "Unknown time.")
         if not body.report.strip():
             raise HTTPException(422, "Describe what has gone wrong first.")
         run_id = uuid.uuid4().hex[:12]
-        launch(who, person, run_id, body.faults, lambda r: r.start(run_id, body.report.strip(), uni.slots[body.now].index))
+        launch(who, person, run_id, body.faults,
+               lambda r: r.start(run_id, body.report.strip(), uni.slots[body.now].index), address(request))
         return {"id": run_id}
 
     @app.get("/api/runs/{run_id}")
@@ -252,8 +306,6 @@ def main() -> None:
     args = parser.parse_args()
     db, saver = open_storage(args.state, os.environ.get("DATABASE_URL"))
     if args.practice:
-        from .practice import practice_llm
-
         app = create_app(db, saver, practice_llm(), "practice")
     else:
         app = create_app(db, saver, Gemini(), "live")

@@ -20,12 +20,23 @@ from google import genai
 from google.genai import types
 
 # The SDK has no public path for these yet, so its version is pinned in requirements.txt.
-from google.genai._interactions_errors import APIConnectionError, APIStatusError
+from google.genai._interactions_errors import APIConnectionError, APIStatusError, APITimeoutError
 from pydantic import BaseModel
 
-# All free of charge on the free tier. Each has its own quota, so when one is used up
-# or overloaded the next takes over. The fast one is second to keep people from waiting.
+# When one is over its quota or overloaded, the next takes over. The fast one is second to
+# keep people from waiting.
 MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-4-hydrogen")
+
+# US dollars per million tokens on the paid tier: input, cached input, output with thinking.
+# From https://aistudio.google.com/docs/pricing on 30 December 2026.
+PRICES = {
+    "gemini-helium": (1.50, 0.075, 7.50),
+    "gemini-3.5-flash-lite": (0.30, 0.03, 2.50),
+    "gemini-4-hydrogen": (1.50, 0.075, 7.50),
+}
+# A call that times out may still be billed, and nobody tells us how much. Count this
+# towards the daily limit, so that the limit errs on the safe side.
+TIMED_OUT_DOLLARS = 0.02
 
 MAX_TOKENS = 16_000
 MAX_REPAIRS = 1  # second chances after an unusable answer
@@ -51,12 +62,17 @@ class AgentUnavailable(RuntimeError):
     """The AI model gave no usable answer. Callers fall back or stop cleanly."""
 
 
+class NoModel(AgentUnavailable):
+    """No model could be reached at all, as opposed to one that answered badly."""
+
+
 class _ModelFailed(Exception):
     """This model can't answer right now. Another one might."""
 
-    def __init__(self, why: str, simulated: bool = False) -> None:
+    def __init__(self, why: str, simulated: bool = False, maybe_billed: bool = False) -> None:
         super().__init__(why)
         self.simulated = simulated
+        self.maybe_billed = maybe_billed
 
 
 class SimulatedCrash(RuntimeError):
@@ -81,6 +97,20 @@ class Tool:
             "description": self.description,
             "parameters": self.inputs.model_json_schema(),
         }
+
+
+def _count(model: str, usage) -> dict:
+    """Every token Google bills for. Thinking is billed as output but reported separately."""
+    if not usage:
+        return {}
+    cached = usage.total_cached_tokens or 0
+    sent = (usage.total_input_tokens or 0) + (usage.total_tool_use_tokens or 0)
+    written, thought = usage.total_output_tokens or 0, usage.total_thought_tokens or 0
+    count = {"input_tokens": sent, "output_tokens": written, "thinking_tokens": thought}
+    if model in PRICES:
+        new, again, out = PRICES[model]
+        count["dollars"] = round(((sent - cached) * new + cached * again + (written + thought) * out) / 1e6, 6)
+    return count
 
 
 def _user(text: str) -> dict:
@@ -132,7 +162,7 @@ class Gemini:
                     httpx_client=httpx.Client(verify=_trusted(), timeout=TIMEOUT_MS / 1000),
                     timeout=TIMEOUT_MS, retry_options=types.HttpRetryOptions(attempts=1)))
             except ValueError as error:
-                raise AgentUnavailable("No Gemini key found. Set GEMINI_API_KEY and try again.") from error
+                raise NoModel("No Gemini key found. Set GEMINI_API_KEY and try again.") from error
         return self._client
 
     def ask(
@@ -160,8 +190,10 @@ class Gemini:
                 why = str(error)
                 if not error.simulated:
                     self._failed_at[model] = time.monotonic()
-                trace.append(self.event(agent, "model_failed", model=model, why=why, simulated=error.simulated))
-        raise AgentUnavailable(f"No Gemini model is available right now. Last error: {why}")
+                trace.append(self.event(
+                    agent, "model_failed", model=model, why=why, simulated=error.simulated,
+                    **({"maybe_dollars": TIMED_OUT_DOLLARS} if error.maybe_billed else {})))
+        raise NoModel(f"No Gemini model is available right now. Last error: {why}")
 
     def _converse(self, model, agent, system, data, schema, thinking, tools, validate, trace):
         history: list[dict] = [_user(json.dumps(data, ensure_ascii=False))]
@@ -247,17 +279,14 @@ class Gemini:
                 **({"tools": [t.definition() for t in tools]} if tools else {}),
             )
         except APIConnectionError as error:  # includes timeouts
-            raise _ModelFailed(type(error).__name__) from error
+            raise _ModelFailed(type(error).__name__, maybe_billed=isinstance(error, APITimeoutError)) from error
         except APIStatusError as error:
             # 404: a model that this project can't use. The others may still work.
             if error.status_code in (404, 408, 409, 429) or error.status_code >= 500:
                 raise _ModelFailed(f"error {error.status_code}: {str(error)[:300]}") from error
-            raise AgentUnavailable(f"Gemini rejected the request ({error.status_code}): {error}") from error
-        usage = reply.usage
+            raise NoModel(f"Gemini rejected the request ({error.status_code}): {error}") from error
         trace.append(self.event(
             agent, "call", model=model, status=reply.status,
-            input_tokens=usage.total_input_tokens if usage else None,
-            output_tokens=usage.total_output_tokens if usage else None,
-            seconds=round(time.monotonic() - started, 1),
+            seconds=round(time.monotonic() - started, 1), **_count(model, reply.usage),
         ))
         return reply

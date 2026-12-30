@@ -32,6 +32,14 @@ let polling = 0;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const rule = (id) => world.rules[id] || id;
 
+/** Why keyword rules are standing in for the AI. */
+const WHY = {
+  visitor: () => `You have used today's live AI allowance (${world.ai.of} a day). It comes back at midnight UTC.`,
+  address: () => "Your network has used today's live AI runs. They come back at midnight UTC.",
+  budget: () => "This site has used today's AI budget. Live AI comes back at midnight UTC.",
+  outage: () => "Gemini could not be reached.",
+};
+
 const WORKING = {
   intake: "Reading the report", assess: "Working out who is affected", solve: "Searching for valid timetables",
   negotiate: "Testing which rule could bend", compare: "Comparing the options",
@@ -92,19 +100,21 @@ function drawVersions() {
 
 /** Google's error text is long and technical, so say what it means. */
 function reason(why) {
-  if (/^error 429/.test(why)) return "free quota used up for now";
+  if (/^error 429/.test(why)) return "quota used up for now";
   if (/^error 5/.test(why)) return "Google says it is overloaded";
   if (/timeout/i.test(why)) return "timed out";
   return why.split(": ")[0];
 }
 
 function describe(e) {
-  // In practice mode no Gemini model is involved, so the trace must not name one.
-  const model = world.mode === "practice" ? "Practice reply" : e.model;
+  // No Gemini model is involved in a practice reply, so the trace must not name one. Practice
+  // runs from before this was recorded are the ones with no reason.
+  const practice = e.model?.startsWith("practice") || (run.ai?.mode === "practice" && !run.ai.why);
+  const model = practice ? "Practice reply" : e.model;
   const forced = e.simulated ? " (you caused this)" : "";
   switch (e.event) {
     case "call": return [`${model} ${e.status === "requires_action" ? "asked to run a simulation" : e.status === "completed" ? "answered" : `stopped: ${e.status}`}`];
-    case "model_failed": return [`${model} failed${forced}: ${reason(e.why)}. ${world.mode === "practice" ? "Trying the backup." : "Moving to the next model."}`, true];
+    case "model_failed": return [`${model} failed${forced}: ${reason(e.why)}. ${practice ? "Trying the backup." : "Moving to the next model."}`, true];
     case "rejected": return [`Answer rejected${forced}: ${e.why}. Asking again.`, true];
     case "fallback": return ["No model available, so plain code took over", true];
     case "affected": return [`${plural(e.exams, "exam")} and ${plural(e.students, "student")} affected`];
@@ -127,13 +137,35 @@ function drawTrace() {
   const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
   const items = run.events.map((e) => {
     const [text, fail] = describe(e);
-    const tokens = e.input_tokens ? `${e.input_tokens + (e.output_tokens || 0)} tokens, ` : "";
+    const tokens = e.input_tokens ? `${e.input_tokens + (e.output_tokens || 0) + (e.thinking_tokens || 0)} tokens, ` : "";
     return h("li", { className: fail ? "fail" : "" },
       h("b", {}, e.agent[0].toUpperCase() + e.agent.slice(1)), h("span", {}, text),
       h("time", {}, e.seconds === undefined ? "" : `${tokens}${e.seconds}s`));
   });
   list.replaceChildren(...items);
   if (atEnd) list.scrollTop = list.scrollHeight;
+}
+
+// --- live or practice ---
+
+/** Say plainly whether AI is involved: in the header for the next run, and above the run on screen. */
+function drawMode() {
+  const live = world.ai.mode === "live";
+  $("mode").textContent = live ? `Live AI: ${world.ai.left} of ${plural(world.ai.of, "run")} left today` : "Practice mode: keyword rules, no AI";
+  $("mode").className = live ? "mode live" : "mode";
+  $("mode").hidden = false;
+  const why = !live && WHY[world.ai.why];
+  $("limit").textContent = why ? `${why()} New runs use practice mode: simple keyword rules, no AI.` : "";
+  $("limit").hidden = !why;
+
+  const ai = run?.ai;
+  $("runmode").hidden = !ai;
+  if (!ai) return;
+  $("runmode").className = ai.mode;
+  const mixed = ai.mode === "practice" && run.events.some((e) => e.event === "call" && e.dollars);
+  const cost = run.dollars ? ` Cost so far: $${run.dollars.toFixed(4)}.` : "";
+  $("runmode").textContent = ai.mode === "live" ? `Live run: Gemini is answering.${cost}`
+    : `${mixed ? "This run switched to practice mode" : "Practice run"}: keyword rules, no AI. ${ai.why !== world.ai.why && WHY[ai.why]?.() || ""}${cost}`;
 }
 
 // --- the decision panel ---
@@ -281,22 +313,24 @@ async function refresh() {
 async function poll() {
   const mine = ++polling;
   let misses = 0;
+  let counted = false;
   while (mine === polling && run) {
     try {
       const next = await api(`/api/runs/${run.id}`);
       if (mine !== polling) return;
+      counted = Boolean(next.ai) && !run.ai; // this run has just used one of today's runs
       run = next;
       misses = 0;
     } catch (error) {
       if (mine !== polling) return;
-      if (error.status === 404) { run = null; remember(null); drawStep(); drawGrid(); return; }
+      if (error.status === 404) { run = null; remember(null); drawMode(); drawStep(); drawGrid(); return; }
       if (++misses === 3) toast(error.message);
       await new Promise((done) => setTimeout(done, 1500));
       continue;
     }
-    if (!run.running) await refresh();
+    if (!run.running || counted) await refresh();
     if (mine !== polling) return;
-    drawStep(); drawTrace(); drawGrid(); drawVersions();
+    drawMode(); drawStep(); drawTrace(); drawGrid(); drawVersions();
     if (!run.running) return;
     await new Promise((done) => setTimeout(done, 500));
   }
@@ -317,7 +351,7 @@ $("undo").addEventListener("click", () => act($("undo"), async () => {
   const { version } = await api("/api/undo", { expected: world.version });
   await refresh();
   if (!run?.waiting) {
-    run = null; remember(null); shown = ""; drawStep();
+    run = null; remember(null); shown = ""; drawMode(); drawStep();
     $("trace").replaceChildren(h("li", { className: "none" }, "Each agent, solver and checker step appears here as it happens."));
   }
   drawGrid();
@@ -329,10 +363,7 @@ $("now").addEventListener("change", drawGrid);
 (async () => {
   try { await refresh(); } catch (error) { toast(error.message); return; }
   $("place").textContent = world.university;
-  if (world.mode === "practice") {
-    $("mode").textContent = "Practice mode: keyword rules, no AI";
-    $("mode").hidden = false;
-  }
+  drawMode();
   $("now").append(...world.slots.map((s) => h("option", { value: s.id }, `${s.day} ${s.start}`)));
   $("examples").append(...world.examples.map((e) => {
     const el = h("button", { type: "button" }, e.title);
