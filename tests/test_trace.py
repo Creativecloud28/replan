@@ -68,3 +68,10 @@ def test_failures_behind_a_switch_or_fallback_survive_a_restart(tmp_path):
     for run in (done, switched):
         assert [e for e in run["events"] if e["event"] == "model_failed"]
         assert again.get(f"/api/runs/{run['id']}").json()["events"] == run["events"]
+
+
+def test_a_run_records_when_it_began_so_the_page_can_time_it(tmp_path):
+    page = client(tmp_path)
+    assert page.get("/api/state").json()["students"] == 540
+    run = start(page, "Flooded hall")
+    assert run["events"][0]["event"] == "started" and [e["event"] for e in run["events"]].count("started") == 1

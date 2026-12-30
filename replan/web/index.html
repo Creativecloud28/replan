@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Replan: exam timetable repair</title>
+<meta name="description" content="Replan turns a plain-English report of a flooded exam hall into clash-free new timetables, and changes nothing until a person approves.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23143c36'/%3E%3Cpath d='M3 5h6M3 11h4M9 11h4' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M9 5l3 6' stroke='%23f2b233' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/web/style.css">
 <script src="/web/app.js" defer></script>
@@ -19,8 +20,21 @@
   </div>
 </header>
 <p id="toast" role="status" hidden></p>
+<section class="hero" aria-labelledby="pitch">
+  <div>
+    <h2 id="pitch">When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.</h2>
+    <div class="start">
+      <button id="demo" class="demo" disabled>Watch it fix a flood</button>
+      <p>Runs the real agents and solver on a fictional university, then stops for your approval. Or <a href="#report">describe your own problem</a>.</p>
+    </div>
+    <ol id="progress" class="progress" aria-label="Progress" hidden></ol>
+  </div>
+  <dl id="numbers" class="numbers"></dl>
+</section>
 <main>
   <section id="panel" aria-label="Report and decisions">
+    <p id="runmode" role="status" hidden></p>
+    <div id="step" tabindex="-1"></div>
     <form id="form">
       <h2><label for="report">What has gone wrong?</label></h2>
       <textarea id="report" rows="4" maxlength="1000" required placeholder="For example: the Great Hall is flooded all day Wednesday."></textarea>
@@ -32,15 +46,6 @@
       </div>
       <p id="limit" class="limit" hidden></p>
     </form>
-    <p id="runmode" role="status" hidden></p>
-    <div id="step" tabindex="-1"></div>
-    <fieldset class="break">
-      <legend>Break it on purpose</legend>
-      <p>Pick a failure. It happens once, the next time an agent asks the model.</p>
-      <label><input type="checkbox" value="timeout"> Model times out</label>
-      <label><input type="checkbox" value="bad_answer"> Model gives a broken answer</label>
-      <label><input type="checkbox" value="crash"> Server crashes mid-run</label>
-    </fieldset>
   </section>
   <section class="board" aria-labelledby="board-title">
     <div class="board-head">
@@ -51,11 +56,22 @@
         <li><i class="k-to"></i>Moves to</li>
       </ul>
     </div>
+    <p class="swipe">Swipe the table sideways to see every day.</p>
     <div class="scroll" tabindex="0" role="region" aria-labelledby="board-title"><table id="grid"></table></div>
-    <h2>Live trace</h2>
+    <h2 class="trace-head">Live trace</h2>
     <ol id="trace" class="trace"><li class="none">Each agent, solver and checker step appears here as it happens.</li></ol>
   </section>
 </main>
+<section class="reliability" aria-labelledby="reliability-title">
+  <h2 id="reliability-title">Reliability: break it and watch it recover</h2>
+  <p>Pick one or more failures. Each happens once, the next time an agent asks the model, and the trace shows how the run recovers.</p>
+  <div class="break" role="group" aria-labelledby="reliability-title">
+    <label><input type="checkbox" value="timeout"><span><strong>Model times out</strong> The next model takes over.</span></label>
+    <label><input type="checkbox" value="bad_answer"><span><strong>Model gives a broken answer</strong> Code rejects it and the agent asks again.</span></label>
+    <label><input type="checkbox" value="crash"><span><strong>Server crashes mid-run</strong> Finished steps are already saved. You press Continue.</span></label>
+  </div>
+  <button id="breakit" type="button">Run the flood with these failures</button>
+</section>
 <noscript>This page needs JavaScript.</noscript>
 </body>
 </html>

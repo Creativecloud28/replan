@@ -195,6 +195,8 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                     live.ai = meter.claim(who.name, run_id, address)
                 else:
                     live.ai = meter.carry_on(who.name, run_id)
+                if address is not None:
+                    record(llm.event("workflow", "started"))
                 if resuming:
                     record(llm.event("workflow", "resumed", next=who.viewer.view(run_id)["next"]))
                 try:
@@ -247,6 +249,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                       for h in uni.halls.values()],
             "slots": [{"id": s.id, "index": s.index, "date": s.date, "day": s.day, "start": s.start}
                       for s in uni.slots.values()],
+            "students": len({s for e in uni.exams.values() for s in e.students}),
             "exams": {e.id: {"title": e.title, "students": len(e.students)} for e in uni.exams.values()},
             "invigilators": {i.id: i.name for i in uni.invigilators.values()},
             "version": now.number, "can_undo": now.parent is not None, "relaxed": sorted(now.relaxed),
