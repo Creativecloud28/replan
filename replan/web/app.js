@@ -9,6 +9,7 @@ import { decideScreen } from "./screens/decide.js";
 import { questionScreen, reportScreen } from "./screens/report.js";
 import { resultScreen } from "./screens/result.js";
 import { startScreen } from "./screens/start.js";
+import { runsScreen } from "./screens/runs.js";
 import { watchScreen } from "./screens/watch.js";
 
 const $ = (id) => document.getElementById(id);
@@ -46,7 +47,7 @@ function natural() {
 /** Where someone may go without losing anything. */
 function allowed(name) {
   const at = natural();
-  return name === at || ["start", "report"].includes(name) || (name === "watch" && ["watch", "decide"].includes(at));
+  return name === at || ["start", "report", "runs"].includes(name) || (name === "watch" && ["watch", "decide"].includes(at));
 }
 
 function go(name, { push = true } = {}) {
@@ -66,7 +67,7 @@ addEventListener("popstate", (e) => go(e.state?.screen || "start", { push: false
 /** The run moved on. Someone reading the report or the start screen is left where they are. */
 function follow() {
   const at = natural();
-  if (["start", "report"].includes(screen)) return draw();
+  if (["start", "report", "runs"].includes(screen)) return draw();
   // The options wait until the exams have been seen moving.
   if (screen === "watch" && at === "decide") return draw();
   go(at);
@@ -77,6 +78,8 @@ function follow() {
 function draw() {
   const { world, run } = state;
   $("mode").textContent = modeName(world, run);
+  $("mode").dataset.mode = (run?.ai || world.ai).mode;
+  document.body.dataset.screen = screen;
   drawProgress($("progress"), STEP[screen]);
   drawDetails(state);
   if (screen === "watch") {
@@ -85,6 +88,12 @@ function draw() {
     return;
   }
   const key = JSON.stringify([screen, screen === "start" ? floodFixed() : null, world.ai, run && [run.id, run.status, run.waiting, run.running, run.next, run.error, run.notices]]);
+  if (screen === "runs") {
+    if (shown === "runs") return;
+    shown = "runs";
+    show(runsScreen({ world, data: state.runs, back: async () => go(state.run && !state.run.status ? natural() : "start") }));
+    return;
+  }
   if (screen === "report" ? shown : key === shown) return; // never redraw what someone is typing
   shown = key;
   show({ start: drawStart, report: drawReport, question: drawQuestion, decide: drawDecide, result: drawResult }[screen]());
@@ -95,7 +104,24 @@ function show(view) {
   $("screen").focus({ preventScroll: true });
 }
 
-const drawStart = () => startScreen({ note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report") });
+const drawStart = () => startScreen({
+  world: state.world, hero: state.hero, runs: state.runs, health: state.health,
+  note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"),
+  onExample: async (title) => {
+    const { report, now } = state.world.examples.find((e) => e.title === title);
+    Object.assign(state.draft, { report, now });
+    shown = "";
+    go("report");
+  },
+  onBreak: async () => { $("faults-box").open = true; $("details").showModal(); },
+  onRuns: openRuns,
+});
+
+/** The committed live Gemini results, loaded once. */
+async function openRuns() {
+  state.runs ??= await api("/web/data/live-runs.json");
+  go("runs");
+}
 
 const drawReport = () => reportScreen({
   world: state.world, draft: state.draft, note: whyNoAi(state.world, null), onSend: () => begin([]),
@@ -227,8 +253,18 @@ $("breakit").addEventListener("click", () => act($("breakit"), async () => {
   await flood(faults);
 }));
 
+/** The landing page's sections, from the header. */
+document.querySelectorAll("#site-nav [data-to]").forEach((b) => b.addEventListener("click", () => {
+  if (screen !== "start") go("start");
+  requestAnimationFrame(() => document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+}));
+
 (async () => {
-  try { await refresh(); } catch (error) { toast(error.message); return; }
+  state.health = fetch("/health").then((r) => r.ok).catch(() => false);
+  // The landing page replays a recorded run and shows the evaluation. Without them it still works.
+  const optional = (path) => api(path).catch(() => null);
+  try { [, state.hero, state.runs] = await Promise.all([refresh(), optional("/web/data/hero-run.json"), optional("/web/data/live-runs.json")]); }
+  catch (error) { toast(error.message); return; }
   state.draft.now = state.world.slots[0].id;
   const id = recall();
   if (id) {

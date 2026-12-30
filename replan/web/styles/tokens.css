@@ -1,18 +1,44 @@
-/* Every colour, space and text size is defined here once. */
+/* Every colour, space, radius, shadow and text size is defined here once. */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --ink: #111318; --soft: #5c616b; --line: #dfe1e5; --tile: #f2f3f5; --page: #fff;
-  --orange: #b54708; --orange-line: #f08a3c; --orange-soft: #fff1e5; --blue: #1f5fe0; /* disrupted, repaired */
+  /* Ink and surfaces */
+  --ink: #070b16; --ink-2: #1a2233; --soft: #475063; --mute: #667085;
+  --line: #dde1e7; --line-2: #e9ecf0; --tile: #edf0f4;
+  --page: #f4f6f9; --card: #fff;
+
+  /* The brand accent, used for actions and the active step */
+  --accent: #4f46e5; --accent-ink: #3730a3; --accent-soft: #eef0ff; --accent-line: #c7cbff;
+
+  /* Meaning on the timetable: orange is disrupted, blue is repaired. */
+  --orange: #b54708; --orange-line: #f08a3c; --orange-soft: #fff4ea; --blue: #1f5fe0; --blue-soft: #e8f0ff;
+  --green: #067647; --green-soft: #e7f8ef; --amber: #b54708; --amber-soft: #fff6e6;
 
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px;
+  --r1: 8px; --r2: 12px; --r3: 16px; --r4: 22px;
 
-  /* Three sizes: the message, a choice, and everything else. They grow on big screens. */
-  --text-1: clamp(32px, calc(20px + 1.8vw), 66px);
-  --text-2: clamp(24px, calc(14px + 1vw), 40px);
-  --text-3: clamp(16px, calc(11.5px + .42vw), 22px);
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, .07), 0 1px 3px rgba(16, 24, 40, .07), inset 0 1px 0 rgba(255, 255, 255, .7);
+  --shadow-2: 0 2px 4px -2px rgba(16, 24, 40, .08), 0 12px 28px -6px rgba(16, 24, 40, .16);
+  --shadow-3: 0 30px 80px -16px rgba(2, 6, 23, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+
+  /* Display, title, body and small sizes. They grow a little on big screens. */
+  --text-0: clamp(38px, calc(22px + 2.6vw), 66px);
+  --text-1: clamp(26px, calc(17px + 1.3vw), 40px);
+  --text-2: clamp(18px, calc(14px + .45vw), 23px);
+  --text-3: clamp(15px, calc(13px + .18vw), 16.5px);
+  --text-4: 13px;
 
   --section: var(--s5);
-  --edge: var(--s5);
-  --margin: max(var(--edge), 5vw); /* the left and right edge of every screen */
+  --edge: var(--s4);
+  --width: 1280px;
+  --margin: max(var(--edge), calc((100vw - var(--width)) / 2)); /* the left and right edge of every screen */
+  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, monospace;
 }
-@media (min-width: 2000px) { :root { --section: var(--s6); } }
-@media (max-width: 760px) { :root { --section: var(--s4); --edge: var(--s3); } }
+@media (max-width: 760px) { :root { --section: var(--s4); --edge: var(--s2); } }

@@ -9,6 +9,7 @@ export function drawProgress(list, current) {
   if (at < 0) return;
   list.replaceChildren(...STEPS.map((name, n) => {
     const el = h("li", { className: n < at ? "past" : n === at ? "here" : "" },
+      h("span", { className: "num", ariaHidden: "true" }, n < at ? "✓" : String(n + 1)),
       n === at && h("span", { className: "count" }, `Step ${at + 1} of ${STEPS.length}`), h("span", { className: "name" }, name));
     if (n === at) el.ariaCurrent = "step";
     return el;

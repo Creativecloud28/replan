@@ -1,21 +1,25 @@
-.decide { display: grid; gap: var(--section); }
+.decide { display: grid; gap: var(--s4); }
 
-/* Columns are told apart by space. A line on top marks the picked one. */
-.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s4); }
-.option { display: flex; flex-direction: column; gap: var(--s1); padding-top: var(--s3); border-top: 1px solid var(--line); cursor: pointer; }
-.option:hover { border-color: var(--soft); }
-.option:has(input:checked) { border-top-color: var(--ink); box-shadow: inset 0 3px var(--ink); }
-.option:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: var(--s1); }
-.option-pick { display: flex; align-items: center; gap: var(--s1); color: var(--soft); }
-.option-pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+/* Each option is a card. The picked one is outlined in the accent colour. */
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s2); }
+.option { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: var(--r3);
+  background: var(--card); box-shadow: var(--shadow-1); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.option:hover { border-color: #cfd4dc; box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.option:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-2); }
+.option:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.option-pick { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--soft); }
+.option:has(input:checked) .option-pick { color: var(--accent-ink); }
+.option-pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .option-pick input:focus-visible { outline: none; }
-.option strong { margin-top: var(--s1); font-size: var(--text-2); line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
-.option-line { color: var(--soft); line-height: 1.5; }
+.option strong { margin-top: 4px; font-size: var(--text-2); line-height: 1.25; font-weight: 650; letter-spacing: -.02em; }
+.option-line { position: relative; padding-left: 16px; color: var(--soft); font-size: 14.5px; line-height: 1.5; }
+.option-line::before { content: ""; position: absolute; left: 2px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: #c3c8d1; }
+.decide footer { padding-top: var(--s1); }
 
 @media (max-width: 760px) {
-  .decide { gap: var(--s4); }
-  .options { grid-template-columns: 1fr; gap: var(--s3); }
-  .option { padding-top: var(--s2); }
+  .decide { gap: var(--s3); }
+  .options { grid-template-columns: 1fr; gap: 12px; }
+  .option { padding: 16px; }
   /* Approve stays within reach of a thumb, however long the options are. */
-  .decide footer { position: sticky; bottom: 0; margin-top: calc(-1 * var(--s2)); padding: var(--s2) 0 var(--s1); background: var(--page); }
+  .decide footer { position: sticky; bottom: 0; margin-inline: calc(-1 * var(--edge)); padding: 12px var(--edge); border-top: 1px solid var(--line); background: rgba(246, 247, 249, .94); backdrop-filter: blur(8px); }
 }

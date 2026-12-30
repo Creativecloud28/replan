@@ -1,25 +1,29 @@
 /* The timetable. Orange and blue appear nowhere else except in the result. */
 .scroll { overflow-x: auto; }
 .timetable table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-.timetable thead td { width: var(--hall); }
-.timetable th { font-weight: 400; color: var(--soft); text-align: center; padding: 0 0 var(--s1); }
-.timetable th.day { color: var(--ink); font-weight: 600; text-align: left; padding: 0 0 0 var(--s1); }
-.timetable tbody th { position: sticky; left: 0; z-index: 2; padding: 0 var(--s1) 0 0; background: var(--page); border-top: 1px solid var(--line); text-align: left; line-height: 1.25; color: var(--ink); }
+.timetable thead td { width: var(--hall); position: sticky; left: 0; z-index: 2; background: var(--card); }
+.timetable th { font-weight: 500; font-size: 12.5px; color: var(--mute); text-align: center; padding: 0 0 var(--s1); }
+.timetable th.day { color: var(--ink); font-size: 14px; font-weight: 650; text-align: left; padding: 0 0 2px var(--s1); }
+.timetable tbody th { position: sticky; left: 0; z-index: 2; padding: 0 var(--s1) 0 0; background: var(--card); border-top: 1px solid var(--line); text-align: left; line-height: 1.25; font-size: 14px; font-weight: 550; color: var(--ink-2); }
 .timetable tbody td { padding: 0; border-top: 1px solid var(--line); }
 .timetable tbody td.day { border-left: 1px solid var(--line); }
+.timetable tbody tr:hover td:not(.closed) { background: #fafbfc; }
 .cell { position: relative; height: var(--row); padding: 4px; display: flex; flex-direction: column; gap: 4px; }
-.exam { position: relative; flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; column-gap: .25em; border-radius: 6px; background: var(--tile); line-height: 1.2; text-align: center; }
+.exam { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 8px; background: var(--tile); box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .06); line-height: 1.15; text-align: center; font-size: 13px; color: var(--ink); transition: background .2s; }
+.exam b:first-child { font-weight: 700; letter-spacing: .02em; }
+.exam b + b { font-weight: 500; opacity: .72; }
 .exam b { font-weight: 600; }
+.exam.from b + b, .exam.to b + b { opacity: .9; }
 .past .exam:not(.from, .to) { background: none; color: #757a84; }
 .closed { background: var(--orange-soft); }
 .shut { margin: auto; color: var(--orange); }
 .exam.from, .closed .exam:not(.to) { background: #fff; color: var(--orange); box-shadow: inset 0 0 0 2px var(--orange-line); }
-.exam.to { background: var(--blue); color: #fff; }
+.exam.to { background: var(--blue); color: #fff; box-shadow: 0 6px 16px -6px rgba(31, 95, 224, .65); }
 /* An exam that takes over a place another exam is leaving covers it. */
 .cell:has(.from) .exam.to { position: absolute; inset: 4px; z-index: 1; }
 .exam.not-yet { visibility: hidden; }
 
-.key { display: flex; gap: var(--s3); min-height: 1.5em; margin-top: var(--s2); color: var(--soft); }
+.key { display: flex; gap: var(--s3); min-height: 1.5em; margin-top: var(--s2); font-size: 13.5px; color: var(--soft); }
 .key li { display: flex; align-items: center; gap: var(--s1); }
 .key li::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: var(--blue); }
 .key .k-bad::before { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange-line); }
