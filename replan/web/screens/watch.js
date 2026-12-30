@@ -3,6 +3,7 @@ import { h, plural } from "../lib/dom.js";
 import { examName, examsMove, found, newPlace, problem, whyNoAi, WORKING } from "../lib/words.js";
 import { link, mainButton } from "../components/buttons.js";
 import { animateClosing, animateMove, holdMoves, showFirstProblem, timetable } from "../components/timetable.js";
+import { pipeline } from "../components/pipeline.js";
 
 /** The one line. Every number in it comes from this run. */
 function happening({ world, run, picked }) {
@@ -31,8 +32,11 @@ function inOrder(changes) {
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 export function watchScreen() {
-  const line = h("h2", { ariaLive: "polite" }), note = h("p", {}), buttons = h("footer", {}), board = h("div", {});
-  const view = h("div", { className: "watch" }, h("header", {}, h("div", {}, line, note), buttons), board);
+  const line = h("h2", { ariaLive: "polite" }), note = h("p", {}), buttons = h("footer", {}), board = h("div", { className: "board" });
+  const steps = pipeline(), report = h("p", { className: "said" });
+  const view = h("div", { className: "watch" },
+    h("header", {}, h("div", {}, h("p", { className: "eyebrow" }, "Live repair"), line, note), buttons),
+    h("div", { className: "stage-card card" }, h("div", { className: "stage-head" }, report, steps.view), board));
   let drawn = "", closedBefore = "", playing = 0, buttonsKey = "";
 
   /** Move the exams one at a time, saying where each one goes. */
@@ -68,6 +72,9 @@ export function watchScreen() {
       if (option) play(state, option);
     }
     if (!playing) line.textContent = happening(state);
+    steps.update(run);
+    report.textContent = run.report ? `“${run.report}”` : "";
+    report.hidden = !run.report;
     view.classList.toggle("busy", run.running);
     note.textContent = whyNoAi(world, run);
     note.hidden = !note.textContent;
