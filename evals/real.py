@@ -208,7 +208,7 @@ def web_copy(data: dict) -> dict:
         "most_students": max(s["students"] for s in sessions), "closures": len(cases),
         **{k: count[k] for k in ("repaired", "impossible", "late")},
         "options": sum(c["options"] for c in cases), "proven": sum(c["proven"] for c in cases),
-        "typical": statistics.median(c["seconds"] for c in cases if c["options"]),
+        "typical": statistics.median(c["seconds"] for c in cases), "slowest": max(c["seconds"] for c in cases),
         "sessions": [{"exams": s["exams"], "students": s["students"], "halls": s["halls"], "fates": sorted(map(fate, s["cases"]), key=("repaired", "late", "impossible").index),
                       "typical": statistics.median(c["seconds"] for c in s["cases"])} for s in sorted(sessions, key=lambda s: -s["students"])],
     }
@@ -242,6 +242,7 @@ code with the solver, passed all {web['options']} options. {web['proven']} of th
 
 "No repair exists" is an answer, not a failure: with the hall gone, no timetable keeps every rule. The app then shows which rule could bend and what it would cost.
 `exam_comp_set4` has a single hall, so closing it for a day leaves nowhere to go.
+A search that needs nearly all of its {data['limit']} seconds can end either way from one run to the next.
 
 ## What was decided before the first run
 

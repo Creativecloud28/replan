@@ -1,0 +1,764 @@
+{
+ "machine": "Darwin arm64",
+ "limit": 60,
+ "sessions": [
+  {
+   "name": "exam_comp_set1",
+   "exams": 607,
+   "students": 7883,
+   "enrolments": 32380,
+   "halls": 7,
+   "times": 54,
+   "links": 12,
+   "cases": [
+    {
+     "day": "2005-04-22",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 4,
+     "students_hit": 516,
+     "seconds": 15.8,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 4,
+      "new_hall": 8,
+      "students_new_time": 445,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-11",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 4,
+     "students_hit": 512,
+     "seconds": 15.0,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 5,
+      "new_hall": 10,
+      "students_new_time": 489,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-04-20",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 7,
+     "students_hit": 513,
+     "seconds": 23.0,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 3,
+      "new_hall": 9,
+      "students_new_time": 293,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-04-29",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 3,
+     "students_hit": 496,
+     "seconds": 83.8,
+     "out_of_time": false,
+     "options": 1,
+     "proven": 1,
+     "problems": 0,
+     "best": {
+      "new_time": 7,
+      "new_hall": 9,
+      "students_new_time": 649,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-10",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 5,
+     "students_hit": 509,
+     "seconds": 17.2,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 5,
+      "new_hall": 11,
+      "students_new_time": 413,
+      "students_earlier": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "exam_comp_set2",
+   "exams": 870,
+   "students": 12484,
+   "enrolments": 37379,
+   "halls": 49,
+   "times": 40,
+   "links": 12,
+   "cases": [
+    {
+     "day": "2005-05-09",
+     "hall": "R31",
+     "seats": 400,
+     "exams_hit": 6,
+     "students_hit": 900,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 6,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-18",
+     "hall": "R31",
+     "seats": 400,
+     "exams_hit": 6,
+     "students_hit": 846,
+     "seconds": 0.1,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 6,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-04",
+     "hall": "R31",
+     "seats": 400,
+     "exams_hit": 7,
+     "students_hit": 725,
+     "seconds": 0.5,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 7,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-19",
+     "hall": "R31",
+     "seats": 400,
+     "exams_hit": 6,
+     "students_hit": 742,
+     "seconds": 0.0,
+     "out_of_time": false,
+     "options": 1,
+     "proven": 1,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 6,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-03",
+     "hall": "R1",
+     "seats": 219,
+     "exams_hit": 3,
+     "students_hit": 537,
+     "seconds": 0.4,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 3,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "exam_comp_set3",
+   "exams": 934,
+   "students": 16365,
+   "enrolments": 61150,
+   "halls": 48,
+   "times": 36,
+   "links": 168,
+   "cases": [
+    {
+     "day": "2007-01-19",
+     "hall": "R37",
+     "seats": 800,
+     "exams_hit": 8,
+     "students_hit": 1739,
+     "seconds": 94.9,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 2,
+      "new_hall": 7,
+      "students_new_time": 727,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-01-18",
+     "hall": "R37",
+     "seats": 800,
+     "exams_hit": 10,
+     "students_hit": 1432,
+     "seconds": 0.6,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 10,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-01-27",
+     "hall": "R32",
+     "seats": 500,
+     "exams_hit": 8,
+     "students_hit": 1145,
+     "seconds": 0.1,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 8,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-01-25",
+     "hall": "R37",
+     "seats": 800,
+     "exams_hit": 7,
+     "students_hit": 1123,
+     "seconds": 0.1,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 7,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-01-20",
+     "hall": "R32",
+     "seats": 500,
+     "exams_hit": 7,
+     "students_hit": 1075,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 7,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "exam_comp_set4",
+   "exams": 273,
+   "students": 4421,
+   "enrolments": 21740,
+   "halls": 1,
+   "times": 21,
+   "links": 40,
+   "cases": [
+    {
+     "day": "2005-12-13",
+     "hall": "R0",
+     "seats": 1200,
+     "exams_hit": 38,
+     "students_hit": 2958,
+     "seconds": 2.2,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-12-14",
+     "hall": "R0",
+     "seats": 1200,
+     "exams_hit": 39,
+     "students_hit": 2901,
+     "seconds": 0.9,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-12-15",
+     "hall": "R0",
+     "seats": 1200,
+     "exams_hit": 29,
+     "students_hit": 2884,
+     "seconds": 0.4,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-12-17",
+     "hall": "R0",
+     "seats": 1200,
+     "exams_hit": 49,
+     "students_hit": 2659,
+     "seconds": 0.0,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-12-12",
+     "hall": "R0",
+     "seats": 1200,
+     "exams_hit": 39,
+     "students_hit": 2415,
+     "seconds": 26.9,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    }
+   ]
+  },
+  {
+   "name": "exam_comp_set5",
+   "exams": 1018,
+   "students": 8719,
+   "enrolments": 34196,
+   "halls": 3,
+   "times": 42,
+   "links": 27,
+   "cases": [
+    {
+     "day": "2005-06-14",
+     "hall": "R0",
+     "seats": 896,
+     "exams_hit": 33,
+     "students_hit": 1516,
+     "seconds": 57.8,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 6,
+      "new_hall": 27,
+      "students_new_time": 28,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-06-01",
+     "hall": "R2",
+     "seats": 999,
+     "exams_hit": 30,
+     "students_hit": 1453,
+     "seconds": 4.8,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 6,
+      "new_hall": 29,
+      "students_new_time": 375,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-06-08",
+     "hall": "R2",
+     "seats": 999,
+     "exams_hit": 29,
+     "students_hit": 1277,
+     "seconds": 15.5,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 2,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 29,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-06-07",
+     "hall": "R0",
+     "seats": 896,
+     "exams_hit": 34,
+     "students_hit": 1326,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 34,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-06-06",
+     "hall": "R2",
+     "seats": 999,
+     "exams_hit": 28,
+     "students_hit": 1104,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 0,
+      "new_hall": 28,
+      "students_new_time": 0,
+      "students_earlier": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "exam_comp_set6",
+   "exams": 242,
+   "students": 7909,
+   "enrolments": 18466,
+   "halls": 8,
+   "times": 16,
+   "links": 22,
+   "cases": [
+    {
+     "day": "2005-01-14",
+     "hall": "R7",
+     "seats": 1000,
+     "exams_hit": 10,
+     "students_hit": 1738,
+     "seconds": 49.5,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-01-12",
+     "hall": "R7",
+     "seats": 1000,
+     "exams_hit": 8,
+     "students_hit": 1564,
+     "seconds": 60.3,
+     "out_of_time": true,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-01-18",
+     "hall": "R7",
+     "seats": 1000,
+     "exams_hit": 7,
+     "students_hit": 1393,
+     "seconds": 0.0,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-01-19",
+     "hall": "R7",
+     "seats": 1000,
+     "exams_hit": 6,
+     "students_hit": 1296,
+     "seconds": 0.0,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    },
+    {
+     "day": "2005-01-20",
+     "hall": "R7",
+     "seats": 1000,
+     "exams_hit": 8,
+     "students_hit": 1358,
+     "seconds": 0.0,
+     "out_of_time": false,
+     "options": 0,
+     "proven": 0,
+     "problems": 0,
+     "best": null
+    }
+   ]
+  },
+  {
+   "name": "exam_comp_set7",
+   "exams": 1096,
+   "students": 13795,
+   "enrolments": 45493,
+   "halls": 15,
+   "times": 80,
+   "links": 28,
+   "cases": [
+    {
+     "day": "2005-05-09",
+     "hall": "R14",
+     "seats": 1000,
+     "exams_hit": 8,
+     "students_hit": 1201,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 3,
+      "new_hall": 5,
+      "students_new_time": 980,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-26",
+     "hall": "R14",
+     "seats": 1000,
+     "exams_hit": 6,
+     "students_hit": 927,
+     "seconds": 0.9,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 2,
+      "new_hall": 6,
+      "students_new_time": 616,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-04-15",
+     "hall": "R14",
+     "seats": 1000,
+     "exams_hit": 4,
+     "students_hit": 705,
+     "seconds": 0.5,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 2,
+      "new_hall": 2,
+      "students_new_time": 687,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-05-04",
+     "hall": "R14",
+     "seats": 1000,
+     "exams_hit": 3,
+     "students_hit": 660,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 2,
+      "new_hall": 1,
+      "students_new_time": 648,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2005-04-22",
+     "hall": "R14",
+     "seats": 1000,
+     "exams_hit": 6,
+     "students_hit": 644,
+     "seconds": 0.6,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 1,
+      "new_hall": 5,
+      "students_new_time": 431,
+      "students_earlier": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "exam_comp_set8",
+   "exams": 598,
+   "students": 7718,
+   "enrolments": 31374,
+   "halls": 8,
+   "times": 80,
+   "links": 20,
+   "cases": [
+    {
+     "day": "2007-06-04",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 4,
+     "students_hit": 491,
+     "seconds": 0.1,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 3,
+      "new_hall": 2,
+      "students_new_time": 405,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-05-08",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 3,
+     "students_hit": 486,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 10,
+      "new_hall": 3,
+      "students_new_time": 358,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-05-22",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 5,
+     "students_hit": 479,
+     "seconds": 4.5,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 6,
+      "new_hall": 4,
+      "students_new_time": 328,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-05-11",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 5,
+     "students_hit": 474,
+     "seconds": 0.3,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 10,
+      "new_hall": 3,
+      "students_new_time": 310,
+      "students_earlier": 0
+     }
+    },
+    {
+     "day": "2007-05-04",
+     "hall": "R0",
+     "seats": 260,
+     "exams_hit": 3,
+     "students_hit": 464,
+     "seconds": 0.7,
+     "out_of_time": false,
+     "options": 3,
+     "proven": 3,
+     "problems": 0,
+     "best": {
+      "new_time": 10,
+      "new_hall": 3,
+      "students_new_time": 253,
+      "students_earlier": 0
+     }
+    }
+   ]
+  }
+ ]
+}

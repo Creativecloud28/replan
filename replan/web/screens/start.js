@@ -95,25 +95,26 @@ function breakIt(world, { onExample, onBreak, onReport, onOwn }) {
     h("ul", {}, rows.map(([title, text, button]) => h("li", {}, h("h3", {}, title), h("p", {}, text), button))));
 }
 
-/** How long the slowest of five repairs took, as the university grows. */
-function growth(sizes) {
-  const cell = (tag, text, props = {}) => h(tag, props, text);
-  const longest = Math.max(...sizes.map((s) => s.slowest));
-  const big = sizes.at(-1);
-  return h("div", { className: "growth" },
-    h("div", {}, h("h3", {}, `${big.students.toLocaleString("en-GB")} students. ${Math.ceil(big.slowest)} seconds.`),
-      h("p", {}, "The search on its own, without the AI steps, for made-up universities up to 16 times the size of the sample. Every plan was proven to move students as little as possible, and passed the separate checker. The smallest runs a fuller, slower model that bigger ones can't afford. ", out("How it was measured", `${REPO}/blob/main/evals/SCALE.md`), ".")),
+/** Repairs on real exam sessions: one tile for each hall closure tried. */
+function real(data) {
+  const cell = (tag, text, props = {}) => h(tag, props, text), n = (x) => x.toLocaleString("en-GB");
+  const NAMES = { repaired: "repaired", late: "out of time", impossible: "proven to have no repair" };
+  const kinds = Object.keys(NAMES).filter((k) => data[k]);
+  const said = (fates) => kinds.filter((k) => fates.includes(k)).map((k) => `${fates.filter((f) => f === k).length} ${NAMES[k]}`).join(", ");
+  return h("div", { className: "real" },
+    h("header", {}, h("h2", {}, h("span", {}, "Then we tried it on "), h("span", {}, "real exam sessions.")),
+      h("p", {}, `Real enrolments, up to ${n(data.most_students)} students at once, from the `, out("2007 International Timetabling Competition", "https://orca.cardiff.ac.uk/id/eprint/11333/"),
+        `. In each session we closed the busiest hall for a day, on each of its five worst days. Of ${data.closures} closures, ${data.repaired} were repaired${data.late ? "," : " and"} ${data.impossible} were proven to have no repair at all${data.late ? `, and ${data.late} ran out of time` : ""}. The separate checker passed all ${data.options} options. Half the searches took ${data.typical.toFixed(1)} seconds or less, and the slowest took ${Math.round(data.slowest)}.`)),
     h("table", {},
-      h("thead", {}, h("tr", {}, cell("th", "Exams", { scope: "col" }), cell("th", "Students", { scope: "col" }), cell("th", "Slowest of five repairs", { scope: "col" }))),
-      h("tbody", {}, sizes.map((s) => {
-        const bar = h("i", {});
-        bar.style.width = `${Math.max(2, s.slowest / longest * 100)}%`;
-        return h("tr", {}, cell("td", String(s.exams)), cell("td", s.students.toLocaleString("en-GB")), h("td", {}, h("span", {}, bar), `${s.slowest.toFixed(1)} s`));
-      }))));
+      h("thead", {}, h("tr", {}, cell("th", "Students", { scope: "col" }), cell("th", "Exams", { scope: "col" }), cell("th", "Halls", { scope: "col" }), cell("th", "Five worst closures", { scope: "col" }), cell("th", "Typical search", { scope: "col" }))),
+      h("tbody", {}, data.sessions.map((s) => h("tr", {}, cell("td", n(s.students)), cell("td", n(s.exams)), cell("td", String(s.halls)),
+        h("td", {}, h("span", { className: "fates", role: "img", ariaLabel: said(s.fates) }, s.fates.map((f) => h("i", { className: f })))), cell("td", s.typical < .1 ? "under 0.1 s" : `${s.typical.toFixed(1)} s`))))),
+    h("p", { className: "real-key" }, kinds.map((k) => h("span", {}, h("i", { className: k }), NAMES[k][0].toUpperCase() + NAMES[k].slice(1)))),
+    h("p", { className: "fine" }, "This tests the solver and the checker, without the AI agents. The files name no invigilators, and we made the starting timetables. The last session has a single hall, so closing it leaves nowhere to go. ", out("Every closure, and what this doesn't show", `${REPO}/blob/main/evals/REAL.md`), "."));
 }
 
 /** The model, the recorded run and the evidence are about the sample, whichever timetable is in use. */
-export function startScreen({ world: current, hero, runs, floods, scale, note, fixed, onWatch, onReport, onExample, onBreak, onOwn, onRuns, onRun }) {
+export function startScreen({ world: current, hero, runs, floods, tested, note, fixed, onWatch, onReport, onExample, onBreak, onOwn, onRuns, onRun }) {
   const world = current.own ? { ...current, ...current.sample } : current;
   const watchLabel = fixed ? "Undo the fix and watch again" : "Watch it fix a flood";
   const status = aiStatus(world);
@@ -139,7 +140,7 @@ export function startScreen({ world: current, hero, runs, floods, scale, note, f
       h("p", { className: "arch-key" }, h("i", {}), "LangGraph saves the run to a database at every dot. After a crash it carries on from the last one.")),
 
     runs && evidence(runs, onRun, world),
-    scale && h("section", { className: "growth-section" }, growth(scale)),
+    tested && h("section", { className: "real-section" }, real(tested)),
     breakIt(world, { onExample, onBreak, onReport, onOwn }),
 
     h("footer", { className: "site-foot" },
