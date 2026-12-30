@@ -14,6 +14,8 @@ from ortools.sat.python import cp_model
 
 from .big import BigRepairer
 from .models import (
+    AFTER,
+    APART,
     DUTY_CAP,
     FLEXIBLE_RULES,
     MAX_EXAMS_PER_DAY,
@@ -27,11 +29,12 @@ from .models import (
     University,
     validate_inputs,
 )
+from .shared import SharedRepairer
 
 # A judgement, not a fact: moving earlier takes away revision time, so it costs double.
 EARLIER_PENALTY = 2
 
-# Above this many choices of (exam, time, person), big.py takes over. The sample has 8,568.
+# Above this many choices of (exam, time, person or hall), big.py takes over. The sample has 8,568.
 BIG = 15_000
 
 
@@ -87,6 +90,7 @@ class _Model:
         at: dict[tuple[str, str], cp_model.LinearExpr] = {}  # exam is in slot
 
         by_hall, by_person, duties = defaultdict(list), defaultdict(list), defaultdict(list)
+        when = defaultdict(list)  # exam -> (slot index, exam is in slot)
         staff_needed = defaultdict(list)
 
         for e, exam in uni.exams.items():
@@ -103,6 +107,8 @@ class _Model:
                     if slot.day == "Sat" and NO_SATURDAY not in relaxed:
                         continue
                     if pins and pins.get(e, s) != s:
+                        continue
+                    if slot.minutes and exam.minutes > slot.minutes:
                         continue
                     moved = before is not None and s != before.slot
                     if (
@@ -125,11 +131,12 @@ class _Model:
                     if allowed:
                         var = m.new_bool_var(f"{e}@{s}/{h}")
                         self.place[e, s, h] = var
-                        by_hall[h, s].append(var)
+                        by_hall[h, s].append((exam, var))
                         here.append(var)
                 if not here:
                     continue
                 at[e, s] = sum(here)
+                when[e].append((slot.index, at[e, s]))
                 options += here
                 if not named_staff:
                     staff_needed[s].append(exam.invigilators_needed * at[e, s])
@@ -149,9 +156,30 @@ class _Model:
 
         for s, needed in staff_needed.items():
             m.add(sum(needed) <= sum((i, s) not in situation.away for i in uni.invigilators))
-        for group in (by_hall, by_person):
-            for variables in group.values():
-                m.add_at_most_one(variables)
+        for variables in by_person.values():
+            m.add_at_most_one(variables)
+        for (h, _), here in by_hall.items():
+            if not uni.halls[h].shared:
+                m.add_at_most_one(var for _, var in here)
+                continue
+            m.add(sum(len(exam.students) * var for exam, var in here) <= uni.halls[h].capacity)
+            for exam, alone in here:
+                if exam.alone:
+                    for _, var in here:
+                        if var is not alone:
+                            m.add_implication(alone, var.negated())
+        for link in uni.links:
+            first, second = (sum(n * var for n, var in when[e]) for e in (link.first, link.second))
+            if link.kind == AFTER:
+                m.add(first >= second + 1)
+            elif link.kind == APART:
+                both = defaultdict(list)
+                for n, var in when[link.first] + when[link.second]:
+                    both[n].append(var)
+                for variables in both.values():
+                    m.add(sum(variables) <= 1)
+            else:
+                m.add(first == second)
         if DUTY_CAP not in relaxed:
             for i, variables in duties.items():
                 m.add(sum(variables) <= uni.invigilators[i].max_duties)
@@ -287,7 +315,9 @@ class _BigRepairer:
     def __init__(self, uni: University, original: Timetable, situation: Situation, relaxed: frozenset[str]) -> None:
         time_weight, hall_weight = _weights(uni)
         index = {s: slot.index for s, slot in uni.slots.items()}
-        self.uni, self.steps = uni, BigRepairer(
+        # big.py counts halls that hold one exam each and knows no other rules; shared.py covers the rest.
+        plain = not uni.links and not any(h.shared for h in uni.halls.values()) and not any(s.minutes for s in uni.slots.values())
+        self.uni, self.steps = uni, (BigRepairer if plain else SharedRepairer)(
             uni, original, situation, relaxed,
             lambda old, new: time_weight * (EARLIER_PENALTY if index[new] < index[old] else 1), hall_weight)
 
@@ -305,7 +335,7 @@ class _BigRepairer:
 
 
 def _is_big(uni: University) -> bool:
-    return len(uni.exams) * len(uni.slots) * len(uni.invigilators) > BIG
+    return len(uni.exams) * len(uni.slots) * max(len(uni.invigilators), len(uni.halls)) > BIG
 
 
 def _describe(uni: University, original: Timetable, timetable: dict[str, Booking], best: bool) -> Plan:

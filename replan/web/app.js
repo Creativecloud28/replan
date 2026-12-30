@@ -106,7 +106,7 @@ function show(view) {
 }
 
 const drawStart = () => startScreen({
-  world: state.world, hero: state.hero, runs: state.runs, floods: state.floods, scale: state.scale,
+  world: state.world, hero: state.hero, runs: state.runs, floods: state.floods, tested: state.tested,
   note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"), onOwn: async () => { go("report"); document.querySelector(".own").scrollIntoView({ block: "center" }); },
   onExample: async (title) => {
     const { report, now } = state.world.examples.find((e) => e.title === title);
@@ -284,7 +284,7 @@ document.querySelectorAll("#site-nav [data-to]").forEach((b) => b.addEventListen
 (async () => {
   // The home page plays solved floods, replays a recorded run and shows the evaluation. Without them it still works.
   const optional = (path) => api(path).catch(() => null);
-  try { [, state.hero, state.runs, state.floods, state.scale] = await Promise.all([refresh(), ...["hero-run", "live-runs", "floods", "scale"].map((name) => optional(`/web/data/${name}.json`))]); }
+  try { [, state.hero, state.runs, state.floods, state.tested] = await Promise.all([refresh(), ...["hero-run", "live-runs", "floods", "real"].map((name) => optional(`/web/data/${name}.json`))]); }
   catch (error) { toast(error.message); return; }
   state.draft.now = state.world.slots[0].id;
   const id = recall();

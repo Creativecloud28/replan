@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-ffc20e)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-00784a)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
-![Tests](https://img.shields.io/badge/tests-185-10181c)
+![Tests](https://img.shields.io/badge/tests-228-10181c)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -37,6 +37,21 @@ It happens: in finals week, December 2025, [a broken sprinkler line flooded a bu
 
 The incidents are clear, vague, impossible, misspelled and hostile reports. The expected answers were committed before the first live run. [Every result and failure](evals/RESULTS.md), on `gemini-3.5-flash-lite`. The backup, `gemini-3.1-flash-lite`, got 28 of 30 with none unsafe, after retrying the ones it had not answered.
 
+### On real exam sessions
+
+The sample university is fictional, so the solver and checker were also tried on eight real exam sessions from the [2007 International Timetabling Competition](https://orca.cardiff.ac.uk/id/eprint/11333/): real enrolments, up to 16,365 students and 1,096 exams, with shared halls, exam lengths and exams that must come before or after each other. In each, the busiest hall was closed for a day, on each of its five worst days.
+
+| 40 worst-case hall closures | |
+|---|---|
+| Repaired | **30** |
+| Proven to have no repair | **9** |
+| Ran out of time, at 60 seconds | 1 |
+| Rules broken in the 86 options offered, by the separate checker | **0** |
+| Options proven least disruptive for students | 85 of 86 |
+| Search time, typical and slowest | 0.5 s and 95 s |
+
+The way closures are chosen was committed before the first run. No AI is involved in this test, the files name no invigilators, and we made the starting timetables. [Every closure, and what this does not show](evals/REAL.md).
+
 ## Judge it in three minutes
 
 1. **Watch it fix a flood** (usually under a minute). The hall closes, each agent says what it found, and the exams move. Press **See your options**, pick one and approve it, then undo it. **Details** has every step, the words quoted from the report and the reasons.
@@ -55,7 +70,7 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 | When no valid timetable exists | It guesses | A negotiator agent **tests which rule could bend** with the solver, and a person decides |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 185 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 228 tests |
 
 ## What it does
 
@@ -69,7 +84,7 @@ An exam officer types what went wrong. Four AI agents read the report, judge its
 - **Gives everyone their full turn.** Repairs queue for the solver, so a busy moment makes people wait but never costs them an option.
 - **Keeps every version**, and can undo back to the original.
 - **Works on your own timetable.** Download the sample as a CSV file, put in your own halls, staff, exams and student numbers, and load it back. It is checked for clashes first, mistakes are explained line by line, and the repaired timetable downloads in the same format.
-- **Keeps up as the university grows.** 544 exams and 8,640 students take under 4 seconds to search on a laptop, with every plan proven least disruptive for students. [How it was measured](evals/SCALE.md).
+- **Holds up on real exam sessions.** Of the 40 worst hall closures in eight real sessions of up to 16,365 students, 30 were repaired, 9 were proven to have no repair, and one ran out of time. [Every closure, and what this doesn't show](evals/REAL.md).
 
 The sample data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invigilators and 18 time slots.
 
@@ -113,7 +128,8 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 ### Decisions that matter
 
 - **Agents advise and code decides.** No agent is given access to the timetable. The only tool any agent has is the negotiator's simulation, which changes nothing.
-- **When, then where, then who.** One model that decides times, halls and people together is exact, but ran out of time at 136 exams. Bigger universities are solved in steps: times first, with halls only counted (Hall's marriage theorem), then a matching names the halls, then a small model names the staff. The cost to students is still proven lowest, and random tests check it against the exact model.
+- **When, then where, then who.** One model that decides times, halls and people together is exact, but ran out of time at 136 exams. Bigger universities are solved in steps: times first, with halls only counted (Hall's marriage theorem), then a matching names the halls, then a small model names the staff. The cost to students is still proven lowest, and random tests check it against the exact model. [How time grows with size](evals/SCALE.md).
+- **Look closely only at what a repair touches.** When exams share halls, only the exams that must move get a full set of choices. Every other exam may just stay, or leave at the lowest price any move could cost. If the best answer makes one leave, it is added in full and the model is solved again. Leaving is never overpriced, so once nobody new leaves, the answer is proven best without ever modelling the whole university.
 - **Two independent opinions.** The checker shares no code with the solver beyond the data types. If they disagree, the plan is never shown.
 - **Reports are treated as untrusted.** Halls, people and times must come from the university's own list, and each closure must quote the report. Dates, times and exam codes in the agents' explanations and notices are rejected if they aren't in the data.
 - **Failure is normal.** If a model is busy or out of quota, the next one takes over, and then the other provider if its key is set. If all fail, plain code replaces every agent except intake, and the web app then finishes the run in practice mode, clearly labelled.
@@ -126,6 +142,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 |---|---|
 | `replan/solver.py` | Finds repairs, and explains why none exists |
 | `replan/big.py` | The same search for a big university, in steps: when, then where, then who |
+| `replan/shared.py` | The same for universities whose exams share halls, looking only at the exams a repair touches |
 | `replan/checker.py` | Checks any timetable against every rule |
 | `replan/table.py` | A timetable as a CSV file: writes one, and checks one that is loaded |
 | `replan/agents.py` | The four agents and the checks on their answers |
@@ -138,6 +155,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/practice.py` | Practice mode |
 | `evals/` | The 30 test incidents, scoring and results |
 | `evals/export_web.py`, `export_hero.py` | Copy the live results into the web app, and build the home page replay; the plan it shows must pass the checker |
+| `evals/real.py` | Repairs on the real exam sessions of the 2007 timetabling competition |
 | `evals/scale.py` | How repair time grows with the size of the university |
 | `evals/export_floods.py` | Solves every flood the home page offers, each hall on each day; every plan must pass the checker |
 
@@ -188,6 +206,7 @@ Built during the Zyrelyx Global AI Hackathon, December 2026. Third-party parts, 
 - [FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) for the server, [psycopg](https://www.psycopg.org) for PostgreSQL
 - [Boldonse](https://github.com/googlefonts/boldonse) and [Archivo](https://github.com/Omnibus-Type/Archivo) typefaces, SIL Open Font License (`replan/web/fonts/`)
 - [three.js](https://threejs.org) 0.188.0 for the 3D exam week on the home page, MIT License (`replan/web/vendor/`, packed with esbuild to only the parts used)
+- Exam sessions from the [2007 International Timetabling Competition](https://orca.cardiff.ac.uk/id/eprint/11333/), used for testing only and not included here. They were taken from the copy in [Apache OptaPlanner](https://github.com/apache/incubator-kie/tree/main/optaplanner-examples/data/examination/import), Apache License 2.0
 - The web front end is plain JavaScript and CSS with no framework.
 
 ## Tests
@@ -197,7 +216,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-185 tests cover the solver, the big-university solver against the exact one, checker, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+228 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
@@ -205,8 +224,8 @@ To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself
 
 - The 30 incidents were written by the same people as the system, and scored once on each of two models.
 - The solver usually takes 5 to 12 seconds on a flood, and one repair is solved at a time. At busy times people wait their turn, and see how many are ahead.
-- It has only been tried on made-up timetables. The bigger ones are copies of the sample joined together, and real enrolments are messier.
-- Your own timetable can have up to 150 exams, 20 halls, 80 invigilators and 5,000 students on the public site, in one Monday to Saturday week with three start times a day. Each exam has a hall to itself.
+- The website runs on a made-up university, or on a timetable you load. The real exam sessions were run from the command line, on the solver and checker only.
+- Your own timetable can have up to 150 exams, 20 halls, 80 invigilators and 5,000 students on the public site, in one Monday to Saturday week with three start times a day. Each exam has a hall to itself: shared halls, exam lengths and linked exams are in the solver and checker, but not yet in the website or the CSV files.
 - There are no logins. Each browser gets its own private copy of the timetable through a cookie.
 - Practice mode understands only simple reports that name a hall or person and a day.
 

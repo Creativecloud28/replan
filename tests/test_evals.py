@@ -83,10 +83,9 @@ def test_every_flood_on_the_home_page_is_a_checked_repair():
         assert not broken, (f["hall"], f["day"], broken)
 
 
-def test_the_home_page_scale_numbers_match_the_benchmark():
+def test_the_scale_report_matches_the_benchmark():
     import json
 
-    from evals.scale import HERE, WEB, report, web_copy
+    from evals.scale import HERE, report
     data = json.loads((HERE / "results" / "scale.json").read_text(encoding="utf-8"))
-    assert json.loads(WEB.read_text(encoding="utf-8")) == web_copy(data)
     assert (HERE / "SCALE.md").read_text(encoding="utf-8") == report(data)

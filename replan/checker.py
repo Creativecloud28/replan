@@ -10,12 +10,15 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from .models import (
+    AFTER,
+    APART,
     DUTY_CAP,
     MAX_EXAMS_PER_DAY,
     MAX_TWO_PER_DAY,
     NO_SATURDAY,
     NOTICE_SLOTS,
     ONE_DAY_NOTICE,
+    TOGETHER,
     Situation,
     Timetable,
     University,
@@ -85,6 +88,8 @@ def check(
 
         if len(exam.students) > hall.capacity:
             fail("capacity", f"{exam_id} has {len(exam.students)} students; {hall.name} seats {hall.capacity}")
+        if slot.minutes and exam.minutes > slot.minutes:
+            fail("too_long", f"{exam_id} lasts {exam.minutes} minutes; {slot.id} is {slot.minutes}")
         if exam.needs_step_free and not hall.step_free:
             fail("step_free", f"{exam_id} needs step-free access; {hall.name} has none")
         if len(booking.invigilators) != exam.invigilators_needed:
@@ -110,14 +115,30 @@ def check(
                     fail(ONE_DAY_NOTICE, f"{exam_id} was moved to {slot.id} with under a day's notice")
 
     for (hall_id, slot_id), exams in in_hall.items():
-        if len(exams) > 1:
+        if len(exams) < 2:
+            continue
+        hall = uni.halls[hall_id]
+        if not hall.shared or any(uni.exams[e].alone for e in exams):
             fail("hall_clash", f"{hall_id} at {slot_id} holds {', '.join(sorted(exams))}")
+        seated = sum(len(uni.exams[e].students) for e in exams)
+        if hall.shared and seated > hall.capacity:
+            fail("capacity", f"{hall_id} at {slot_id} seats {hall.capacity}; {', '.join(sorted(exams))} need {seated}")
     for (person, slot_id), exams in on_duty.items():
         if len(exams) > 1:
             fail("invigilator_clash", f"{person} at {slot_id} covers {', '.join(sorted(exams))}")
     for (student, slot_id), exams in student_slot.items():
         if len(exams) > 1:
             fail("student_clash", f"{student} at {slot_id} sits {', '.join(sorted(exams))}")
+    for link in uni.links:
+        if link.first not in known or link.second not in known:
+            continue
+        first, second = (uni.slots[known[e].slot].index for e in (link.first, link.second))
+        if link.kind == AFTER and first <= second:
+            fail("order", f"{link.first} must come after {link.second}")
+        elif link.kind == TOGETHER and first != second:
+            fail("together", f"{link.first} and {link.second} must be at the same time")
+        elif link.kind == APART and first == second:
+            fail("apart", f"{link.first} and {link.second} must not be at the same time")
     if MAX_TWO_PER_DAY not in relaxed:
         for (student, date), exams in student_day.items():
             if len(exams) > MAX_EXAMS_PER_DAY:
