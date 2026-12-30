@@ -54,7 +54,8 @@ class SharedRepairer:
         for e, exam in uni.exams.items():
             for student in exam.students:
                 exams_of[student].add(e)
-        self.combos = {frozenset(c) for c in exams_of.values() if len(c) > 1}  # students with the same exams count once
+        # Students with the same exams count once. Sorted, so that every run gives the same answer.
+        self.combos = [frozenset(c) for c in sorted({tuple(sorted(c)) for c in exams_of.values() if len(c) > 1})]
         self.combos_of, self.clashes = defaultdict(list), defaultdict(set)
         for combo in self.combos:
             for e in combo:
@@ -156,7 +157,7 @@ class SharedRepairer:
             return (1 if e in self.sat else stay[e]) if self.original[e].slot == s else None
 
         for e in open_:
-            for x in self.clashes[e]:
+            for x in sorted(self.clashes[e]):
                 if x in open_ and x < e:
                     continue
                 for s in ([self.original[x].slot] if x not in open_ else uni.slots):
@@ -164,7 +165,7 @@ class SharedRepairer:
                         m.add(at[e, s] + here(x, s) <= 1)
             for link in self.links_of[e]:
                 self._link(m, link, e, at, here)
-        for group, date in self.days:
+        for group, date in sorted((sorted(group), date) for group, date in self.days):
             load = [v for e in group for s in uni.slots if self.date[s] == date and (v := here(e, s)) is not None]
             if len(load) > MAX_EXAMS_PER_DAY:
                 m.add(sum(load) <= MAX_EXAMS_PER_DAY)
@@ -216,12 +217,16 @@ class SharedRepairer:
     def solve(self, seconds: float) -> tuple[dict[str, Booking], bool] | None:
         """Return (timetable, proven best), or None if proven impossible."""
         end = time.monotonic() + seconds
-        if self.too_many_duties:
+        if self.too_many_duties or self._too_few_seats():
             return None
         while True:
             m, stay, place = self._build()
-            solver = _solver(end - time.monotonic())
-            status = solver.solve(m)
+            # Don't spend everything on one round: a good answer is enough to see which exams are still missing.
+            for share in (4, 1):
+                solver = _solver((end - time.monotonic()) / share)
+                status = solver.solve(m)
+                if status != cp_model.UNKNOWN:
+                    break
             if status == cp_model.INFEASIBLE:
                 return None
             if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -236,6 +241,24 @@ class SharedRepairer:
             if self._add_missing_rules(where):
                 continue
             return self._who(where, end - time.monotonic()), status == cp_model.OPTIMAL
+
+    def _too_few_seats(self) -> bool:
+        """A quick proof of "impossible": the exams with n students or more don't fit in all the halls that big, added up."""
+        size, hall = sorted((self.size[e] for e in self.uni.exams if e not in self.sat), reverse=True), self.uni.halls
+        room = sorted((hall[h].capacity for s, slot in self.uni.slots.items() for h in hall
+                       if slot.index >= self.situation.now and hall[h].shared and (h, s) not in self.situation.closed_halls
+                       and (slot.day != "Sat" or NO_SATURDAY in self.relaxed)), reverse=True)
+        if not all(h.shared for h in hall.values()):
+            return False
+        seats = needed = used = 0
+        for n, k in enumerate(size):
+            needed += k
+            while used < len(room) and room[used] >= k:
+                seats += room[used]
+                used += 1
+            if needed > seats and (n + 1 == len(size) or size[n + 1] < k):
+                return True
+        return False
 
     def _add_missing_rules(self, where: dict[str, Place]) -> bool:
         """Look for student rules the small model did not know about. True if there were any."""

@@ -1,7 +1,9 @@
-"""Repairs on real university data:  python -m evals.real <folder with the .exam files>
+"""Repairs on real exam sessions:  python -m evals.real <folder with the .exam files>
 
-The data is the examination track of the 2007 International Timetabling Competition: real, anonymised
-enrolments, rooms and exam times from British universities. It is not copied into this repository. Get
+The data is the examination track of the 2007 International Timetabling Competition, which its authors
+describe as real-world instances: enrolments, rooms and exam times from real exam sessions, without
+names. Some files list the same rooms, so eight sessions does not mean eight universities. The files are
+not copied into this repository. Get
 exam_comp_set1.exam to exam_comp_set8.exam from the Apache-licensed copy at
 github.com/apache/incubator-kie, folder optaplanner-examples/data/examination/import.
 
@@ -9,9 +11,9 @@ What was decided before the first run:
 - Every hard rule in the files is kept: no student in two places, seats, exam lengths, "after",
   "same time", "not the same time", and exams that need a hall to themselves. On top of those, Replan's
   own rules: at most two exams a day for any student, and a day's notice (three exam times) of a new time.
-- The files hold the problem, not the timetable each university used, so `first_timetable` makes a valid one.
+- The files hold the problem, not the timetable that was used, so `first_timetable` makes a valid one.
 - They list Saturdays as normal exam days and name no invigilators, so those two rules are not tested here.
-- The disruptions are the worst ones: for each university, the hall and day with the most students,
+- The disruptions are the worst ones: for each session, the hall and day with the most students,
   on each of the five days where that number is highest. The hall is found closed that morning.
 """
 
@@ -34,6 +36,7 @@ from replan.models import AFTER, APART, NO_SATURDAY, TOGETHER, Booking, Exam, Ha
 from replan.solver import SolverTimeout, repair
 
 HERE = Path(__file__).parent
+WEB = HERE.parent / "replan" / "web" / "data" / "real.json"
 LIMIT = 60  # seconds for each option, as on the live site
 RELAXED = frozenset({NO_SATURDAY})
 KINDS = {"AFTER": AFTER, "EXCLUSION": APART, "EXAM_COINCIDENCE": TOGETHER}
@@ -79,7 +82,7 @@ def first_timetable(uni: University, seed: int = 1, steps: int = 60_000) -> dict
         links_of[link.first].append(link)
         links_of[link.second].append(link)
     combos_of, clashes = defaultdict(list), defaultdict(set)
-    for combo in {frozenset(c) for c in exams_of.values() if len(c) > 1}:
+    for combo in map(frozenset, sorted({tuple(sorted(c)) for c in exams_of.values() if len(c) > 1})):  # the same order every run
         for e in combo:
             combos_of[e].append(combo - {e})
             clashes[e] |= combo - {e}
@@ -191,15 +194,88 @@ def measure(path: Path) -> dict:
             "links": len(uni.links), "cases": cases}
 
 
+def fate(case: dict) -> str:
+    return "repaired" if case["options"] else "late" if case["out_of_time"] else "impossible"
+
+
+def web_copy(data: dict) -> dict:
+    """What the home page shows, worked out from the results so that the two can't disagree."""
+    sessions = data["sessions"]
+    cases = [c for s in sessions for c in s["cases"]]
+    assert not any(c["problems"] for c in cases)
+    count = Counter(map(fate, cases))
+    return {
+        "most_students": max(s["students"] for s in sessions), "closures": len(cases),
+        **{k: count[k] for k in ("repaired", "impossible", "late")},
+        "options": sum(c["options"] for c in cases), "proven": sum(c["proven"] for c in cases),
+        "typical": statistics.median(c["seconds"] for c in cases if c["options"]),
+        "sessions": [{"exams": s["exams"], "students": s["students"], "halls": s["halls"], "fates": sorted(map(fate, s["cases"]), key=("repaired", "late", "impossible").index),
+                      "typical": statistics.median(c["seconds"] for c in s["cases"])} for s in sorted(sessions, key=lambda s: -s["students"])],
+    }
+
+
+def report(data: dict) -> str:
+    web = web_copy(data)
+    rows = ["| File | Exams | Students | Exam places | Halls | Times | Linked exams | Repaired | No repair exists | Out of time | Typical | Slowest |", "|---|" + "---:|" * 11]
+    for s in data["sessions"]:
+        count, took = Counter(map(fate, s["cases"])), [c["seconds"] for c in s["cases"]]
+        rows.append(f"| `{s['name']}` | {s['exams']:,} | {s['students']:,} | {s['enrolments']:,} | {s['halls']} | {s['times']} | {s['links']} | {count['repaired']} of {len(took)}"
+                    f" | {count['impossible']} | {count['late']} | {statistics.median(took):.1f} s | {max(took):.1f} s |")
+    each = ["| File | Day | Hall seats | Exams hit | Students hit | Result | Options (proven best) | Moved to a new time | Seconds |", "|---|---|---:|---:|---:|---|---:|---:|---:|"]
+    for s in data["sessions"]:
+        for c in s["cases"]:
+            moved = f"{c['best']['students_new_time']:,} students, {c['best']['students_earlier']:,} earlier" if c["best"] else ""
+            each.append(f"| `{s['name'][-4:]}` | {c['day']} | {c['seats']:,} | {c['exams_hit']} | {c['students_hit']:,} | {dict(repaired='Repaired', late='Out of time', impossible='No repair exists')[fate(c)]}"
+                        f" | {c['options']} ({c['proven']}) | {moved} | {c['seconds']} |")
+    return f"""# Repairs on real exam sessions
+
+Made by `python -m evals.real` on {data['machine']}, one processor core per repair, up to {data['limit']} seconds for each option. No AI is involved: this tests the solver and the checker.
+
+The enrolments, rooms and exam times are from the examination track of the
+[2007 International Timetabling Competition](https://orca.cardiff.ac.uk/id/eprint/11333/), which its authors describe as real-world instances.
+In each session the busiest hall was found closed one morning, for the whole day. That was done for the five worst days, so these are the hardest closures, not typical ones.
+
+**Of {web['closures']} closures, {web['repaired']} were repaired, {web['impossible']} were proven to have no repair, and {web['late']} ran out of time.** `checker.py`, which shares no scheduling
+code with the solver, passed all {web['options']} options. {web['proven']} of them were proven to move students as little as possible, given the options before them.
+
+{chr(10).join(rows)}
+
+"No repair exists" is an answer, not a failure: with the hall gone, no timetable keeps every rule. The app then shows which rule could bend and what it would cost.
+`exam_comp_set4` has a single hall, so closing it for a day leaves nowhere to go.
+
+## What was decided before the first run
+
+The test and the way closures are chosen were committed before the first repair was run. After it, the search was made faster and exactly repeatable, and these are the results of the final version on the same rule.
+
+- Every hard rule in the files is kept: no student in two places at once, seats, exam lengths, exams that must come after, with or apart from another, and exams that need a hall to themselves.
+- On top of those, Replan's own rules: at most two exams a day for any student, and a day's notice (three exam times) of a new time.
+- The files hold the problem, not the timetable that was used, so `first_timetable` in `evals/real.py` makes a valid one to start from.
+
+## What this does not show
+
+- The files name no invigilators and treat Saturday as a normal exam day, so those two rules are not tested here.
+- Some files list the same rooms, so eight sessions does not mean eight universities.
+- The website's timetable view and its CSV files still give each exam a hall to itself. Shared halls, exam lengths and linked exams are in the solver and checker only.
+
+`tests/test_shared.py` checks `replan/shared.py`, which solved these, against the exact model on random small universities.
+
+## Every closure
+
+{chr(10).join(each)}
+"""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--workers", type=int, default=4, help="universities measured at once; keep it below your number of cores")
+    parser.add_argument("--workers", type=int, default=4, help="sessions measured at once; keep it below your number of cores")
     given = parser.parse_args()
     files = sorted(given.folder.glob("exam_comp_set*.exam"))
     with ProcessPoolExecutor(given.workers) as pool:
-        data = {"machine": f"{platform.system()} {platform.machine()}", "limit": LIMIT, "universities": list(pool.map(measure, files))}
+        data = {"machine": f"{platform.system()} {platform.machine()}", "limit": LIMIT, "sessions": list(pool.map(measure, files))}
     (HERE / "results" / "real.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    (HERE / "REAL.md").write_text(report(data), encoding="utf-8")
+    WEB.write_text(json.dumps(web_copy(data)) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
