@@ -2,6 +2,8 @@
 
 **When an exam hall floods on Wednesday, Replan repairs the timetable by finding the change that disrupts the fewest students, and a person approves it before anything is saved.**
 
+**[Try the live demo](https://replan-production.up.railway.app)** (practice mode, so no AI: see [Two modes](#two-modes))
+
 An exam officer types what went wrong in plain English. Four AI agents read the report, judge its impact, negotiate when no valid timetable exists, and explain the choices. A constraint solver does the scheduling, and separate code checks its work. The agents never touch the timetable themselves.
 
 All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invigilators and 18 time slots.

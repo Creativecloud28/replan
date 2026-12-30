@@ -8,11 +8,14 @@ from __future__ import annotations
 
 import copy
 import json
+import ssl
 import time
 import uuid
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Sequence, TypeVar
 
+import certifi
+import httpx
 from google import genai
 from google.genai import types
 
@@ -31,6 +34,17 @@ TIMEOUT_MS = 30_000
 REST_SECONDS = 60  # how long a model that just failed goes to the back of the queue
 
 T = TypeVar("T", bound=BaseModel)
+
+
+def _trusted() -> ssl.SSLContext:
+    """Trust the computer's own certificate list as well as Python's.
+
+    Antivirus programs that scan secure connections add their certificate only to the
+    computer's list, so without this every call to Gemini fails on such a computer.
+    """
+    context = ssl.create_default_context(cafile=certifi.where())
+    context.load_default_certs()
+    return context
 
 
 class AgentUnavailable(RuntimeError):
@@ -115,6 +129,7 @@ class Gemini:
                 # Finds GEMINI_API_KEY itself. No SDK retries: the next model is a better
                 # bet than asking a busy one again.
                 self._client = genai.Client(http_options=types.HttpOptions(
+                    httpx_client=httpx.Client(verify=_trusted(), timeout=TIMEOUT_MS / 1000),
                     timeout=TIMEOUT_MS, retry_options=types.HttpRetryOptions(attempts=1)))
             except ValueError as error:
                 raise AgentUnavailable("No Gemini key found. Set GEMINI_API_KEY and try again.") from error
