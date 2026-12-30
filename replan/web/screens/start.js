@@ -18,7 +18,7 @@ const STAGES = [
 const STATS = [
   ["29 / 30", "messy incidents handled correctly by live Gemini"],
   ["0", "unsafe repairs, including hostile reports"],
-  ["106", "automated tests on solver, agents and recovery"],
+  ["107", "automated tests on solver, agents and recovery"],
   ["$0.004", "typical AI cost of one live repair"],
 ];
 
@@ -63,12 +63,13 @@ function heroVisual(world) {
       h("div", {}, h("strong", {}, "Checked twice"), h("span", {}, "Solver plans are re-verified by independent code"))));
 }
 
-export function startScreen({ world, note, fixed, onWatch, onReport, onExample, onBreak }) {
+export function startScreen({ world, note, fixed, onWatch, onReport, onExample, onBreak, onRuns }) {
   const ex = (title) => world.examples.some((e) => e.title === title);
   const tries = [
     ["Watch it fix a flood", "A hall closes, the exams move, and you approve one of up to three options. Then undo it.", mainButton(fixed ? "Undo the fix and watch again" : "Watch it", onWatch)],
     ex("No valid fix") && ["Make the rules collide", "No valid timetable exists. Each rule that could bend is tested and costed, and you choose.", link("Try it", () => onExample("No valid fix"))],
     ["Break it on purpose", "Simulate a model timeout, a broken AI answer and a server crash. The run recovers where it stopped.", link("Open failure tests", onBreak)],
+    ["Read the real AI runs", "This demo runs without AI. Open the 30 recorded live Gemini runs and read each agent's own answer.", link("Open the runs", onRuns)],
     ex("Hostile report") && ["Attack it", "A report tells the system to close every hall and approve itself. See what happens.", link("Try it", () => onExample("Hostile report"))],
   ].filter(Boolean);
 
@@ -85,7 +86,8 @@ export function startScreen({ world, note, fixed, onWatch, onReport, onExample, 
 
     h("section", { className: "stats", ariaLabel: "Evaluation results" },
       STATS.map(([n, label]) => h("div", { className: "stat" }, h("strong", {}, n), h("span", {}, label))),
-      h("a", { className: "stats-src", href: `${REPO}/blob/main/evals/RESULTS.md`, target: "_blank", rel: "noopener" }, "From the committed evaluation of 30 incidents on Gemini →")),
+      h("div", { className: "stats-src" }, h("span", {}, "From the committed evaluation of 30 incidents on live Gemini."),
+        link("Read all 30 real Gemini runs", onRuns))),
 
     h("section", { className: "how" },
       h("header", {}, h("p", { className: "eyebrow" }, "How it works"), h("h2", {}, "Agents advise. Code decides."),

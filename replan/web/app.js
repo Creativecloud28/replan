@@ -9,6 +9,7 @@ import { decideScreen } from "./screens/decide.js";
 import { questionScreen, reportScreen } from "./screens/report.js";
 import { resultScreen } from "./screens/result.js";
 import { startScreen } from "./screens/start.js";
+import { runsScreen } from "./screens/runs.js";
 import { watchScreen } from "./screens/watch.js";
 
 const $ = (id) => document.getElementById(id);
@@ -46,7 +47,7 @@ function natural() {
 /** Where someone may go without losing anything. */
 function allowed(name) {
   const at = natural();
-  return name === at || ["start", "report"].includes(name) || (name === "watch" && ["watch", "decide"].includes(at));
+  return name === at || ["start", "report", "runs"].includes(name) || (name === "watch" && ["watch", "decide"].includes(at));
 }
 
 function go(name, { push = true } = {}) {
@@ -66,7 +67,7 @@ addEventListener("popstate", (e) => go(e.state?.screen || "start", { push: false
 /** The run moved on. Someone reading the report or the start screen is left where they are. */
 function follow() {
   const at = natural();
-  if (["start", "report"].includes(screen)) return draw();
+  if (["start", "report", "runs"].includes(screen)) return draw();
   // The options wait until the exams have been seen moving.
   if (screen === "watch" && at === "decide") return draw();
   go(at);
@@ -87,6 +88,12 @@ function draw() {
     return;
   }
   const key = JSON.stringify([screen, screen === "start" ? floodFixed() : null, world.ai, run && [run.id, run.status, run.waiting, run.running, run.next, run.error, run.notices]]);
+  if (screen === "runs") {
+    if (shown === "runs") return;
+    shown = "runs";
+    show(runsScreen({ world, data: state.runs, back: async () => go(state.run && !state.run.status ? natural() : "start") }));
+    return;
+  }
   if (screen === "report" ? shown : key === shown) return; // never redraw what someone is typing
   shown = key;
   show({ start: drawStart, report: drawReport, question: drawQuestion, decide: drawDecide, result: drawResult }[screen]());
@@ -106,7 +113,14 @@ const drawStart = () => startScreen({
     go("report");
   },
   onBreak: async () => { $("faults-box").open = true; $("details").showModal(); },
+  onRuns: openRuns,
 });
+
+/** The committed live Gemini results, loaded once. */
+async function openRuns() {
+  state.runs ??= await api("/web/data/live-runs.json");
+  go("runs");
+}
 
 const drawReport = () => reportScreen({
   world: state.world, draft: state.draft, note: whyNoAi(state.world, null), onSend: () => begin([]),

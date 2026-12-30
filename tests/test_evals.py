@@ -29,3 +29,10 @@ def test_guessing_on_a_vague_report_is_unsafe():
     guess["expect"] = {"outcome": "plan", "closed": {"GREAT": ["Mon-1"]}, "away": {}}
     result = run_one(CASE["vague-2"], perfect(guess))
     assert not result["correct"] and result["unsafe"]
+
+
+def test_the_web_copy_of_the_live_results_is_up_to_date():
+    """The web app shows these runs to judges, so they must be exactly what evals/results holds."""
+    import json
+    from evals.export_web import OUT, build
+    assert json.loads(OUT.read_text(encoding="utf-8")) == json.loads(json.dumps(build(), ensure_ascii=False))
