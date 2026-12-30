@@ -7,7 +7,7 @@ import pytest
 from pydantic import BaseModel
 
 from replan import llm as llm_module
-from replan.llm import NoModel, OpenAIChat, Tool, live_llm, provider
+from replan.llm import NoModel, OpenAIChat, Tool, live_llm, live_llms, provider
 
 
 class Answer(BaseModel):
@@ -213,3 +213,14 @@ def test_when_openai_refuses_the_page_says_why_without_the_key(tmp_path, status,
     switched = next(e for e in run["events"] if e["event"] == "switched")
     assert said in switched["why"] and "abc123" not in json.dumps(run["events"])
     assert run["ai"] == {**run["ai"], "mode": "practice", "why": "outage"}
+
+
+def test_a_second_key_adds_a_backup_provider(monkeypatch):
+    monkeypatch.setenv("REPLAN_PROVIDER", "openai")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert [x.NAME for x in live_llms()] == ["OpenAI"]
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    assert [x.NAME for x in live_llms()] == ["OpenAI", "Gemini"]
+    monkeypatch.setenv("REPLAN_PROVIDER", "gemini")
+    assert [x.NAME for x in live_llms()] == ["Gemini", "OpenAI"]

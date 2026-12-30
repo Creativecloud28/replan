@@ -21,7 +21,7 @@ import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Sequence
 
 from fastapi import Cookie, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
@@ -29,7 +29,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .agents import RULE_MEANINGS
-from .llm import AgentUnavailable, Gemini, NoModel, SimulatedCrash, live_llm
+from .llm import AgentUnavailable, Gemini, NoModel, SimulatedCrash, live_llms
 from .practice import practice_llm
 from .sample import load_timetable, load_university
 from .storage import open_storage
@@ -104,8 +104,12 @@ def unsecret(text: str) -> str:
 
 
 def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
-               practice: Gemini | None = None, meter: Meter | None = None) -> FastAPI:
-    """A live app also needs `practice`, which takes over when `meter` says so."""
+               practice: Gemini | None = None, meter: Meter | None = None, backups: Sequence[Gemini] = ()) -> FastAPI:
+    """A live app also needs `practice`, which takes over when `meter` says so.
+
+    `backups` are other AI providers. When one can't be reached, a run carries on with the next,
+    and only uses practice mode once all of them have failed.
+    """
     uni, original = load_university(), load_timetable()
     if mode == "practice":
         practice = llm
@@ -114,6 +118,9 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
     unlimited = {"mode": "practice", "why": None}
     # Who answers when the AI is live, so the page names it honestly.
     brain = {"provider": llm.NAME, "models": list(llm._models)} if mode == "live" else {"provider": None, "models": []}
+    brain["backups"] = [b.NAME for b in backups] if mode == "live" else []
+    # True from the moment every provider fails until one answers again. New runs still try.
+    outage = threading.Event()
     visitors: OrderedDict[str, Visitor] = OrderedDict()
     visitors_lock = threading.Lock()
     slots_free = threading.BoundedSemaphore(MAX_RUNNING)
@@ -205,6 +212,14 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
             else:
                 again.resume(run_id)
 
+        def failed(error: NoModel, following: str | None) -> None:
+            known, why = {e["id"] for e in live.events}, unsecret(str(error))
+            for event in getattr(error, "trace", ()):
+                if event["id"] not in known:
+                    record(event)
+            log.warning("Run %s switched to %s: %s", run_id, following or "practice mode", why)
+            record(llm.event("workflow", "switched", to=following, why=why[:300]))
+
         def go() -> None:
             try:
                 if not meter:
@@ -217,21 +232,25 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                     record(llm.event("workflow", "started"))
                 if resuming:
                     record(llm.event("workflow", "resumed", next=who.viewer.view(run_id)["next"]))
-                try:
-                    work(runner(llm if live.ai["mode"] == "live" else practice, faults))
-                except NoModel as error:
-                    if live.ai["mode"] != "live":
-                        raise
-                    # The provider is down, refused the key, or its own spending cap is reached.
-                    # Carry on, clearly labelled, and keep what went wrong on record.
-                    live.ai = meter.drop(who.name, run_id, "outage")
-                    saved = {e["id"] for e in live.events}
-                    for event in getattr(error, "trace", ()):
-                        if event["id"] not in saved:
-                            record(event)
-                    log.warning("Run %s switched to practice mode: %s", run_id, unsecret(str(error)))
-                    record(llm.event("workflow", "switched", why=unsecret(str(error))[:300]))
-                    carry_on(practice)
+                if live.ai["mode"] != "live":
+                    work(runner(practice, faults))
+                    return
+                # Providers that failed a moment ago go last.
+                sources = sorted([llm, *backups], key=lambda source: source.resting())
+                for n, source in enumerate(sources):
+                    try:
+                        carry_on(source) if n else work(runner(source, faults))
+                        if any(e["event"] == "answer" for e in live.events):
+                            outage.clear()
+                        return
+                    except NoModel as error:
+                        # It is down, refused the key, or its own spending cap is reached.
+                        # Carry on with the next one, and keep what went wrong on record.
+                        following = sources[n + 1].NAME if n + 1 < len(sources) else None
+                        failed(error, following)
+                outage.set()
+                live.ai = meter.drop(who.name, run_id, "outage")
+                carry_on(practice)
             except SimulatedCrash:
                 # Forget everything in memory, as a real crash would. Only the database is left.
                 with visitors_lock:
@@ -267,8 +286,9 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                                 secure=request.url.scheme == "https")
         store = visitor(who).store
         now = store.current()
+        ai = meter.status(who, address(request)) if meter else unlimited
         return {
-            "mode": mode, **brain, "ai": meter.status(who, address(request)) if meter else unlimited, "university": uni.name, "examples": EXAMPLES, "rules": RULE_MEANINGS,
+            "mode": mode, **brain, "ai": ai, "ai_down": outage.is_set(), "university": uni.name, "examples": EXAMPLES, "rules": RULE_MEANINGS,
             "halls": [{"id": h.id, "name": h.name, "capacity": h.capacity, "step_free": h.step_free}
                       for h in uni.halls.values()],
             "slots": [{"id": s.id, "index": s.index, "date": s.date, "day": s.day, "start": s.start}
@@ -347,7 +367,8 @@ def main() -> None:
     if args.practice:
         app = create_app(db, saver, practice_llm(), "practice")
     else:
-        app = create_app(db, saver, live_llm(), "live")
+        first, *others = live_llms()
+        app = create_app(db, saver, first, "live", backups=others)
     # Behind a host's proxy, trust its header that says the visitor used HTTPS.
     uvicorn.run(app, host=args.host, port=args.port, proxy_headers=True, forwarded_allow_ips=os.environ.get("FORWARDED_ALLOW_IPS"))
 

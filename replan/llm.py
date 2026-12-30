@@ -152,6 +152,11 @@ class Gemini:
         run._on_event, run._faults, run._carried = on_event, set(faults), list(carried)
         return run
 
+    def resting(self) -> bool:
+        """Whether every model failed within the last minute."""
+        now = time.monotonic()
+        return all(m in self._failed_at and now - self._failed_at[m] < REST_SECONDS for m in self._models)
+
     def event(self, agent: str, event: str, **detail) -> dict:
         """Make a trace entry and show it live."""
         entry = {"id": uuid.uuid4().hex[:12], "at": time.time(), "agent": agent, "event": event, **detail}
@@ -475,5 +480,12 @@ def provider() -> str:
     return "openai" if os.environ.get("OPENAI_API_KEY") and not os.environ.get("GEMINI_API_KEY") else "gemini"
 
 
+def live_llms() -> list[Gemini]:
+    """The provider a live server uses, then the other one if it has a key too."""
+    both = [OpenAIChat, Gemini] if provider() == "openai" else [Gemini, OpenAIChat]
+    has_key = {OpenAIChat: "OPENAI_API_KEY", Gemini: "GEMINI_API_KEY"}
+    return [both[0](), *([both[1]()] if os.environ.get(has_key[both[1]]) else [])]
+
+
 def live_llm() -> Gemini:
-    return OpenAIChat() if provider() == "openai" else Gemini()
+    return live_llms()[0]
