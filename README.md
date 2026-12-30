@@ -100,6 +100,7 @@ An exam officer types what went wrong. Four AI agents read the report, judge its
 - **Drafts student notices.** Nothing is ever sent.
 - **Gives everyone their full turn.** Repairs queue for the solver, so a busy moment makes people wait but never costs them an option.
 - **Keeps every version**, and can undo back to the original.
+- **Shows if the record was edited.** Each version is sealed with its time, its report and the seal before it. In **Details**, one button checks every seal in your browser and names a version that was changed since it was saved. Someone with full control of the database could redo all the seals, so note the newest one on paper or in an email.
 - **Works on your own timetable.** Download the sample as a CSV file, put in your own halls, staff, exams and student numbers, and load it back. It is checked for clashes first, mistakes are explained line by line, and the repaired timetable downloads in the same format.
 - **Holds up on real exam sessions.** Of the 40 worst hall closures in eight real sessions of up to 16,365 students, 30 were repaired, 9 were proven to have no repair, and one ran out of time. [Every closure, and what this doesn't show](evals/REAL.md).
 
@@ -171,6 +172,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/workflow.py` | The steps, approvals and recovery |
 | `replan/turns.py` | The queue for the solver |
 | `replan/store.py`, `storage.py` | Timetable versions; SQLite or PostgreSQL |
+| `replan/seal.py` | Seals each saved version, so a later edit shows |
 | `replan/server.py`, `web/` | The web app |
 | `replan/usage.py` | Daily limits on AI use |
 | `replan/practice.py` | Practice mode |
