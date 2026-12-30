@@ -175,7 +175,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
                 "severity": None, "priority": [a["exam"] for a in soonest],
                 "summary": f"{len(affected)} exams and {len(students)} students are affected.",
             }
-            trace = [llm.event("impact", "fallback", why=str(error))]
+            trace = [*error.trace, llm.event("impact", "fallback", why=str(error))]
         return Command(goto="solve", update={"impact": {**facts, **judged}, "trace": [found, *trace]})
 
     # --- repairing ---
@@ -247,7 +247,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
                         enough -= {rule}
                 choices = [enough]
             tested = {c: simulate(c) for c in choices}
-            trace = [llm.event("negotiator", "fallback", why=str(error))]
+            trace = [*error.trace, llm.event("negotiator", "fallback", why=str(error))]
             proposal = {"relax": None, "reason": "The AI model is unavailable, so there is no recommendation.", "downside": ""}
         proposal["choices"] = [
             {"relax": sorted(rules), **result} for rules, result in tested.items() if result["possible"]]
@@ -282,7 +282,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
             return {
                 "comparison": {"summary": "Options are listed from least to most disruptive.",
                                "recommended_option": 1, "reason": "It moves the fewest students."},
-                "trace": [llm.event("explainer", "fallback", why=str(error))],
+                "trace": [*error.trace, llm.event("explainer", "fallback", why=str(error))],
             }
 
     def approve_plan(state: State) -> Command:
@@ -325,7 +325,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
                 notices = [n.model_dump() for n in answer.notices]
             except AgentUnavailable as error:
                 notices = [{"exam": c["exam"], "message": agents.plain_notice(c)} for c in changes]
-                trace = [llm.event("explainer", "fallback", why=str(error))]
+                trace = [*error.trace, llm.event("explainer", "fallback", why=str(error))]
         return {
             "notices": notices, "trace": trace, "status": "applied",
             "message": f"Saved as version {state['version']}. {len(notices)} draft notices are ready; none were sent.",

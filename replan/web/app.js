@@ -106,17 +106,69 @@ function reason(why) {
   return why.split(": ")[0];
 }
 
+/** Name slots the way people do: "Wed 09:00, 12:30, 16:00". */
+function when(ids) {
+  const days = new Map();
+  for (const id of ids) {
+    const s = world.slots.find((x) => x.id === id);
+    if (s) days.set(s.day, [...(days.get(s.day) || []), s.start]);
+  }
+  return [...days].map(([day, starts]) => `${day} ${starts.join(", ")}`).join("; ");
+}
+
+const quoted = (text) => h("q", {}, text);
+const line = (...parts) => h("p", {}, ...parts);
+
+/** What an agent concluded, laid out from its own validated answer. The words are the agent's. */
+function conclusion(e) {
+  const a = e.answer;
+  if (e.agent === "intake") {
+    if (a.question) return [line(h("strong", {}, "Too unclear to act on, so it asked: "), quoted(a.question))];
+    return [...a.closures.map((c) => [world.halls.find((x) => x.id === c.hall)?.name || c.hall, "closed", c]),
+      ...a.absences.map((x) => [world.invigilators[x.invigilator] || x.invigilator, "away", x])]
+      .map(([name, state, item]) => line(h("strong", {}, `${name} ${state}: `), `${when(item.slots)}. Evidence: `, quoted(item.quote)));
+  }
+  if (e.agent === "impact") return [
+    line(h("span", { className: `sev ${a.severity}` }, `${a.severity} severity`), " ", a.summary),
+    line(h("strong", {}, "Most urgent first: "), a.priority.join(", "))];
+  if (e.agent === "negotiator") return [
+    line(h("strong", {}, "Recommends relaxing: "), a.relax.map(rule).join("; ")), line(a.reason),
+    line(h("strong", {}, "Downside: "), a.downside)];
+  if (a.notices) return [line(h("strong", {}, `Drafted ${plural(a.notices.length, "student notice")}. `), "Code checked each one for the right new time and hall.")];
+  return [line(h("strong", {}, `Recommends option ${a.recommended_option}: `), a.reason), line(a.summary)];
+}
+
+const SAVES = {
+  rejected: "an unusable answer was rejected, and this one passed the checks",
+  model_failed: "a model failed, so the next one answered",
+};
+
+/** Trace entries as [body, kind]. Kind is "fail", "good" or "". */
+function entry(e) {
+  if (e.event === "answer") return [[
+    e.recovered_from.length ? h("em", { className: "saved" }, `Recovered: ${e.recovered_from.map((x) => SAVES[x]).join("; ")}`) : null,
+    ...conclusion(e)], ""];
+  if (e.event === "rejected") {
+    const text = e.simulated ? "You broke it on purpose: broken JSON stood in for the model's answer. Code rejected it, and the agent asked again."
+      : `Answer rejected by code: ${e.why}`;
+    return [[line(text), e.said ? h("details", {}, h("summary", {}, "Show the rejected answer"), h("pre", {}, e.said)) : null], "fail"];
+  }
+  const [text, fail] = describe(e);
+  return [[text], fail ? "fail" : ["resumed", "switched"].includes(e.event) ? "good" : ""];
+}
+
 function describe(e) {
   // No Gemini model is involved in a practice reply, so the trace must not name one. Practice
   // runs from before this was recorded are the ones with no reason.
   const practice = e.model?.startsWith("practice") || (run.ai?.mode === "practice" && !run.ai.why);
   const model = practice ? "Practice reply" : e.model;
-  const forced = e.simulated ? " (you caused this)" : "";
+  const forced = e.simulated ? " because you broke it on purpose" : "";
   switch (e.event) {
-    case "call": return [`${model} ${e.status === "requires_action" ? "asked to run a simulation" : e.status === "completed" ? "answered" : `stopped: ${e.status}`}`];
-    case "model_failed": return [`${model} failed${forced}: ${reason(e.why)}. ${practice ? "Trying the backup." : "Moving to the next model."}`, true];
-    case "rejected": return [`Answer rejected${forced}: ${e.why}. Asking again.`, true];
-    case "fallback": return ["No model available, so plain code took over", true];
+    case "call": return [`${model} ${e.status === "requires_action" ? "asked the solver to test a rule" : e.status === "completed" ? "answered" : `stopped: ${e.status}`}`];
+    case "model_failed": return [`${model} ${e.simulated ? "timed out" : "failed"}${forced}${e.simulated ? "" : `: ${reason(e.why)}`}. ${practice ? "Trying the backup." : "Moving to the next model."}`, true];
+    case "fallback": return [`${/^No usable answer/.test(e.why) ? "Two unusable answers" : "No model available"}, so plain code took over this step`, true];
+    case "resumed": return [`Picked up from saved progress after the run stopped. Next step: ${(WORKING[e.next] || "the last one").toLowerCase()}.`];
+    case "switched": return ["Gemini could not be reached, so the run carried on in practice mode"];
     case "affected": return [`${plural(e.exams, "exam")} and ${plural(e.students, "student")} affected`];
     case "solved": return [`Found ${plural(e.plans, "valid repair")}`];
     case "conflict": return [e.possible ? `No valid timetable. In the way: ${e.rules.map(rule).join("; ")}` : "No valid timetable, even with every flexible rule relaxed", true];
@@ -125,7 +177,7 @@ function describe(e) {
     case "tool": {
       const rules = (e.input?.rules || []).map(rule).join("; ");
       const out = e.output || {};
-      return [`Simulated relaxing "${rules}": ${out.possible ? `works, ${plural(out.students_with_new_time, "student")} get a new time` : "no valid timetable"}`];
+      return [`Tested relaxing "${rules}": ${out.possible ? `works, ${plural(out.students_with_new_time, "student")} get a new time` : "no valid timetable"}`];
     }
     default: return [e.event];
   }
@@ -135,12 +187,23 @@ function drawTrace() {
   const list = $("trace");
   if (!run?.events.length) return;
   const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
-  const items = run.events.map((e) => {
-    const [text, fail] = describe(e);
-    const tokens = e.input_tokens ? `${e.input_tokens + (e.output_tokens || 0) + (e.thinking_tokens || 0)} tokens, ` : "";
-    return h("li", { className: fail ? "fail" : "" },
-      h("b", {}, e.agent[0].toUpperCase() + e.agent.slice(1)), h("span", {}, text),
-      h("time", {}, e.seconds === undefined ? "" : `${tokens}${e.seconds}s`));
+  // Rebuilding would close a rejected answer someone is reading, so only draw what is new.
+  const key = JSON.stringify([run.id, run.events.map((e) => e.id), run.ai]);
+  if (list.dataset.key === key) return;
+  list.dataset.key = key;
+  const items = [];
+  run.events.forEach((e, n) => {
+    // A reply and what came of it are one entry: who answered goes under the conclusion.
+    const result = (x) => x && x.agent === e.agent && (x.event === "answer" || (x.event === "rejected" && !x.simulated));
+    if (e.event === "call" && e.status !== "requires_action" && result(run.events[n + 1])) return;
+    const before = run.events[n - 1];
+    const by = result(e) && before?.event === "call" ? before : e;
+    const [body, kind] = entry(e);
+    const tokens = by.input_tokens ? `${by.input_tokens + (by.output_tokens || 0) + (by.thinking_tokens || 0)} tokens, ` : "";
+    items.push(h("li", { className: kind },
+      h("b", {}, e.agent[0].toUpperCase() + e.agent.slice(1)), h("div", {}, body),
+      h("time", {}, by === e ? "" : h("span", {}, by.model.startsWith("practice") ? "keyword rules" : by.model),
+        by.seconds === undefined ? "" : `${tokens}${by.seconds}s`)));
   });
   list.replaceChildren(...items);
   if (atEnd) list.scrollTop = list.scrollHeight;
@@ -343,6 +406,7 @@ $("form").addEventListener("submit", (event) => {
     remember(id);
     run = { id, running: true, next: "intake", events: [] };
     $("trace").replaceChildren();
+    $("trace").dataset.key = "";
     await poll();
   });
 });

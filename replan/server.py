@@ -145,7 +145,8 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
             **{k: saved.get(k) for k in ("report", "now", "status", "message", "notices", "impact", "version")},
         }
 
-    def launch(name: str, who: Visitor, run_id: str, faults: list[str], work, address: str | None = None) -> None:
+    def launch(name: str, who: Visitor, run_id: str, faults: list[str], work, address: str | None = None,
+               resuming: bool = False) -> None:
         """Run `work(runner)` in the background. The page polls for progress.
 
         `address` is given only for a new run, which then takes a place in today's AI limits.
@@ -166,7 +167,15 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                 meter.spend(dollars)
 
         def runner(source: Gemini, faults=()) -> Runner:
-            return Runner(uni, who.store, source.for_run(record, faults), saver, who.name)
+            # A step that failed saved nothing, so hand its trace to the next one.
+            return Runner(uni, who.store, source.for_run(record, faults, unsaved()), saver, who.name)
+
+        def unsaved() -> list[dict]:
+            try:
+                saved = {e["id"] for e in who.viewer.view(run_id)["state"].get("trace", [])}
+            except KeyError:
+                saved = set()
+            return [e for e in live.events if e["id"] not in saved]
 
         def carry_on(source: Gemini) -> None:
             """Pick the run up where it stopped, or start it if nothing was saved yet."""
@@ -186,6 +195,8 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                     live.ai = meter.claim(who.name, run_id, address)
                 else:
                     live.ai = meter.carry_on(who.name, run_id)
+                if resuming:
+                    record(llm.event("workflow", "resumed", next=who.viewer.view(run_id)["next"]))
                 try:
                     work(runner(llm if live.ai["mode"] == "live" else practice, faults))
                 except NoModel:
@@ -193,6 +204,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                         raise
                     # Google is down, or its own spending cap is reached. Carry on, clearly labelled.
                     live.ai = meter.drop(who.name, run_id, "outage")
+                    record(llm.event("workflow", "switched"))
                     carry_on(practice)
             except SimulatedCrash:
                 # Forget everything in memory, as a real crash would. Only the database is left.
@@ -271,7 +283,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
         person = visitor(who)
         if not look(person, run_id)["interrupted"]:
             raise HTTPException(409, "This run has nothing to resume.")
-        launch(who, person, run_id, [], lambda r: r.resume(run_id))
+        launch(who, person, run_id, [], lambda r: r.resume(run_id), resuming=True)
         return {"id": run_id}
 
     @app.post("/api/undo")

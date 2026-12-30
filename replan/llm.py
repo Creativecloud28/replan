@@ -41,6 +41,7 @@ TIMED_OUT_DOLLARS = 0.02
 MAX_TOKENS = 16_000
 MAX_REPAIRS = 1  # second chances after an unusable answer
 MAX_TOOL_CALLS = 6
+SHOWN = 1500  # characters of a rejected answer kept for the trace
 TIMEOUT_MS = 30_000
 REST_SECONDS = 60  # how long a model that just failed goes to the back of the queue
 
@@ -60,6 +61,8 @@ def _trusted() -> ssl.SSLContext:
 
 class AgentUnavailable(RuntimeError):
     """The AI model gave no usable answer. Callers fall back or stop cleanly."""
+
+    trace: Sequence[dict] = ()  # what was tried, so the failures stay on record
 
 
 class NoModel(AgentUnavailable):
@@ -129,15 +132,21 @@ class Gemini:
         self._failed_at: dict[str, float] = {}
         self._on_event = on_event
         self._faults: set[str] = set()
+        self._carried: list[dict] = []
 
-    def for_run(self, on_event: Callable[[dict], None], faults: Iterable[str] = ()) -> Gemini:
-        """A copy for one run. It shares the connection and what is known about busy models."""
+    def for_run(
+        self, on_event: Callable[[dict], None], faults: Iterable[str] = (), carried: Iterable[dict] = (),
+    ) -> Gemini:
+        """A copy for one run. It shares the connection and what is known about busy models.
+
+        `carried` holds trace entries that were never saved. The next answer's trace takes them along.
+        """
         try:
             self._connect()
         except AgentUnavailable:
             pass  # reported when a call is actually made
         run = copy.copy(self)
-        run._on_event, run._faults = on_event, set(faults)
+        run._on_event, run._faults, run._carried = on_event, set(faults), list(carried)
         return run
 
     def event(self, agent: str, event: str, **detail) -> dict:
@@ -178,6 +187,19 @@ class Gemini:
     ) -> tuple[T, list[dict]]:
         """Return (answer, trace). `validate` raises ValueError to reject an answer."""
         trace: list[dict] = []
+        carried, self._carried = self._carried, []
+        try:
+            answer = self._try_models(agent, system, data, schema, thinking, tools, validate, trace)
+        except AgentUnavailable as error:
+            error.trace = [*carried, *trace]
+            raise
+        # Exactly what the agent concluded, after every check. Nothing here is reworded.
+        trace.append(self.event(
+            agent, "answer", answer=answer.model_dump(),
+            recovered_from=sorted({e["event"] for e in trace} & {"rejected", "model_failed"})))
+        return answer, [*carried, *trace]
+
+    def _try_models(self, agent, system, data, schema, thinking, tools, validate, trace):
         why = ""
         now = time.monotonic()
         resting = {m for m, at in self._failed_at.items() if now - at < REST_SECONDS}
@@ -185,7 +207,7 @@ class Gemini:
             # Each model starts the conversation afresh: a model's saved reasoning is
             # signed, and another model may not accept it.
             try:
-                return self._converse(model, agent, system, data, schema, thinking, tools, validate, trace), trace
+                return self._converse(model, agent, system, data, schema, thinking, tools, validate, trace)
             except _ModelFailed as error:
                 why = str(error)
                 if not error.simulated:
@@ -236,7 +258,7 @@ class Gemini:
                     problem = str(error)
 
             why = problem or f"the answer was {'cut off' if reply.status == 'incomplete' else 'empty'}"
-            trace.append(self.event(agent, "rejected", why=why))
+            trace.append(self.event(agent, "rejected", why=why, said=(reply.output_text or "")[:SHOWN]))
             if repairs == MAX_REPAIRS:
                 raise AgentUnavailable(f"No usable answer from the {agent} agent: {why}")
             repairs += 1
