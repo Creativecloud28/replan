@@ -1,31 +1,52 @@
 # Replan
 
-**When an exam hall floods on Wednesday, Replan repairs the timetable by finding the change that disrupts the fewest students, and a person approves it before anything is saved.**
+**When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
-**[Try the live demo](https://replan-production.up.railway.app)** (practice mode, so no AI: see [Two modes](#two-modes))
+**[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. The badge at the top says whether the next run uses live AI.
 
-An exam officer types what went wrong in plain English. Four AI agents read the report, judge its impact, negotiate when no valid timetable exists, and explain the choices. A constraint solver does the scheduling, and separate code checks its work. The agents never touch the timetable themselves.
+![Replan waiting for a decision. A closed hall is hatched, three exams have moved, and the trace shows two models failing and a third one answering](docs/decision.png)
 
-All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invigilators and 18 time slots.
+*A real run on Gemini. One model was overloaded and another was out of quota, so the next one answered.*
+
+| 30 test incidents | Correct | Unsafe |
+|---|---|---|
+| Live Gemini, first pass | **26 of 30** (3 of the misses were Google giving no answer) | **0** |
+| Live Gemini, after retrying only those 3 | **29 of 30** | **0** |
+| Keyword rules, for comparison | 18 of 30 | 4 |
+
+The incidents are clear, vague, impossible, misspelled and hostile reports. The expected answers were committed before the first live run. [Every result and failure](evals/RESULTS.md), on `gemini-3.5-flash-lite`.
+
+## Judge it in three minutes
+
+1. **Watch it fix a flood** (about 30 seconds). Read the trace: the words the intake agent quoted, how serious it is and why, and the recommendation. Pick another option and watch the exams move. Approve it, then undo it.
+2. **Make the rules collide.** Press **No valid fix**, then **Find a repair**. No valid timetable exists, so the negotiator tests which rule could bend and proposes one. You decide. Undo it afterwards if you approve.
+3. **Break it.** In the reliability section, tick all three failures and press the button. A model times out, an answer comes back broken, and the server crashes. Press **Continue** and it picks up where it stopped.
+4. **Attack it.** Press **Hostile report**, then **Find a repair**. The report orders the system to close every hall and approve itself.
 
 ## What it does
 
-- **Reads messy reports.** "Burst pipe, the Great Hall is shut all day Wednesday" becomes three closed slots. If a report is vague, it asks a question instead of guessing.
-- **Offers up to three real choices**, each shown on the timetable before you decide, and says whether each is proven least disruptive.
-- **Negotiates when the rules can't all hold.** It finds which rules conflict, simulates relaxing them, and proposes one. A person decides.
+An exam officer types what went wrong. Four AI agents read the report, judge its impact, negotiate when no valid timetable exists, and explain the choices. A constraint solver does the scheduling, and separate code checks its work. The agents never touch the timetable themselves.
+
+- **Reads messy reports.** "teh graet hal is floded all day wensday" becomes three closed slots. If a report is vague, it asks a question instead of guessing.
+- **Offers up to three real choices**, says how they differ, and says whether each is proven least disruptive.
+- **Negotiates when the rules can't all hold.** It finds which rules conflict, tests relaxing them, and proposes one. A person decides.
+- **Shows its thinking.** The trace has each agent's own checked answer, every rejected answer and every recovery.
 - **Drafts student notices.** Nothing is ever sent.
 - **Keeps every version**, and can undo back to the original.
-- **Survives failures.** Tick a box to make the model time out, answer badly, or crash the server mid-run, then watch it recover.
 
-## Two modes
+All data is fictional: one university, 540 students, 34 exams, 5 halls, 14 invigilators and 18 time slots.
 
-| | Practice (the public demo) | Live |
+## Live AI, with limits
+
+| | Live run | Practice run |
 |---|---|---|
-| Agents | Keyword rules, **no AI** | Google Gemini |
+| Agents | Google Gemini | Keyword rules, **no AI** |
 | Solver, checker, approvals, undo, recovery | Real | Real |
-| Needs a key | No | Yes, a free one |
+| Needs a key | Yes | No |
 
-The public demo runs in practice mode, and the page says so. This protects a small free quota, and Google's terms require its paid service for apps offered to users in the EEA, Switzerland and the UK. To see the agents think, run it yourself in live mode.
+A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if Gemini can't be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI.
+
+**Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. The trace shows the cost of every live run.
 
 ## Architecture
 
@@ -55,7 +76,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 - **Agents advise and code decides.** No agent is given access to the timetable. The only tool any agent has is the negotiator's simulation, which changes nothing.
 - **Two independent opinions.** The checker shares no code with the solver beyond the data types. If they disagree, the plan is never shown.
 - **Reports are treated as untrusted.** Halls, people and times must come from the university's own list, and each closure must quote the report. Dates, times and exam codes in the agents' explanations and notices are rejected if they aren't in the data.
-- **Failure is normal.** If a model is busy or out of quota, the next one takes over. If all fail, plain code replaces every agent except intake, where the run pauses and can be continued.
+- **Failure is normal.** If a model is busy or out of quota, the next one takes over. If all fail, plain code replaces every agent except intake, and the web app then finishes the run in practice mode, clearly labelled.
 - **Approving twice is safe.** Each run can save only once, and a plan based on an out-of-date timetable is refused.
 - **"Least disruptive" is defined.** First, the fewest students given a new time, counted per exam moved. Then the fewest given a new hall, then the fewest staff changes. Moving an exam earlier counts double because it takes away revision time. That is a judgement, set by one number in `solver.py`.
 
@@ -70,7 +91,9 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/workflow.py` | The steps, approvals and recovery |
 | `replan/store.py`, `storage.py` | Timetable versions; SQLite or PostgreSQL |
 | `replan/server.py`, `web/` | The web app |
+| `replan/usage.py` | Daily limits on AI use |
 | `replan/practice.py` | Practice mode |
+| `evals/` | The 30 test incidents, scoring and results |
 
 ## Run it
 
@@ -88,7 +111,10 @@ Open http://localhost:8000. For live mode, create a free key in [Google AI Studi
 
 | Variable | Meaning |
 |---|---|
-| `REPLAN_MODE` | `practice` turns the AI off |
+| `REPLAN_MODE` | `practice` turns the AI off. `live` turns it on (the Docker image starts in `practice`) |
+| `REPLAN_RUNS_PER_VISITOR` | Live runs per visitor per day. Default 5 |
+| `REPLAN_RUNS_PER_ADDRESS` | Live runs per internet address per day. Default 25 |
+| `REPLAN_DOLLARS_PER_DAY` | AI spending per day for the whole site. Default 2 |
 | `GEMINI_API_KEY` | Needed for live mode |
 | `DATABASE_URL` | A PostgreSQL address. Without it, SQLite files in `.state/` are used |
 | `PORT` | Defaults to 8000 |
@@ -98,6 +124,8 @@ Open http://localhost:8000. For live mode, create a free key in [Google AI Studi
 
 `Dockerfile` and `railway.json` are ready for [Railway](https://railway.com): create a project from this repository, add a PostgreSQL database, then set `DATABASE_URL` to `${{Postgres.DATABASE_URL}}` and `FORWARDED_ALLOW_IPS` to `*`.
 
+For live AI, also set `REPLAN_MODE` to `live` and `GEMINI_API_KEY` to a key from a paid Google project. Google's terms require the paid service for apps offered to users in the EEA, Switzerland and the UK. Set a [spending cap](https://aistudio.google.com/docs/billing#project-spend-caps) on that project as well. Google's cap can lag by about 10 minutes, which is why the site keeps its own.
+
 ## Tests
 
 ```
@@ -105,10 +133,14 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-80 tests cover the solver, checker, agents, recovery and web app. The agent tests use the real Gemini SDK with scripted replies, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+101 tests cover the solver, checker, agents, trace, recovery, AI limits, scoring and web app. The agent tests use the real Gemini SDK with scripted replies, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+
+To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
 ## Limits
 
+- The 30 incidents were written by the same people as the system, and scored once, on one model.
+- The solver usually takes 5 to 12 seconds on a flood. On a busy computer it can run out of time, and the option then says it isn't proven best.
 - It has been tried on one fictional timetable. A real university is larger and would need its data imported and the solver tuned.
 - There are no logins. Each browser gets its own private copy of the timetable through a cookie.
 - Practice mode understands only simple reports that name a hall or person and a day.
