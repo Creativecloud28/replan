@@ -1,5 +1,5 @@
 /* Result: green once the timetable is repaired, the way a sign turns from a warning to all clear. */
-body[data-screen="result"]:has(.result.done) .top { --bar: var(--safe); --on: #fff; }
+body[data-screen="result"]:has(.result.done) .top { --bar: var(--safe); --on: #fff; --leg: var(--caution); }
 .result { display: grid; gap: var(--s4); }
 .result.done > header { margin: calc(-1 * var(--s4)) calc(-1 * var(--margin)) 0; padding: var(--s4) var(--margin) calc(var(--s4) + 6px); background: var(--safe); color: #fff; animation: all-clear .5s ease; }
 @keyframes all-clear { from { background: var(--caution); } }

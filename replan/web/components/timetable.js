@@ -1,12 +1,13 @@
 /** The timetable. Water is a closed hall, yellow is disrupted, green is repaired, and everything else is grey. */
 import { h } from "../lib/dom.js";
+import { codeParts } from "../lib/words.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const WORDS = { from: ", moves from here", to: ", new place", "": "" };
 
 function examTile(world, exam, kind) {
   const el = h("span", { className: `exam ${kind}`, title: `${world.exams[exam].title}, ${world.exams[exam].students} students${WORDS[kind]}` },
-    h("b", {}, exam.replace(/\d+$/, "")), " ", h("b", {}, exam.match(/\d+$/)?.[0] || ""));
+    h("b", {}, codeParts(exam)[0]), " ", h("b", {}, codeParts(exam)[1]));
   el.dataset.exam = exam;
   return el;
 }

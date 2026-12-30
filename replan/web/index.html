@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Replan: when an exam hall floods</title>
 <meta name="description" content="An exam hall floods. Replan reads a plain-English report, finds every exam a new hall and time with no clashes, and changes nothing until a person approves.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13.7 2.6a2.7 2.7 0 0 1 4.6 0l12 20.8a2.7 2.7 0 0 1-2.3 4H4a2.7 2.7 0 0 1-2.3-4z' fill='%2310181c'/%3E%3Crect x='12.4' y='9.4' width='7.2' height='7.2' rx='1.2' fill='%23fff' transform='rotate(-9 16 13)'/%3E%3Cpath d='M6.9 20.2q2.3-2.2 4.55 0t4.55 0 4.55 0 4.55 0l1.9 3.4a.9.9 0 0 1-.8 1.3H5.800a.9.9 0 0 1-.8-1.300z' fill='%231597d6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc20e'/%3E%3Cg transform='translate(10.5 8)'%3E%3Cpath d='M8 4h17.5a13 13 0 0 1 5.6 24.7l-1.3.6H18.5V41a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm10.5 9.8v6.1h6.6a3.05 3.05 0 0 0 0-6.1z' fill='%2310181c' fill-rule='evenodd'/%3E%3Cpath d='M22.6 32.3h8.6a3 3 0 0 1 2.5 1.3l5.3 7.8a1.7 1.7 0 0 1-1.4 2.6h-8.7a3 3 0 0 1-2.5-1.3l-5.2-7.8a1.7 1.7 0 0 1 1.4-2.6z' fill='%230a5e8e'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="/web/fonts/boldonse-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/web/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#ffc20e">
 <link rel="stylesheet" href="/web/styles/tokens.css">
@@ -26,7 +27,7 @@
 </head>
 <body>
 <header class="top">
-  <h1 class="brand"><button id="home" type="button" aria-label="Replan, home"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M13.7 2.6a2.7 2.7 0 0 1 4.6 0l12 20.8a2.7 2.7 0 0 1-2.3 4H4a2.7 2.7 0 0 1-2.3-4z" fill="#10181c"/><rect x="12.4" y="9.4" width="7.2" height="7.2" rx="1.2" fill="#fff" transform="rotate(-9 16 13)"/><path d="M6.9 20.2q2.3-2.2 4.55 0t4.55 0 4.55 0 4.55 0l1.9 3.4a.9.9 0 0 1-.8 1.3H5.800a.9.9 0 0 1-.8-1.300z" fill="#1597d6"/></svg><span>Replan</span></button></h1>
+  <h1 class="brand"><button id="home" type="button" aria-label="Replan, home"><svg viewBox="0 0 44 48" aria-hidden="true"><path class="logo-p" d="M8 4h17.5a13 13 0 0 1 5.6 24.7l-1.3.6H18.5V41a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm10.5 9.8v6.1h6.6a3.05 3.05 0 0 0 0-6.1z"/><path class="logo-leg" d="M22.6 32.3h8.6a3 3 0 0 1 2.5 1.3l5.3 7.8a1.7 1.7 0 0 1-1.4 2.6h-8.7a3 3 0 0 1-2.5-1.3l-5.2-7.8a1.7 1.7 0 0 1 1.4-2.6z"/></svg><span>Replan</span></button></h1>
   <nav id="site-nav" aria-label="Sections">
     <button type="button" data-to="how">A real run</button>
     <button type="button" data-to="architecture">How it works</button>

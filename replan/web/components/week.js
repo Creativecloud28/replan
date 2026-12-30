@@ -1,6 +1,7 @@
 /** A small map of the timetable: halls down, time slots across. Water marks a closed hall, yellow the
  *  place an exam leaves, and green its new one. */
 import { calm, h } from "../lib/dom.js";
+import { codeParts } from "../lib/words.js";
 
 const key = (at) => `${at.hall}|${at.slot}`;
 
@@ -25,7 +26,7 @@ export function week({ world, timetable, days, labels = false, summary = "" }) {
   for (const [exam, at] of Object.entries(timetable)) {
     const cell = cells.get(key(at));
     if (!cell) continue;
-    const tile = h("i", { className: "wk-exam" }, labels && [h("b", {}, exam.replace(/\d+$/, "")), h("span", {}, exam.match(/\d+$/)?.[0] || "")]);
+    const tile = h("i", { className: "wk-exam" }, labels && [h("b", {}, codeParts(exam)[0]), h("span", {}, codeParts(exam)[1])]);
     tiles.set(exam, tile); cell.append(tile);
   }
   /** Put an exam somewhere else, sliding it there and leaving a mark where it was. */

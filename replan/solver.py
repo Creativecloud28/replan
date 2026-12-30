@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from ortools.sat.python import cp_model
 
+from .big import BigRepairer
 from .models import (
     DUTY_CAP,
     FLEXIBLE_RULES,
@@ -30,6 +31,18 @@ from .models import (
 # A judgement, not a fact: moving earlier takes away revision time, so it costs double.
 EARLIER_PENALTY = 2
 
+# Above this many choices of (exam, time, person), big.py takes over. The sample has 8,568.
+BIG = 15_000
+
+
+def _weights(uni: University) -> tuple[int, int]:
+    """Cost per student of a new time and of a new hall. One of the first outweighs every possible
+    one of the second, and one of the second outweighs changing every invigilator."""
+    seats = sum(len(x.students) for x in uni.exams.values())
+    staff_total = sum(x.invigilators_needed for x in uni.exams.values())
+    hall_weight = staff_total + 1
+    return seats * hall_weight + staff_total + 1, hall_weight
+
 
 class SolverTimeout(RuntimeError):
     """Ran out of time without an answer. This does NOT mean 'impossible'."""
@@ -44,7 +57,7 @@ class Plan:
     students_new_time: int  # distinct students with at least one new exam time
     students_earlier: int  # distinct students with an exam moved earlier, so less time to revise
     students_new_hall: int  # distinct students whose only change is a hall
-    proven_best: bool  # False if time ran out before optimality was proven
+    proven_best: bool  # False if time ran out before it was proven that no repair moves students less
 
 
 @dataclass(frozen=True)
@@ -170,10 +183,7 @@ class _Model:
         counts EARLIER_PENALTY times as much as a later one. Times and halls are weighted
         by the number of students in each exam.
         """
-        seats = sum(len(x.students) for x in self.uni.exams.values())
-        staff_total = sum(x.invigilators_needed for x in self.uni.exams.values())
-        hall_weight = staff_total + 1
-        time_weight = seats * hall_weight + staff_total + 1
+        time_weight, hall_weight = _weights(self.uni)
         moves = []
         for (e, s, h), var in self.place.items():
             size = len(self.uni.exams[e].students)
@@ -220,15 +230,19 @@ class _Model:
         changed, the largest exam given a new hall must go to a different hall.
         Returns False if nothing moved, so there is no choice to offer.
         """
-        moved = plan.new_time or plan.new_hall
-        if not moved:
+        largest = _largest_moved(self.uni, plan)
+        if largest is None:
             return False
-        largest = max(moved, key=lambda e: (len(self.uni.exams[e].students), e))
         booking = plan.timetable[largest]
         for (e, s, h), var in self.place.items():
             if e == largest and s == booking.slot and (plan.new_time or h == booking.hall):
                 self.m.add(var == 0)
         return True
+
+
+def _largest_moved(uni: University, plan: Plan) -> str | None:
+    moved = plan.new_time or plan.new_hall
+    return max(moved, key=lambda e: (len(uni.exams[e].students), e)) if moved else None
 
 
 class _Repairer:
@@ -265,6 +279,33 @@ class _Repairer:
 
     def require_real_alternative(self, plan: Plan) -> bool:
         return self.outline.require_real_alternative(plan) and self.full.require_real_alternative(plan)
+
+
+class _BigRepairer:
+    """The same two methods, for a university too big for the full model."""
+
+    def __init__(self, uni: University, original: Timetable, situation: Situation, relaxed: frozenset[str]) -> None:
+        time_weight, hall_weight = _weights(uni)
+        index = {s: slot.index for s, slot in uni.slots.items()}
+        self.uni, self.steps = uni, BigRepairer(
+            uni, original, situation, relaxed,
+            lambda old, new: time_weight * (EARLIER_PENALTY if index[new] < index[old] else 1), hall_weight)
+
+    def solve(self, seconds: float) -> tuple[dict[str, Booking], bool] | None:
+        try:
+            return self.steps.solve(seconds)
+        except TimeoutError as error:
+            raise SolverTimeout(f"No answer in {seconds}s ({error})") from None
+
+    def require_real_alternative(self, plan: Plan) -> bool:
+        largest = _largest_moved(self.uni, plan)
+        if largest is not None:
+            self.steps.avoid(largest, plan.timetable[largest], any_hall=bool(plan.new_time))
+        return largest is not None
+
+
+def _is_big(uni: University) -> bool:
+    return len(uni.exams) * len(uni.slots) * len(uni.invigilators) > BIG
 
 
 def _describe(uni: University, original: Timetable, timetable: dict[str, Booking], best: bool) -> Plan:
@@ -309,7 +350,7 @@ def repair(
     `seconds` limits each plan, not the whole call.
     """
     validate_inputs(uni, situation, relaxed)
-    model = _Repairer(uni, original, situation, relaxed)
+    model = (_BigRepairer if _is_big(uni) else _Repairer)(uni, original, situation, relaxed)
     plans: list[Plan] = []
     while len(plans) < max_plans:
         try:
@@ -337,6 +378,8 @@ def explain(
     validate_inputs(uni, situation, relaxed)
 
     def works(relax: frozenset[str]) -> bool:
+        if _is_big(uni):
+            return _BigRepairer(uni, original, situation, relax).solve(seconds) is not None
         model = _Model(uni, original, situation, relax)
         model.m.clear_objective()  # only asking whether any timetable exists
         return model.solve(seconds) is not None
