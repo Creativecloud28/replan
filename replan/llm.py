@@ -1,4 +1,4 @@
-"""The only place that talks to Gemini.
+"""The only place that talks to an AI model: Gemini by default, or OpenAI (REPLAN_PROVIDER=openai).
 
 ask() returns an answer that matches a schema and passes the caller's own checks,
 or raises AgentUnavailable. It never returns something half-right.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import ssl
 import time
 import uuid
@@ -121,6 +122,8 @@ def _user(text: str) -> dict:
 
 
 class Gemini:
+    NAME = "Gemini"
+
     def __init__(
         self,
         client: genai.Client | None = None,
@@ -215,7 +218,7 @@ class Gemini:
                 trace.append(self.event(
                     agent, "model_failed", model=model, why=why, simulated=error.simulated,
                     **({"maybe_dollars": TIMED_OUT_DOLLARS} if error.maybe_billed else {})))
-        raise NoModel(f"No Gemini model is available right now. Last error: {why}")
+        raise NoModel(f"No {self.NAME} model is available right now. Last error: {why}")
 
     def _converse(self, model, agent, system, data, schema, thinking, tools, validate, trace):
         history: list[dict] = [_user(json.dumps(data, ensure_ascii=False))]
@@ -319,3 +322,153 @@ class Gemini:
             seconds=round(time.monotonic() - started, 1), **_count(model, reply.usage),
         ))
         return reply
+
+
+# --- OpenAI ---------------------------------------------------------------------------------
+
+# Chosen with REPLAN_PROVIDER=openai, or when OPENAI_API_KEY is the only key set. OPENAI_MODELS
+# overrides the list, comma-separated. As with Gemini, the next model covers for a busy one.
+OPENAI_MODELS = ("gpt-5-mini", "gpt-4.1-mini")
+OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+
+# US dollars per million tokens: input, cached input, output with reasoning.
+# From https://openai.com/api/pricing on 30 December 2026.
+OPENAI_PRICES = {
+    "gpt-5-mini": (0.25, 0.025, 2.00),
+    "gpt-5-nano": (0.05, 0.005, 0.40),
+    "gpt-4.1-mini": (0.40, 0.10, 1.60),
+}
+# A model missing from the list above is charged at this rate towards the daily limit, so
+# that the limit can only err on the safe side.
+UNKNOWN_PRICE = (5.00, 5.00, 20.00)
+
+
+@dataclass
+class _Step:
+    """One step of an OpenAI reply, in the shape the shared conversation loop reads."""
+
+    type: str
+    id: str = ""
+    name: str = ""
+    arguments: dict | None = None
+    text: str = ""
+
+    def model_dump(self, exclude_none: bool = False) -> dict:
+        return {"type": self.type, "id": self.id, "name": self.name, "arguments": self.arguments, "text": self.text}
+
+
+@dataclass
+class _Reply:
+    status: str  # "completed", "incomplete", "requires_action" or "failed"
+    steps: list[_Step]
+    output_text: str
+
+
+def _openai_count(model: str, usage: dict | None) -> dict:
+    """Every token OpenAI bills for. Reasoning is billed as output and counted inside it."""
+    if not usage:
+        return {}
+    sent, written = usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0
+    cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+    thought = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
+    new, again, out = OPENAI_PRICES.get(model, UNKNOWN_PRICE)
+    return {"input_tokens": sent, "output_tokens": written - thought, "thinking_tokens": thought,
+            "dollars": round(((sent - cached) * new + cached * again + written * out) / 1e6, 6)}
+
+
+def _messages(system: str, schema: type[BaseModel], history: list[dict]) -> list[dict]:
+    """The shared history, as OpenAI chat messages. Consecutive tool calls become one assistant turn."""
+    rules = (f"{system}\n\nReply with one JSON object only, matching this JSON schema exactly:\n"
+             f"{json.dumps(schema.model_json_schema(), ensure_ascii=False)}")
+    out: list[dict] = [{"role": "system", "content": rules}]
+    for item in history:
+        kind = item.get("type")
+        if kind == "user_input":
+            out.append({"role": "user", "content": "".join(c.get("text", "") for c in item["content"])})
+        elif kind == "function_call":
+            call = {"id": item["id"], "type": "function",
+                    "function": {"name": item["name"], "arguments": json.dumps(item.get("arguments") or {})}}
+            if out[-1]["role"] == "assistant" and "tool_calls" in out[-1]:
+                out[-1]["tool_calls"].append(call)
+            else:
+                out.append({"role": "assistant", "content": None, "tool_calls": [call]})
+        elif kind == "function_result":
+            out.append({"role": "tool", "tool_call_id": item["call_id"], "content": "".join(r.get("text", "") for r in item["result"])})
+        elif kind == "model_output":
+            out.append({"role": "assistant", "content": item.get("text", "")})
+    return out
+
+
+class OpenAIChat(Gemini):
+    """The same agents on OpenAI's chat completions API. Everything above the wire is shared."""
+
+    NAME = "OpenAI"
+
+    def __init__(self, client: httpx.Client | None = None, models: Sequence[str] | None = None,
+                 on_event: Callable[[dict], None] | None = None, key: str | None = None) -> None:
+        listed = [m.strip() for m in os.environ.get("OPENAI_MODELS", "").split(",") if m.strip()]
+        super().__init__(client=client, models=models or listed or OPENAI_MODELS, on_event=on_event)
+        self._key = key if key is not None else os.environ.get("OPENAI_API_KEY", "")
+
+    def _connect(self) -> httpx.Client:
+        if not self._key:
+            raise NoModel("No OpenAI key found. Set OPENAI_API_KEY and try again.")
+        if self._client is None:
+            self._client = httpx.Client(verify=_trusted(), timeout=TIMEOUT_MS / 1000)
+        return self._client
+
+    def _send(self, model, agent, system, history, schema, thinking, tools, trace):
+        client = self._connect()
+        body: dict = {"model": model, "messages": _messages(system, schema, history),
+                      "response_format": {"type": "json_object"}, "max_completion_tokens": MAX_TOKENS, "store": False}
+        if model.startswith(("gpt-5", "o")):  # reasoning models; the others reject this setting
+            body["reasoning_effort"] = thinking
+        if tools:
+            body["tools"] = [{"type": "function", "function": {
+                "name": t.name, "description": t.description, "parameters": t.inputs.model_json_schema()}} for t in tools]
+        started = time.monotonic()
+        try:
+            response = client.post(OPENAI_URL, json=body, headers={"Authorization": f"Bearer {self._key}"})
+        except httpx.TimeoutException as error:
+            raise _ModelFailed(type(error).__name__, maybe_billed=True) from error
+        except httpx.TransportError as error:
+            raise _ModelFailed(type(error).__name__) from error
+        if response.status_code != 200:
+            detail = response.text[:300]
+            if response.status_code in (404, 408, 409, 429) or response.status_code >= 500:
+                raise _ModelFailed(f"error {response.status_code}: {detail}")
+            raise NoModel(f"OpenAI rejected the request ({response.status_code}): {detail}")
+        data = response.json()
+        choice = (data.get("choices") or [{}])[0]
+        message, finish = choice.get("message") or {}, choice.get("finish_reason")
+        calls = message.get("tool_calls") or []
+        if calls:
+            status = "requires_action"
+            steps = []
+            for c in calls:
+                try:
+                    arguments = json.loads(c["function"].get("arguments") or "{}")
+                except ValueError:
+                    arguments = {}  # the tool's own checks then tell the model what was wrong
+                steps.append(_Step("function_call", id=c["id"], name=c["function"]["name"], arguments=arguments))
+        else:
+            status = {"stop": "completed", "length": "incomplete"}.get(finish, "failed")
+            steps = [_Step("model_output", text=message.get("content") or "")]
+        trace.append(self.event(
+            agent, "call", model=data.get("model", model), status=status,
+            seconds=round(time.monotonic() - started, 1), **_openai_count(model, data.get("usage"))))
+        if status == "failed":
+            raise _ModelFailed(f"the request ended as {finish}")
+        return _Reply(status, steps, message.get("content") or "")
+
+
+def provider() -> str:
+    """Which provider a live server uses: REPLAN_PROVIDER, else OpenAI only when its key is the only one."""
+    chosen = os.environ.get("REPLAN_PROVIDER", "").strip().lower()
+    if chosen in ("gemini", "openai"):
+        return chosen
+    return "openai" if os.environ.get("OPENAI_API_KEY") and not os.environ.get("GEMINI_API_KEY") else "gemini"
+
+
+def live_llm() -> Gemini:
+    return OpenAIChat() if provider() == "openai" else Gemini()

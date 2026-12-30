@@ -12,13 +12,13 @@ const NO_AI = {
   visitor: (ai) => `You have used today's live AI allowance (${ai.of} a day). It comes back at midnight UTC.`,
   address: () => "Your network has used today's live AI runs. They come back at midnight UTC.",
   budget: () => "This site has used today's AI budget. Live AI comes back at midnight UTC.",
-  outage: () => "Gemini could not be reached.",
+  outage: (ai, world) => `${world.provider || "The AI"} could not be reached.`,
 };
 
 /** Said on the main screen whenever live AI was expected but isn't answering. */
 export function whyNoAi(world, run) {
   const ai = run?.ai || world.ai;
-  return ai.mode !== "live" && NO_AI[ai.why] ? `${NO_AI[ai.why](world.ai)} ${run ? "This run uses" : "Runs use"} simple rules instead, with no AI.` : "";
+  return ai.mode !== "live" && NO_AI[ai.why] ? `${NO_AI[ai.why](world.ai, world)} ${run ? "This run uses" : "Runs use"} simple rules instead, with no AI.` : "";
 }
 
 export const modeName = (world, run) => (run?.ai || world.ai).mode === "live" ? "Live AI" : "Practice mode, no AI";
