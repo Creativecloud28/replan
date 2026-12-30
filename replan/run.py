@@ -33,9 +33,12 @@ def _ask(waiting: dict):
             print(f"       {c['exam']}: {c['new_time']}, {c['new_hall']}")
     advice = waiting.get("recommended_option") or ", ".join(waiting.get("relax") or []) or "none"
     print(f"Recommendation: {advice}. {waiting['reason']}")
-    picked = input("Number to approve, or n to reject: ").strip()
+    more = ", or say what is wrong" if waiting["type"] == "plan" else ""
+    picked = input(f"Number to approve, n to reject{more}: ").strip()
     if picked.lower() == "n":
         return {"approve": False}
+    if more and picked and not picked.isdigit():
+        return {"object": picked}
     number = int(picked) if picked.isdigit() else 0
     if waiting["type"] == "plan":
         return {"approve": True, "option": number}

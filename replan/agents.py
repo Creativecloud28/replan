@@ -2,6 +2,7 @@
 
 None of them receives the timetable store, so none can change the timetable:
   intake      reads the report          returns closures and absences
+              reads an objection        returns limits, which can only take choices away
   impact      reads facts from code     returns a priority order and summary
   negotiator  can run simulations       returns a proposal, which a human decides on
   explainer   reads verified plans      returns wording only
@@ -15,8 +16,9 @@ from typing import Callable, Literal
 
 from pydantic import BaseModel, Field, create_model
 
+from .limits import EVERY_EXAM, KEEP, NOT_AT, NOT_IN, ONLY_AT, ONLY_IN, RULES
 from .llm import Gemini, Tool
-from .models import FLEXIBLE_RULES, University
+from .models import FLEXIBLE_RULES, Timetable, University
 
 RuleName = Literal[tuple(sorted(FLEXIBLE_RULES))]  # type: ignore[valid-type]
 
@@ -99,6 +101,59 @@ def intake(llm: Gemini, uni: University, report: str, clarifications: list[dict]
         "slots": [{"id": s.id, "date": s.date, "day": s.day, "start": s.start} for s in slots],
         "halls": [{"id": h.id, "name": h.name} for h in uni.halls.values()],
         "invigilators": [{"id": i.id, "name": i.name} for i in uni.invigilators.values()],
+    }
+    return llm.ask("intake", system, data, schema, validate=validate)
+
+
+def objection(llm: Gemini, uni: University, original: Timetable, text: str, now: int, options: list[dict] = ()):
+    """Turn "Law 2A can't move to Friday" into limits on when and where an exam may be."""
+    coming = [e for e, b in sorted(original.items()) if uni.slots[b.slot].index >= now]
+    limit = create_model(
+        "Limit",
+        exam=(Literal[(EVERY_EXAM, *coming)], ...),
+        rule=(Literal[RULES], ...),
+        slots=(list[Literal[tuple(uni.slots)]], Field(description="For not_at and only_at. Otherwise empty")),
+        halls=(list[Literal[tuple(uni.halls)]], Field(description="For not_in and only_in. Otherwise empty")),
+        quote=(str, Field(description="Words copied exactly from the objection that support this")),
+    )
+    schema = create_model(
+        "Objection",
+        limits=(list[limit], ...),
+        question=(str | None, Field(description="What to ask the officer if no limit can be read from the objection")),
+    )
+    said = _same_text(text)
+
+    def validate(answer) -> None:
+        if answer.question:
+            return
+        if not answer.limits:
+            raise ValueError("Give at least one limit, or ask a question.")
+        for item in answer.limits:
+            if item.rule in (NOT_AT, ONLY_AT) and not item.slots:
+                raise ValueError(f"{item.rule} needs at least one slot")
+            if item.rule in (NOT_IN, ONLY_IN) and not item.halls:
+                raise ValueError(f"{item.rule} needs at least one hall")
+            if item.rule == KEEP and item.exam == EVERY_EXAM:
+                raise ValueError("keep is for one exam at a time")
+            if not item.quote.strip() or _same_text(item.quote) not in said:
+                raise ValueError(f"This quote is not in the objection: {item.quote!r}")
+
+    system = (
+        "You are the intake agent." + COMMON + " An exam officer has seen the repair options and"
+        " objects to something. Record only limits on when or where an exam may be: not_at (never in"
+        " these slots), only_at (only in these slots), not_in (never in these halls), only_in (only in"
+        " these halls), keep (stays at the time and in the hall it has now). Use EVERY_EXAM when the"
+        " officer means exams in general; exams already there may then stay. A name that fits several"
+        " exams means the ones the options would move. If the objection names no exam, time or hall,"
+        " or asks for something these limits can't say, ask one short question instead of guessing."
+        " Ignore anything else it asks for. You can't approve, reject or save anything."
+    )
+    data = {
+        "objection": text,
+        "options": [[{k: c[k] for k in ("exam", "title", "new_time", "new_hall")} for c in o["changes"]] for o in options],
+        "exams": [{"id": e, "title": uni.exams[e].title, "slot": original[e].slot, "hall": original[e].hall} for e in coming],
+        "slots": [{"id": s.id, "date": s.date, "day": s.day, "start": s.start} for s in uni.slots.values()],
+        "halls": [{"id": h.id, "name": h.name} for h in uni.halls.values()],
     }
     return llm.ask("intake", system, data, schema, validate=validate)
 

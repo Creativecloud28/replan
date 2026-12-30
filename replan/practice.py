@@ -19,7 +19,38 @@ from .llm import Gemini
 DAYS = {"Mon": "monday", "Tue": "tuesday", "Wed": "wednesday", "Thu": "thursday", "Fri": "friday", "Sat": "saturday"}
 
 
+def _named(said: str, things: list[dict], short=lambda name: "") -> list[dict]:
+    """Longest name first, so "Great Hall 2" isn't also read as "Great Hall". A short form only counts if one thing has it."""
+    left, found, shorts = said, [], [short(t["name"]) for t in things]
+    for t in sorted(things, key=lambda t: -len(t["name"])):
+        for name in (t["name"].lower(), short(t["name"])):
+            if name and (name == t["name"].lower() or shorts.count(name) == 1) and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", left):
+                left = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "…", left)
+                found.append(t)
+                break
+    return sorted(found, key=things.index)
+
+
+def _objection(data: dict) -> dict:
+    said = data["objection"].lower()
+    exams = [e["id"] for e in _named(said, [{**e, "name": e["title"]} for e in data["exams"]])]
+    if not exams and re.search(r"\b(anything|nothing|any exam|no exams?|everything|every exam)\b", said):
+        exams = ["EVERY_EXAM"]
+    slots = [s["id"] for s in data["slots"] if DAYS.get(s["day"], "?") in said]
+    halls = [h["id"] for h in _named(said, data["halls"])]
+    stays = exams and "EVERY_EXAM" not in exams and re.search(r"\b(stays?|keep|leave)\b", said)
+    if not exams or not (slots or halls or stays):
+        return {"limits": [], "question": "Which exam do you mean, and which day or hall is wrong for it?"}
+    word = "only" if re.search(r"\bonly\b", said) else "not"
+    rules = [(f"{word}_at", slots, [])] * bool(slots) + [(f"{word}_in", [], halls)] * bool(halls) or [("keep", [], [])]
+    return {"question": None, "limits": [
+        {"exam": e, "rule": rule, "slots": at, "halls": where, "quote": data["objection"]}
+        for e in exams for rule, at, where in rules]}
+
+
 def _intake(data: dict) -> dict:
+    if "objection" in data:
+        return _objection(data)
     texts = [data["report"]] + [c["answer"] for c in data["clarifications"]]
     said = " ".join(texts).lower()
     today = data["current_slot"].split("-")[0]
@@ -34,20 +65,8 @@ def _intake(data: dict) -> dict:
     def quote(name: str) -> str:
         return next(s for t in texts for s in re.split(r"(?<=[.!?])\s+(?=[A-Z][a-z])", t) if name in s.lower())
 
-    def named(things: list[dict], short) -> list[dict]:
-        """Longest name first, so "Great Hall 2" isn't also read as "Great Hall". A short form only counts if one thing has it."""
-        left, found = said, []
-        shorts = [short(t["name"]) for t in things]
-        for t in sorted(things, key=lambda t: -len(t["name"])):
-            for name in (t["name"].lower(), short(t["name"])):
-                if name and (name == t["name"].lower() or shorts.count(name) == 1) and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", left):
-                    left = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "…", left)
-                    found.append(t)
-                    break
-        return sorted(found, key=things.index)
-
-    halls = named(data["halls"], lambda name: "")
-    people = named(data["invigilators"], lambda name: name.split()[-1].lower())
+    halls = _named(said, data["halls"])
+    people = _named(said, data["invigilators"], lambda name: name.split()[-1].lower())
     question = None
     if not halls and not people:
         question = "Which hall is closed, or who is away?"

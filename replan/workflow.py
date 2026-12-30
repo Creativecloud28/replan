@@ -4,9 +4,11 @@ State is saved after every step, so a run survives a restart and carries on wher
 stopped. Everything in the state is plain JSON.
 
   intake -> assess -> solve -> compare -> approve_plan -> apply -> notify
-     ^ |                | ^
-     | v                v |
+     ^ |                | ^              |
+     | v                v |              v
    clarify      negotiate -> approve_tradeoff
+
+At approve_plan the officer may also object in plain words: hear -> solve again, with limits.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from __future__ import annotations
 import operator
 import time
 from contextlib import nullcontext
+from dataclasses import replace
 from datetime import date
 from typing import Annotated, TypedDict
 
@@ -22,7 +25,8 @@ from langgraph.types import Command, interrupt
 
 from . import agents
 from .checker import check
-from .llm import AgentUnavailable, Gemini
+from .limits import bar
+from .llm import AgentUnavailable, Gemini, NoModel
 from .models import FLEXIBLE_RULES, ONE_DAY_NOTICE, Situation, Timetable, University
 from .solver import Plan, SolverTimeout, explain, repair
 from .store import (
@@ -35,6 +39,8 @@ from .store import (
 )
 
 MAX_QUESTIONS = 3
+MAX_OBJECTIONS = 5  # in one run. Each may cost two AI answers
+MAX_OBJECTION_LENGTH = 500
 # For each option. Most take a few seconds. The rest is room for a slow or busy computer,
 # which would otherwise run out of time and offer fewer options.
 SOLVER_SECONDS = 60
@@ -56,6 +62,11 @@ class State(TypedDict, total=False):
     proposal: dict
     options: list[dict]
     comparison: dict
+    objection: str
+    objections: int  # how many so far
+    limits: list[dict]  # what the officer has ruled out, for this repair only
+    before: dict | None  # what to go back to if an objection leads nowhere
+    note: str | None  # shown above the options
     chosen: int
     version: int
     notices: list[dict]
@@ -183,6 +194,10 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
             trace = [*error.trace, llm.event("impact", "fallback", why=str(error))]
         return Command(goto="solve", update={"impact": {**facts, **judged}, "trace": [found, *trace]})
 
+    def go_back(state: State, note: str, trace: list[dict]) -> Command:
+        """An objection led nowhere. The options from before it still stand."""
+        return Command(goto="approve_plan", update={**state["before"], "before": None, "note": note, "trace": trace})
+
     # --- repairing ---
 
     def solve(state: State) -> Command:
@@ -194,6 +209,8 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
                 plans = repair(uni, original, situation, relaxed, seconds=SOLVER_SECONDS)
                 why = None if plans else explain(uni, original, situation, relaxed, seconds=SOLVER_SECONDS)
         except SolverTimeout as error:
+            if state.get("before"):
+                return go_back(state, "The solver ran out of time on that, so it isn't known whether it can be done. The earlier options still stand.", [])
             return Command(goto=END, update={"status": "timeout", "message": str(error)})
 
         options = []
@@ -208,13 +225,15 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
                 **_cost(plan),
             })
         if options:
-            return Command(goto="compare", update={"options": options, "trace": [
+            return Command(goto="compare", update={"options": options, "before": None, "trace": [
                 llm.event("solver", "solved", plans=len(plans), relaxed=sorted(relaxed),
                           seconds=round(time.monotonic() - started, 1)),
                 llm.event("checker", "passed", plans=len(plans)),
             ]})
         trace = [llm.event("solver", "conflict", rules=sorted(why.conflict), possible=why.possible,
                            seconds=round(time.monotonic() - started, 1))]
+        if not why.possible and state.get("before"):
+            return go_back(state, "No timetable fits that, even with every flexible rule relaxed. The earlier options still stand.", trace)
         if not why.possible:
             return Command(goto=END, update={
                 "trace": trace, "status": "impossible",
@@ -263,10 +282,12 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
     def approve_tradeoff(state: State) -> Command:
         allowed = [c["relax"] for c in state["proposal"]["choices"]]
         request = {"type": "tradeoff", "conflict": state["conflict"]["rules"],
-                   "situation": state["situation"], **state["proposal"]}
+                   "situation": state["situation"], "limits": state.get("limits", []), **state["proposal"]}
         while True:
             reply = _ask_human(request)
             if isinstance(reply, dict) and reply.get("approve") is False:
+                if state.get("before"):
+                    return go_back(state, "Every rule stays. The earlier options still stand.", [])
                 return Command(goto=END, update={"status": "rejected", "message": "The trade-off was rejected. Nothing changed."})
             if isinstance(reply, dict) and reply.get("approve") is True and isinstance(reply.get("relax"), list):
                 if sorted(reply["relax"]) in allowed:
@@ -281,6 +302,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
             "rules_relaxed_with_approval": state["relaxed"],
             "options": [{"option": n, **{k: v for k, v in o.items() if k != "timetable"}}
                         for n, o in enumerate(state["options"], 1)],
+            **({"limits_set_by_the_officer": state["limits"]} if state.get("limits") else {}),
         }
         try:
             answer, trace = agents.compare_options(llm, facts)
@@ -297,6 +319,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
         request = {
             "type": "plan", "situation": state["situation"], "relaxed": state["relaxed"],
             "impact": state["impact"], "options": state["options"], **state["comparison"],
+            "limits": state.get("limits", []), **({"error": state["note"]} if state.get("note") else {}),
         }
         while True:
             reply = _ask_human(request)
@@ -306,7 +329,39 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
                 option = reply.get("option")
                 if type(option) is int and 1 <= option <= count:
                     return Command(goto="apply", update={"chosen": option})
-            request = {**request, "error": f"Reply with approve true or false, and option from 1 to {count}"}
+            error = f"Reply with approve true or false, and option from 1 to {count}"
+            if isinstance(reply, dict) and "object" in reply:
+                said = reply["object"].strip() if isinstance(reply["object"], str) else ""
+                if not said or len(said) > MAX_OBJECTION_LENGTH:
+                    error = f"Say what is wrong in up to {MAX_OBJECTION_LENGTH} characters."
+                elif state.get("objections", 0) >= MAX_OBJECTIONS:
+                    error = f"One repair takes {MAX_OBJECTIONS} objections, and that was the last. Approve one or reject them all."
+                else:
+                    return Command(goto="hear", update={
+                        "objection": said, "objections": state.get("objections", 0) + 1,
+                        "trace": [llm.event("you", "objected", said=said)]})
+            request = {**request, "error": error}
+
+    def hear(state: State) -> Command:
+        """Turn the officer's objection into limits, then let the solver try again."""
+        original, situation = unpack(state)
+        try:
+            answer, trace = agents.objection(llm, uni, original, state["objection"], state["now"], state["options"])
+        except NoModel:
+            raise  # another provider or practice mode takes this step, as with the report
+        except AgentUnavailable as error:
+            return Command(goto="approve_plan", update={
+                "note": "That could not be turned into a limit. Name the exam, and when or where it can't be.",
+                "trace": [*error.trace, llm.event("intake", "fallback", why=str(error))]})
+        if answer.question:
+            return Command(goto="approve_plan", update={"note": answer.question, "trace": trace})
+        limits = [item.model_dump() for item in answer.limits]
+        return Command(goto="solve", update={
+            "situation": situation_to_json(bar(uni, original, situation, limits)),
+            "limits": state.get("limits", []) + limits, "note": None, "trace": trace,
+            "before": {"options": state["options"], "comparison": state["comparison"], "relaxed": state["relaxed"],
+                       "situation": state["situation"], "limits": state.get("limits", [])},
+        })
 
     def apply(state: State) -> Command:
         original, situation = unpack(state)
@@ -316,7 +371,8 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
             return Command(goto=END, update={"status": "failed_check", "message": "The plan failed its final check."})
         try:
             # Notice is about this change only, so it is not carried into later repairs.
-            number = store.apply(state["run_id"], state["base_version"], timetable, situation, relaxed - {ONE_DAY_NOTICE}, label=state["report"])
+            in_force = replace(situation, barred_slots=frozenset(), barred_halls=frozenset())  # nor are the officer's limits
+            number = store.apply(state["run_id"], state["base_version"], timetable, in_force, relaxed - {ONE_DAY_NOTICE}, label=state["report"])
         except StaleVersion as error:
             return Command(goto=END, update={"status": "stale", "message": f"{error}. Please run it again."})
         return Command(goto="notify", update={
@@ -342,11 +398,12 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
     graph.add_node("intake", intake)
     graph.add_node("clarify", clarify, destinations=("intake", END))
     graph.add_node("assess", assess, destinations=("solve", END))
-    graph.add_node("solve", solve, destinations=("compare", "negotiate", END))
+    graph.add_node("solve", solve, destinations=("compare", "negotiate", "approve_plan", END))
     graph.add_node("negotiate", negotiate)
-    graph.add_node("approve_tradeoff", approve_tradeoff, destinations=("solve", END))
+    graph.add_node("approve_tradeoff", approve_tradeoff, destinations=("solve", "approve_plan", END))
     graph.add_node("compare", compare)
-    graph.add_node("approve_plan", approve_plan, destinations=("apply", END))
+    graph.add_node("approve_plan", approve_plan, destinations=("apply", "hear", END))
+    graph.add_node("hear", hear, destinations=("solve", "approve_plan"))
     graph.add_node("apply", apply, destinations=("notify", END))
     graph.add_node("notify", notify)
     graph.add_edge(START, "intake")

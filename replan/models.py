@@ -93,7 +93,7 @@ Timetable = Mapping[str, Booking]
 
 @dataclass(frozen=True)
 class Situation:
-    """What has gone wrong, and when we are asking.
+    """What has gone wrong, when we are asking, and what the officer has ruled out for this repair.
 
     Exams in slots before `now` have been sat and can never change.
     """
@@ -101,13 +101,17 @@ class Situation:
     closed_halls: frozenset[tuple[str, str]] = field(default_factory=frozenset)  # (hall, slot)
     away: frozenset[tuple[str, str]] = field(default_factory=frozenset)  # (invigilator, slot)
     now: int = 0
+    barred_slots: frozenset[tuple[str, str]] = field(default_factory=frozenset)  # (exam, slot)
+    barred_halls: frozenset[tuple[str, str]] = field(default_factory=frozenset)  # (exam, hall)
 
 
 def validate_inputs(uni: University, situation: Situation, relaxed: frozenset[str]) -> None:
     """Reject unknown ids, so a typo can't silently mean 'nothing is wrong'."""
     unknown = [h for h, _ in situation.closed_halls if h not in uni.halls]
     unknown += [i for i, _ in situation.away if i not in uni.invigilators]
-    unknown += [s for _, s in situation.closed_halls | situation.away if s not in uni.slots]
+    unknown += [s for _, s in situation.closed_halls | situation.away | situation.barred_slots if s not in uni.slots]
+    unknown += [e for e, _ in situation.barred_slots | situation.barred_halls if e not in uni.exams]
+    unknown += [h for _, h in situation.barred_halls if h not in uni.halls]
     unknown += [r for r in relaxed if r not in FLEXIBLE_RULES]
     if unknown:
         raise ValueError(f"Unknown ids: {sorted(set(unknown))}")

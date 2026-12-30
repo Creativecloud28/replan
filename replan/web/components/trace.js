@@ -1,6 +1,6 @@
 /** Every step of a run: what each agent concluded, what was rejected, and how it recovered. */
 import { h, plural } from "../lib/dom.js";
-import { WORKING } from "../lib/words.js";
+import { limitWords, when, WORKING } from "../lib/words.js";
 
 let world, run;
 const rule = (id) => world.rules[id] || id;
@@ -14,16 +14,6 @@ function reason(why) {
   return why.split(": ")[0];
 }
 
-/** Name slots the way people do: "Wed 09:00, 12:30, 16:00". */
-export function when(world, ids) {
-  const days = new Map();
-  for (const id of ids) {
-    const s = world.slots.find((x) => x.id === id);
-    if (s) days.set(s.day, [...(days.get(s.day) || []), s.start]);
-  }
-  return [...days].map(([day, starts]) => `${day} ${starts.join(", ")}`).join("; ");
-}
-
 const quoted = (text) => h("q", {}, text);
 const line = (...parts) => h("p", {}, ...parts);
 
@@ -32,6 +22,7 @@ function conclusion(e) {
   const a = e.answer;
   if (e.agent === "intake") {
     if (a.question) return [line(h("strong", {}, "Too unclear to act on, so it asked: "), quoted(a.question))];
+    if (a.limits) return a.limits.map((x) => line(h("strong", {}, `${limitWords(world, x)}. `), "Evidence: ", quoted(x.quote)));
     return [...a.closures.map((c) => [world.halls.find((x) => x.id === c.hall)?.name || c.hall, "closed", c]),
       ...a.absences.map((x) => [world.invigilators[x.invigilator] || x.invigilator, "away", x])]
       .map(([name, state, item]) => line(h("strong", {}, `${name} ${state}: `), `${when(world, item.slots)}. Evidence: `, quoted(item.quote)));
@@ -82,6 +73,7 @@ function describe(e) {
     case "conflict": return [e.possible ? `No valid timetable. In the way: ${e.rules.map(rule).join("; ")}` : "No valid timetable, even with every flexible rule relaxed", true];
     case "passed": return [`Independently confirmed ${plural(e.plans, "repair")}`];
     case "started": return ["Report received"];
+    case "objected": return [`Objected: “${e.said}”`];
     case "saved": return [`Saved as version ${e.version}`];
     case "tool": {
       const rules = (e.input?.rules || []).map(rule).join("; ");

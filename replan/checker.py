@@ -97,6 +97,10 @@ def check(
         if not already_sat:
             if (hall.id, slot.id) in situation.closed_halls:
                 fail("closed_hall", f"{exam_id} is in {hall.name} at {slot.id}, which is closed")
+            if (exam_id, slot.id) in situation.barred_slots:
+                fail("officer_limit", f"{exam_id} is at {slot.id}, which the officer ruled out")
+            if (exam_id, hall.id) in situation.barred_halls:
+                fail("officer_limit", f"{exam_id} is in {hall.name}, which the officer ruled out")
             for person in booking.invigilators:
                 if (person, slot.id) in situation.away:
                     fail("invigilator_away", f"{person} is away at {slot.id} but assigned to {exam_id}")

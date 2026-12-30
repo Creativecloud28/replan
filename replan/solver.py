@@ -106,7 +106,7 @@ class _Model:
                         continue
                     if slot.day == "Sat" and NO_SATURDAY not in relaxed:
                         continue
-                    if pins and pins.get(e, s) != s:
+                    if (pins and pins.get(e, s) != s) or (e, s) in situation.barred_slots:
                         continue
                     if slot.minutes and exam.minutes > slot.minutes:
                         continue
@@ -127,6 +127,7 @@ class _Model:
                             hall.capacity >= len(exam.students)
                             and (hall.step_free or not exam.needs_step_free)
                             and (h, s) not in situation.closed_halls
+                            and (e, h) not in situation.barred_halls
                         )
                     if allowed:
                         var = m.new_bool_var(f"{e}@{s}/{h}")

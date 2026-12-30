@@ -19,3 +19,14 @@
   /* Approve stays within reach of a thumb, however long the options are. */
   .decide footer { position: sticky; bottom: 0; margin-inline: calc(-1 * var(--edge)); padding: 12px var(--edge); background: var(--page); }
 }
+/* Or say what is wrong with them. */
+.objection { display: grid; gap: 12px; max-width: 900px; padding-top: var(--s3); border-top: 2px solid var(--line); }
+.objection label { font-size: clamp(19px, 1.5vw, 22px); font-weight: 700; letter-spacing: -.01em; }
+.objection > div { display: flex; gap: 12px; }
+.objection input { flex: 1; min-width: 0; min-height: 52px; padding: 0 18px; border: 2px solid var(--ink); border-radius: var(--r2); background: var(--sheet); font-size: 18px; }
+.objection input::placeholder { color: #66757c; opacity: 1; }
+.objection input:focus-visible { outline: 4px solid var(--caution); outline-offset: 0; }
+.limits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-2); }
+.limits span { padding: 3px 10px; border-radius: 3px; background: var(--ink); color: #fff; font-weight: 600; }
+@media (max-width: 760px) { .objection > div { flex-direction: column; } .objection .link { width: 100%; } }
+.decide .note { font-weight: 650; color: var(--ink); }

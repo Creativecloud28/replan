@@ -4,7 +4,7 @@ import { listed, plural } from "./dom.js";
 export const WORKING = {
   intake: "Reading the report", assess: "Seeing who is affected", solve: "Finding new places",
   negotiate: "Testing which rule could bend", compare: "Comparing the options",
-  apply: "Saving the new timetable", notify: "Drafting student notices",
+  hear: "Reading your objection", apply: "Saving the new timetable", notify: "Drafting student notices",
 };
 
 /** Why keyword rules are standing in for the AI. */
@@ -43,10 +43,33 @@ export const examName = (world, id) => world.exams[id].title.replace(/ (?=\S+$)/
 /** Where an exam goes, saying only what changes. */
 export const newPlace = (c) => [c.new_time !== c.old_time && dayTime(c.new_time), c.new_hall !== c.old_hall && c.new_hall].filter(Boolean).join(", ");
 
+/** One of the officer's limits, as the code understood it: "Physics 1A not on Fri 09:00, 12:30". */
+export function limitWords(world, { exam, rule, slots, halls }) {
+  const who = exam === "EVERY_EXAM" ? "Nothing else" : examName(world, exam);
+  const times = () => when(world, slots, true), places = () => listed(halls.map((id) => world.halls.find((x) => x.id === id)?.name || id));
+  const every = exam === "EVERY_EXAM";
+  return `${every && rule.startsWith("only") ? "Other exams" : who} ${{
+    not_at: () => every ? `may move to ${times()}` : `not on ${times()}`, only_at: () => `only on ${times()}`,
+    not_in: () => every ? `may move to ${places()}` : `not in ${places()}`, only_in: () => `only in ${places()}`,
+    keep: () => "stays where it is",
+  }[rule]()}`;
+}
+
+/** Name slots the way people do: "Wed 09:00, 12:30, 16:00", or with `short` just "Wed" for a whole day. */
+export function when(world, ids, short = false) {
+  const days = new Map();
+  for (const id of ids) {
+    const s = world.slots.find((x) => x.id === id);
+    if (s) days.set(s.day, [...(days.get(s.day) || []), s.start]);
+  }
+  const whole = (day, starts) => short && starts.length === world.slots.filter((s) => s.day === day).length;
+  return [...days].map(([day, starts]) => whole(day, starts) ? day : `${day} ${starts.join(", ")}`).join("; ");
+}
+
 /** The closures and absences this run has found, before or after the options exist. */
 export function found(run) {
   if (run?.waiting?.situation) return run.waiting.situation;
-  const answer = run?.events.findLast((e) => e.agent === "intake" && e.event === "answer")?.answer;
+  const answer = run?.events.findLast((e) => e.agent === "intake" && e.event === "answer" && !e.answer.limits)?.answer;
   if (!answer || answer.question) return null;
   return {
     closed_halls: answer.closures.flatMap((c) => c.slots.map((s) => [c.hall, s])),
