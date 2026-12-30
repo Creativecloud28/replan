@@ -267,3 +267,4 @@ body[data-screen="start"] #mode[data-mode="live"] { background: rgba(18, 183, 10
   .rp-tile.hit, .status-pill.on i, .rp-status::before, .rp-typed::after { animation: none; }
   .bar-fill, .step-panel { animation: none; }
 }
+.ev-note { padding: 10px 14px; border-radius: 10px; background: var(--amber-soft); color: var(--amber) !important; font-size: 15px !important; }

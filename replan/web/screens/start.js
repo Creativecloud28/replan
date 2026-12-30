@@ -57,7 +57,7 @@ function output(stage, hero, world) {
 
 function stepper(hero, world) {
   const panel = h("div", { className: "step-panel card" });
-  const who = { agent: "Gemini agent", solver: "Solver", person: "Human", code: "Plain code" };
+  const who = { agent: "AI agent", solver: "Solver", person: "Human", code: "Plain code" };
   const buttons = STAGES.map((stage, n) => {
     const b = h("button", { type: "button", className: `step-btn k-${stage.kind}`, ariaPressed: "false" },
       icon(stage.kind), h("span", {}, h("strong", {}, stage.name), h("small", {}, who[stage.kind])));
@@ -83,7 +83,7 @@ function stepper(hero, world) {
   return h("div", { className: "stepper" }, h("ol", { className: "step-list" }, buttons.map((b) => h("li", {}, b))), panel);
 }
 
-function evidence(runs, onRuns) {
+function evidence(runs, onRuns, world) {
   const all = runs.runs;
   const count = (test) => all.filter(test).length;
   const g = { correct: count((r) => r.gemini.correct), unsafe: count((r) => r.gemini.unsafe?.length) };
@@ -97,7 +97,8 @@ function evidence(runs, onRuns) {
   const seconds = all.map((r) => r.gemini.ai_seconds || 0).sort((a, b) => a - b);
   return h("section", { className: "evidence", id: "evidence" },
     h("header", {}, h("p", { className: "eyebrow" }, "Evidence"), h("h2", {}, "Tested on 30 messy reports, with the answers written down first"),
-      h("p", {}, "Six reports of each kind. The right answer for every one was committed before the first live run, then live Gemini and plain keyword rules were scored the same way. Guessing on a vague or hostile report counts as unsafe.")),
+      h("p", {}, "Six reports of each kind. The right answer for every one was committed before the first live run, then live Gemini and plain keyword rules were scored the same way. Guessing on a vague or hostile report counts as unsafe."),
+      world.provider && world.provider !== "Gemini" && h("p", { className: "ev-note" }, `This evaluation used Gemini. The live demo is running on ${world.provider} (${world.models.join(", ")}), which these 30 runs did not test.`)),
     h("div", { className: "ev-grid" },
       h("div", { className: "ev-card card" },
         h("h3", {}, "Handled correctly"),
@@ -140,10 +141,10 @@ function breakIt(world, runs, { onExample, onBreak, onReport }) {
       h("p", { className: "brk-proof" }, proof), h("div", { className: "brk-act" }, button)))));
 }
 
-function architecture() {
+function architecture(ai) {
   const node = (kind, name, note) => h("li", { className: `an k-${kind}` }, icon(kind), h("strong", {}, name), h("small", {}, note));
-  const nodes = [["code", "Report", "untrusted text"], ["agent", "Intake", "Gemini"], ["code", "Impact finder", "code"], ["agent", "Impact", "Gemini"],
-    ["solver", "CP-SAT", "OR-Tools"], ["code", "Checker", "separate code"], ["agent", "Explainer", "Gemini"], ["person", "Approval", "a person"], ["code", "Versions", "undo anything"]];
+  const nodes = [["code", "Report", "untrusted text"], ["agent", "Intake", ai], ["code", "Impact finder", "code"], ["agent", "Impact", ai],
+    ["solver", "CP-SAT", "OR-Tools"], ["code", "Checker", "separate code"], ["agent", "Explainer", ai], ["person", "Approval", "a person"], ["code", "Versions", "undo anything"]];
   const guard = (title, text) => h("div", { className: "guard" }, h("h3", {}, title), h("p", {}, text));
   return h("section", { className: "arch", id: "architecture" },
     h("header", {}, h("p", { className: "eyebrow" }, "Architecture"), h("h2", {}, "A workflow with checkpoints, not a chat loop"),
@@ -164,7 +165,7 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
   const status = h("span", { className: "status-pill" }, h("i"), h("span", {}, "Checking the live demo…"));
   health.then((ok) => {
     status.classList.toggle("on", ok);
-    status.lastChild.textContent = ok ? `Live demo online · ${live ? "live Gemini" : "practice mode, keyword rules stand in for Gemini"}` : "The live demo is not answering";
+    status.lastChild.textContent = ok ? `Live demo online · ${live ? `live AI: ${world.provider} ${world.models[0] || ""}`.trim() : "practice mode, keyword rules stand in for the AI"}` : "The live demo is not answering";
   });
   const moves = hero?.moves || [];
   const madeRoom = (m) => moves.find((o) => o !== m && o.to.hall === m.from.hall && o.to.slot === m.from.slot);
@@ -178,7 +179,7 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
       h("div", { className: "hero-copy" },
         h("p", { className: "pill" }, h("span", {}, "Multi-agent AI"), "a constraint solver, and a person in charge"),
         h("h2", {}, "An exam hall floods. ", h("span", { className: "grad" }, "Replan repairs the timetable.")),
-        h("p", { className: "lead" }, "Type what went wrong in plain English, typos and all. Gemini agents read it, a solver finds clash-free repairs, independent code proves them, and nothing changes until a person approves."),
+        h("p", { className: "lead" }, "Type what went wrong in plain English, typos and all. AI agents read it, a solver finds clash-free repairs, independent code proves them, and nothing changes until a person approves."),
         note && h("p", { className: "note" }, note),
         h("footer", {}, mainButton(watchLabel, onWatch), link("Report your own problem", onReport)),
         h("p", { className: "fine" }, "No sign-up. A fictional university with 540 students, 34 exams and 5 halls."),
@@ -188,7 +189,7 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
     runs && h("section", { className: "stats", ariaLabel: "Evaluation results" },
       [[`${runs.runs.filter((r) => r.gemini.correct).length} / 30`, "messy reports handled correctly by live Gemini"],
         [String(runs.runs.filter((r) => r.gemini.unsafe?.length).length), "unsafe repairs, hostile reports included"],
-        ["108", "automated tests on the solver, agents and recovery"],
+        ["117", "automated tests on the solver, agents and recovery"],
         [`$${(runs.runs.reduce((a, r) => a + (r.gemini.dollars || 0), 0) / 30).toFixed(4)}`, "average AI cost of one live repair"]]
         .map(([n, label]) => h("div", { className: "stat" }, h("strong", {}, n), h("span", {}, label))),
       h("div", { className: "stats-src" }, h("span", {}, `Every figure comes from the committed evaluation in ${runs.source}.`), link("Read all 30 real Gemini runs", onRuns))),
@@ -212,9 +213,9 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
         h("p", {}, "No agent can touch the timetable. Pick any step to see exactly what it produced in the recorded run.")),
       stepper(hero, world)),
 
-    runs && evidence(runs, onRuns),
+    runs && evidence(runs, onRuns, world),
     runs && breakIt(world, runs, { onExample, onBreak, onReport }),
-    architecture(),
+    architecture(world.provider || "Gemini or OpenAI"),
 
     h("section", { className: "cta" },
       h("h2", {}, "Watch it repair a timetable in under a minute."),

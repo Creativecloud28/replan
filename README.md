@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-4f46e5)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-067647)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-067647)
-![Tests](https://img.shields.io/badge/tests-108-1f5fe0)
+![Tests](https://img.shields.io/badge/tests-117-1f5fe0)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -50,7 +50,7 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 | When no valid timetable exists | It guesses | A negotiator agent **tests which rule could bend** with the solver, and a person decides |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 108 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 117 tests |
 
 ## What it does
 
@@ -72,11 +72,13 @@ The public demo stays in practice mode because Google's terms require a paid key
 
 | | Live run | Practice run |
 |---|---|---|
-| Agents | Google Gemini | Keyword rules, **no AI** |
+| Agents | Google Gemini, or OpenAI | Keyword rules, **no AI** |
 | Solver, checker, approvals, undo, recovery | Real | Real |
 | Needs a key | Yes | No |
 
-A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if Gemini can't be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI.
+A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if the AI can't be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI, and it names the provider and model that a live run uses.
+
+**Gemini or OpenAI.** The agents run on Gemini by default. Set `REPLAN_PROVIDER=openai` and `OPENAI_API_KEY` to run the same agents on OpenAI (`gpt-5-mini`, backup `gpt-4.1-mini`). The schemas, checks, retries, tool calls, backup models, spend tracking and daily limits are the same for both. The 30 recorded runs in this README were made with Gemini only; when the live demo runs on OpenAI, its home page says that the evaluation did not test it.
 
 **Cost:** the 10 test incidents that reached a plan with every agent answering cost about $0.004 each on `gemini-3.5-flash-lite` at Google's prices on 30 December 2026, counting thinking tokens. **Details** shows the cost of every live run.
 
@@ -119,7 +121,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 | `replan/solver.py` | Finds repairs, and explains why none exists |
 | `replan/checker.py` | Checks any timetable against every rule |
 | `replan/agents.py` | The four agents and the checks on their answers |
-| `replan/llm.py` | Talks to Gemini: backup models, one retry for a bad answer, trace |
+| `replan/llm.py` | Talks to Gemini or OpenAI: backup models, one retry for a bad answer, trace |
 | `replan/workflow.py` | The steps, approvals and recovery |
 | `replan/turns.py` | The queue for the solver |
 | `replan/store.py`, `storage.py` | Timetable versions; SQLite or PostgreSQL |
@@ -141,7 +143,7 @@ pip install -r requirements.txt
 python -m replan.server --practice
 ```
 
-Open http://localhost:8000. For live mode, create a free key in [Google AI Studio](https://aistudio.google.com/api-keys), set it as `GEMINI_API_KEY`, and leave out `--practice`. Google may use free-tier content to improve its products, so use only fictional data.
+Open http://localhost:8000. For live mode, create a free key in [Google AI Studio](https://aistudio.google.com/api-keys), set it as `GEMINI_API_KEY`, and leave out `--practice`. To use OpenAI instead, set `OPENAI_API_KEY` and `REPLAN_PROVIDER=openai`. Google may use free-tier content to improve its products, so use only fictional data.
 
 | Variable | Meaning |
 |---|---|
@@ -149,7 +151,10 @@ Open http://localhost:8000. For live mode, create a free key in [Google AI Studi
 | `REPLAN_RUNS_PER_VISITOR` | Live runs per visitor per day. Default 5 |
 | `REPLAN_RUNS_PER_ADDRESS` | Live runs per internet address per day. Default 25 |
 | `REPLAN_DOLLARS_PER_DAY` | AI spending per day for the whole site. Default 2 |
-| `GEMINI_API_KEY` | Needed for live mode |
+| `REPLAN_PROVIDER` | `gemini` or `openai`. Without it, Gemini is used unless `OPENAI_API_KEY` is the only key set |
+| `GEMINI_API_KEY` | Needed for live mode on Gemini |
+| `OPENAI_API_KEY` | Needed for live mode on OpenAI |
+| `OPENAI_MODELS` | OpenAI models to try in order, comma-separated. Default `gpt-5-mini,gpt-4.1-mini` |
 | `DATABASE_URL` | A PostgreSQL address. Without it, SQLite files in `.state/` are used |
 | `PORT` | Defaults to 8000 |
 | `FORWARDED_ALLOW_IPS` | Set to `*` behind a host's proxy, so cookies are marked secure |
@@ -160,11 +165,14 @@ Open http://localhost:8000. For live mode, create a free key in [Google AI Studi
 
 For live AI, also set `REPLAN_MODE` to `live` and `GEMINI_API_KEY` to a key from a paid Google project. Google's terms require the paid service for apps offered to users in the EEA, Switzerland and the UK. Set a [spending cap](https://aistudio.google.com/docs/billing#project-spend-caps) on that project as well. Google's cap can lag by about 10 minutes, which is why the site keeps its own.
 
+To run live on OpenAI instead, set `REPLAN_MODE` to `live`, `REPLAN_PROVIDER` to `openai` and `OPENAI_API_KEY` to your key, and set a monthly budget limit in the OpenAI dashboard as well. A model that isn't in the price list counts towards the site's own $2 limit at a high price, so the limit can only err on the safe side.
+
 ## Built with
 
 Built during the Zyrelyx Global AI Hackathon, December 2026. Third-party parts, all used under their own licences:
 
 - [Google Gemini](https://ai.google.dev) (`gemini-3.5-flash-lite`, backup `gemini-3.1-flash-lite`) through the `google-genai` SDK
+- [OpenAI](https://platform.openai.com) chat completions API (`gpt-5-mini`, backup `gpt-4.1-mini`), called directly with `httpx`, as an optional provider
 - [OR-Tools](https://developers.google.com/optimization) CP-SAT for the solver
 - [LangGraph](https://github.com/langchain-ai/langgraph) with its SQLite and PostgreSQL checkpointers for saved progress
 - [FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) for the server, [psycopg](https://www.psycopg.org) for PostgreSQL
@@ -179,7 +187,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-108 tests cover the solver, checker, queue, agents, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay and the web app. The agent tests use the real Gemini SDK with scripted replies, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+117 tests cover the solver, checker, queue, agents, both AI providers, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
