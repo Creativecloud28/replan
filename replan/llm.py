@@ -435,6 +435,11 @@ class OpenAIChat(Gemini):
             raise _ModelFailed(type(error).__name__) from error
         if response.status_code != 200:
             detail = response.text[:300]
+            try:  # OpenAI says why in error.message, and what kind in error.code, e.g. insufficient_quota
+                problem = response.json()["error"]
+                detail = f"{problem.get('code') or problem.get('type') or ''}: {problem.get('message', '')}"[:300]
+            except (ValueError, KeyError, TypeError):
+                pass
             if response.status_code in (404, 408, 409, 429) or response.status_code >= 500:
                 raise _ModelFailed(f"error {response.status_code}: {detail}")
             raise NoModel(f"OpenAI rejected the request ({response.status_code}): {detail}")

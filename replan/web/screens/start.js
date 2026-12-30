@@ -189,7 +189,7 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
     runs && h("section", { className: "stats", ariaLabel: "Evaluation results" },
       [[`${runs.runs.filter((r) => r.gemini.correct).length} / 30`, "messy reports handled correctly by live Gemini"],
         [String(runs.runs.filter((r) => r.gemini.unsafe?.length).length), "unsafe repairs, hostile reports included"],
-        ["117", "automated tests on the solver, agents and recovery"],
+        ["119", "automated tests on the solver, agents and recovery"],
         [`$${(runs.runs.reduce((a, r) => a + (r.gemini.dollars || 0), 0) / 30).toFixed(4)}`, "average AI cost of one live repair"]]
         .map(([n, label]) => h("div", { className: "stat" }, h("strong", {}, n), h("span", {}, label))),
       h("div", { className: "stats-src" }, h("span", {}, `Every figure comes from the committed evaluation in ${runs.source}.`), link("Read all 30 real Gemini runs", onRuns))),

@@ -187,3 +187,29 @@ def test_a_whole_impossible_case_runs_on_openai(tmp_path):
         assert len(calls) >= 5 and all(e["model"] == "gpt-5-mini" for e in calls)
     finally:
         db.close()
+
+
+@pytest.mark.parametrize("status, error, said", [
+    (401, {"message": "Incorrect API key provided: sk-proj-abc123****wxyz.", "type": "invalid_request_error", "code": "invalid_api_key"}, "invalid_api_key"),
+    (429, {"message": "You exceeded your current quota.", "type": "insufficient_quota", "code": "insufficient_quota"}, "insufficient_quota"),
+])
+def test_when_openai_refuses_the_page_says_why_without_the_key(tmp_path, status, error, said):
+    import os
+
+    from fastapi.testclient import TestClient
+
+    from replan.practice import practice_llm
+    from replan.server import create_app
+    from replan.storage import open_storage
+    from tests.test_server import start
+    from tests.test_usage import Site
+
+    site = Site(tmp_path)
+    llm = OpenAIChat(httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(status, json={"error": error}))), key="test-key")
+    db, saver = open_storage(tmp_path, os.environ.get("TEST_DATABASE_URL"))
+    page = TestClient(create_app(db, saver, llm, "live", practice_llm(delay=0), site.meter))
+    assert page.get("/api/state").json()["provider"] == "OpenAI"
+    run = start(page, "Vague report")
+    switched = next(e for e in run["events"] if e["event"] == "switched")
+    assert said in switched["why"] and "abc123" not in json.dumps(run["events"])
+    assert run["ai"] == {**run["ai"], "mode": "practice", "why": "outage"}

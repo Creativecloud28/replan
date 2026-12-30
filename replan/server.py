@@ -98,6 +98,11 @@ class Visitor:
         self.lock = threading.Lock()
 
 
+def unsecret(text: str) -> str:
+    """Hide anything that looks like an API key, since providers quote part of a rejected key."""
+    return re.sub(r"(sk-|AIza)[\w*.-]+", r"\1…", text)
+
+
 def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                practice: Gemini | None = None, meter: Meter | None = None) -> FastAPI:
     """A live app also needs `practice`, which takes over when `meter` says so."""
@@ -214,12 +219,18 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
                     record(llm.event("workflow", "resumed", next=who.viewer.view(run_id)["next"]))
                 try:
                     work(runner(llm if live.ai["mode"] == "live" else practice, faults))
-                except NoModel:
+                except NoModel as error:
                     if live.ai["mode"] != "live":
                         raise
-                    # Google is down, or its own spending cap is reached. Carry on, clearly labelled.
+                    # The provider is down, refused the key, or its own spending cap is reached.
+                    # Carry on, clearly labelled, and keep what went wrong on record.
                     live.ai = meter.drop(who.name, run_id, "outage")
-                    record(llm.event("workflow", "switched"))
+                    saved = {e["id"] for e in live.events}
+                    for event in getattr(error, "trace", ()):
+                        if event["id"] not in saved:
+                            record(event)
+                    log.warning("Run %s switched to practice mode: %s", run_id, unsecret(str(error)))
+                    record(llm.event("workflow", "switched", why=unsecret(str(error))[:300]))
                     carry_on(practice)
             except SimulatedCrash:
                 # Forget everything in memory, as a real crash would. Only the database is left.
