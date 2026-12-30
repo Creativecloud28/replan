@@ -28,12 +28,13 @@ class FakeNetwork:
 
     def __init__(self, **script):
         self.script = {agent: list(replies) for agent, replies in script.items()}
-        self.requests = []
+        self.requests, self.waits = [], []
 
     def __call__(self, request):
         body = json.loads(request.content)
         agent = re.match(r"You are the (\w+) agent", body["system_instruction"])[1]
         self.requests.append((agent, body))
+        self.waits.append(round(request.extensions["timeout"]["read"]))
         replies = self.script.get(agent)
         reply = replies.pop(0) if replies else 503
         if callable(reply):
@@ -283,6 +284,12 @@ def test_backup_model_takes_over(world, failure):
     net = FakeNetwork(intake=[failure, closure(slots=["Sat-1"])])
     assert world(net).start("r1", REPORT, 0)["state"]["status"] == "no_change"
     assert [b["model"] for b in net.sent_to("intake")] == list(MODELS[:2])
+
+
+def test_a_slow_model_is_given_up_on_sooner_when_another_can_take_over(world):
+    net = FakeNetwork(intake=["timeout", "timeout", closure(slots=["Sat-1"])])
+    assert world(net).start("r1", REPORT, 0)["state"]["status"] == "no_change"
+    assert net.waits == [12, 12, 20]  # seconds; nothing comes after the last one
 
 
 def test_bad_key_is_reported_without_trying_the_backup(world):

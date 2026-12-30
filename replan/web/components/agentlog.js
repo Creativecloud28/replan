@@ -1,7 +1,7 @@
 /** What each agent and each piece of code said, step by step, as a run reaches them. Everything shown
  *  comes from the run's own events. The live screen and the home page replay both use it. */
 import { h, plural } from "../lib/dom.js";
-import { when } from "./trace.js";
+import { limitWords, when } from "../lib/words.js";
 
 const last = (es, agent, event) => es.findLast((e) => e.agent === agent && e.event === event);
 const answered = (agent) => (es) => es.some((e) => e.agent === agent && ["answer", "fallback"].includes(e.event));
@@ -18,6 +18,13 @@ function intake(es, world) {
   return [...a.closures.map((c) => say(strong(`${hallName(world, c.hall)} closed`), ` ${when(world, c.slots)}`)),
     ...a.absences.map((x) => say(strong(`${world.invigilators[x.invigilator] || x.invigilator} away`), ` ${when(world, x.slots)}`)),
     quotes.length > 0 && h("p", { className: "lg-quote" }, "Its evidence: ", quotes.map((q) => h("q", {}, q)))];
+}
+
+/** What the same agent made of an objection. */
+function heard(es, world) {
+  const a = last(es, "intake", "answer")?.answer;
+  if (!a) return [];
+  return a.question ? [say(strong("No limit in that, so it asks: "), a.question)] : a.limits.map((x) => say(strong(limitWords(world, x))));
 }
 
 function impact(es) {
@@ -44,16 +51,19 @@ function explainer(es) {
   return a?.recommended_option ? [say(strong(`Recommends option ${a.recommended_option}. `), a.reason)] : [];
 }
 
+/** `again` steps run once more after an objection, and then show only the latest round. */
 const STEPS = [
   { id: "intake", name: "Intake agent", kind: "ai", working: "Reading the report", done: answered("intake"), body: intake },
   { id: "timetable", name: "Impact finder", kind: "code", working: "Looking up who is affected", done: (es) => es.some((e) => e.event === "affected"),
     body: (es) => { const a = last(es, "timetable", "affected"); return a ? [say(strong(`${plural(a.exams, "exam")}, ${plural(a.students, "student")} `), "hit.")] : []; } },
   { id: "impact", name: "Impact agent", kind: "ai", working: "Judging how serious it is", done: answered("impact"), body: impact },
-  { id: "solver", name: "Constraint solver", kind: "code", working: "Searching for clash-free repairs", done: (es) => es.some((e) => ["solved", "conflict"].includes(e.event)), body: solver },
-  { id: "negotiator", name: "Negotiator agent", kind: "ai", working: "Testing which rule could bend", done: answered("negotiator"), body: negotiator },
-  { id: "checker", name: "Independent checker", kind: "code", working: "Checking every rule again", done: (es) => es.some((e) => e.event === "passed"),
+  { id: "objected", name: "You objected", kind: "you", again: true, working: "", done: () => true, body: (es) => [say(h("q", {}, last(es, "you", "objected").said))] },
+  { id: "heard", by: "intake", name: "Intake agent", kind: "ai", again: true, working: "Turning that into limits", done: answered("intake"), body: heard },
+  { id: "solver", again: true, name: "Constraint solver", kind: "code", working: "Searching for clash-free repairs", done: (es) => es.some((e) => ["solved", "conflict"].includes(e.event)), body: solver },
+  { id: "negotiator", again: true, name: "Negotiator agent", kind: "ai", working: "Testing which rule could bend", done: answered("negotiator"), body: negotiator },
+  { id: "checker", again: true, name: "Independent checker", kind: "code", working: "Checking every rule again", done: (es) => es.some((e) => e.event === "passed"),
     body: (es) => { const p = last(es, "checker", "passed"); return p ? [say(strong(`${p.plans} of ${p.plans} passed `), "a second check by separate code.")] : []; } },
-  { id: "explainer", name: "Explainer agent", kind: "ai", working: "Comparing the options", done: answered("explainer"), body: explainer },
+  { id: "explainer", again: true, name: "Explainer agent", kind: "ai", working: "Comparing the options", done: answered("explainer"), body: explainer },
   { id: "you", name: "You", kind: "you", working: "", done: (es, run) => Boolean(run.status), body: () => [] },
 ];
 const WHO = { ai: "AI", code: "Code", you: "You" };
@@ -63,7 +73,7 @@ const practice = (es) => es.findLast((e) => e.event === "call")?.model?.startsWi
 
 /** Failures on the way to an answer, in a line. */
 function recovery(es, step) {
-  const mine = es.filter((e) => e.agent === step.id), has = (event) => mine.some((e) => e.event === event);
+  const mine = es.filter((e) => e.agent === (step.by || step.id)), has = (event) => mine.some((e) => e.event === event);
   if (has("fallback")) return "No usable answer came, so plain code did this step.";
   return [has("model_failed") && "A model failed and the next one took over.", has("rejected") && "Code rejected a bad answer, so it was asked again."].filter(Boolean).join(" ");
 }
@@ -73,20 +83,25 @@ export function agentLog() {
   const drawn = new Map(); // so a step someone has opened isn't rebuilt while they read it
 
   function update(run, world) {
-    const es = run.events || [], waiting = run.waiting?.type;
-    const negotiating = run.next === "negotiate" || waiting === "tradeoff" || es.some((e) => e.event === "conflict" || e.agent === "negotiator");
-    const steps = STEPS.filter((s) => s.id !== "negotiator" || negotiating);
-    const done = steps.map((s) => s.done(es, run) && !(waiting === "question" && s.id === "intake"));
+    const all = run.events || [], waiting = run.waiting?.type;
+    const first = all.findIndex((e) => e.event === "objected"), objected = first >= 0;
+    const opening = objected ? all.slice(0, first) : all, round = objected ? all.slice(all.findLastIndex((e) => e.event === "objected")) : all;
+    const eventsOf = (s) => s.again ? round : opening;
+    const negotiating = run.next === "negotiate" || waiting === "tradeoff" || round.some((e) => e.event === "conflict" || e.agent === "negotiator");
+    const steps = STEPS.filter((s) => (s.id !== "negotiator" || negotiating) && (objected || !["objected", "heard"].includes(s.id))
+      && !(objected && waiting === "plan" && s.again && !s.done(round, run))); // an objection that led nowhere stops early
+    const done = steps.map((s) => s.done(eventsOf(s), run) && !(waiting === "question" && s.id === "intake"));
     const stopped = !run.running && !waiting && !run.status;
     let active = done.indexOf(false);
     if (waiting === "plan" || waiting === "tradeoff") active = steps.length - 1;
     const rows = steps.map((s, n) => {
       const state = done[n] ? "done" : n !== active ? "todo" : stopped ? "stopped" : waiting ? "waiting" : "active";
-      const calls = es.filter((e) => e.agent === s.id && e.event === "call"), solved = es.filter((e) => e.agent === s.id && e.seconds !== undefined && e.event !== "call");
-      const key = JSON.stringify([state, es.filter((e) => e.agent === s.id || e.event === "tool").map((e) => e.id), waiting]);
+      const es = eventsOf(s), mine = es.filter((e) => e.agent === (s.by || s.id));
+      const calls = mine.filter((e) => e.event === "call"), solved = mine.filter((e) => e.seconds !== undefined && e.event !== "call");
+      const key = JSON.stringify([state, es.filter((e) => e.agent === (s.by || s.id) || e.event === "tool" || e.event === "objected").map((e) => e.id), waiting]);
       if (drawn.get(s.id)?.key === key) return drawn.get(s.id).row;
       const seconds = [...calls, ...solved].reduce((sum, e) => sum + (e.seconds || 0), 0);
-      const answer = s.kind === "ai" && last(es, s.id, "answer")?.answer, recovered = recovery(es, s);
+      const answer = s.kind === "ai" && last(es, s.by || s.id, "answer")?.answer, recovered = recovery(es, s);
       const now = state === "active" ? s.working : state === "stopped" ? "Stopped here. Nothing is lost." : s.id === "you" ? (state === "waiting" ? "Nothing changes until you approve." : state === "done" ? "Decided." : "Approve or reject.") : "";
       const rules = s.kind === "ai" && practice(es);
       const row = h("li", { className: `lg ${rules ? "rules" : s.kind} ${state}` },

@@ -10,7 +10,7 @@ const NODES = [
   ["code", "Solver", "OR-Tools finds the least disruptive repairs."],
   ["code", "Checker", "Separate code tests every rule again."],
   ["ai", "Explainer", "Compares the options and drafts notices."],
-  ["you", "Approval", "Approves one, or rejects them all."],
+  ["you", "Approval", "Approves one, objects, or rejects them all."],
   ["code", "New version", "Saved. One click undoes it."],
 ];
 

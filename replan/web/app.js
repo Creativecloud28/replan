@@ -5,7 +5,7 @@ import { repairMap } from "./components/week.js";
 import { api } from "./lib/api.js";
 import { planOptions, ruleOptions } from "./lib/options.js";
 import { drawProgress } from "./lib/progress.js";
-import { modeName, modeOf, problem, whyNoAi } from "./lib/words.js";
+import { dayOf, limitWords, modeName, modeOf, problem, whyNoAi } from "./lib/words.js";
 import { decideScreen } from "./screens/decide.js";
 import { questionScreen, reportScreen } from "./screens/report.js";
 import { resultScreen } from "./screens/result.js";
@@ -22,6 +22,7 @@ const state = {
   run: null, // the run on screen
   picked: 0, // the option being looked at
   draft: { report: "", now: "" }, // what has been typed, kept when going back
+  objection: "", // the same, for an objection to the options
 };
 let screen = ""; // the one showing
 let shown = ""; // what it was drawn from, so polling doesn't rebuild it
@@ -69,8 +70,8 @@ addEventListener("popstate", (e) => go(e.state?.screen || "start", { push: false
 function follow() {
   const at = natural();
   if (["start", "report", "runs"].includes(screen)) return draw();
-  // The options wait until the exams have been seen moving.
-  if (screen === "watch" && at === "decide") return draw();
+  // The options wait until the exams have been seen moving. After an objection that led nowhere, nothing moves.
+  if (screen === "watch" && at === "decide" && !state.run.waiting.error) return draw();
   go(at);
 }
 
@@ -153,12 +154,31 @@ function drawDecide() {
     ...shared, question: plan.question, lead: `${problem(world, w.situation)}. ${plan.shared}`, options: mapped(plan.cards, w.options),
     approve: mainButton("Approve", settle(() => ({ approve: true, option: state.picked + 1 }))),
     links: [link("Reject all", settle(() => ({ approve: false }))), back],
+    objection: {
+      example: `For example: ${exampleObjection(w.options[Math.max(0, suggested)])}`, limits: (w.limits || []).map((x) => limitWords(world, x)),
+      draft: state.objection, onDraft: (text) => { state.objection = text; },
+      onObject: async (text) => {
+        if (!text) throw new Error("Say what is wrong first.");
+        await answer({ object: text });
+        state.objection = "";
+        go("watch");
+        await poll();
+      },
+    },
   });
   return decideScreen({
     ...shared, question: "Which rule can bend?", lead: `${problem(world, w.situation)}. No timetable fits every rule.`, options: mapped(ruleOptions(w.choices, suggested, world), w.choices),
     approve: mainButton("Bend this rule", async () => { await answer({ approve: true, relax: w.choices[state.picked].relax }); go("watch"); await poll(); }),
-    links: [link("Keep every rule", settle(() => ({ approve: false }))), back],
+    // Saying no to a rule that an objection put in question brings the earlier options back.
+    links: [link("Keep every rule", w.limits?.length ? async () => { await answer({ approve: false }); go("watch"); await poll(); } : settle(() => ({ approve: false }))), back],
   });
+}
+
+/** Something an officer might really say about this option: the smallest exam it moves can't go there. */
+function exampleObjection(option) {
+  const c = option.changes.toSorted((a, b) => a.students - b.students || b.exam.localeCompare(a.exam))[0];
+  if (!c) return "no exam may move to Friday";
+  return c.new_time !== c.old_time ? `${c.title} can't move to ${dayOf(c.new_time)}` : `${c.title} can't be in ${c.new_hall}`;
 }
 
 const drawResult = () => resultScreen({ world: state.world, run: state.run, note: whyNoAi(state.world, state.run), onAgain: async () => forget(), onUndo: undo, onResume: resume });

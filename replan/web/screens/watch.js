@@ -67,8 +67,9 @@ export function watchScreen() {
     }
     if (!playing) line.textContent = happening(state);
     log.update(run, world);
-    report.textContent = run.report ? `“${run.report}”` : "";
-    report.hidden = !run.report;
+    const said = run.events.findLast((e) => e.event === "objected")?.said || run.report;
+    report.textContent = said ? `“${said}”` : "";
+    report.hidden = !said;
     view.classList.toggle("busy", run.running);
     note.textContent = whyNoAi(world, run);
     note.hidden = !note.textContent;

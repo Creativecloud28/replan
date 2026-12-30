@@ -79,14 +79,15 @@ class BigRepairer:
         exam = self.uni.exams[e]
         return [h for h, hall in self.uni.halls.items()
                 if hall.capacity >= len(exam.students) and (hall.step_free or not exam.needs_step_free)
-                and (h, s) not in self.situation.closed_halls and (e, s, h) not in self.banned]
+                and (h, s) not in self.situation.closed_halls and (e, h) not in self.situation.barred_halls
+                and (e, s, h) not in self.banned]
 
     def _times(self, e: str) -> list[str]:
         before, now = self.original[e].slot, self.situation.now
         if e in self.sat:
             return [before]
         return [s for s, slot in self.uni.slots.items()
-                if slot.index >= now
+                if slot.index >= now and (e, s) not in self.situation.barred_slots
                 and (slot.day != "Sat" or NO_SATURDAY in self.relaxed)
                 and (s == before or ONE_DAY_NOTICE in self.relaxed or slot.index >= now + NOTICE_SLOTS)
                 and self._rooms(e, s)]

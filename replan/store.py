@@ -22,11 +22,13 @@ def timetable_from_json(raw: dict) -> dict[str, Booking]:
 
 
 def situation_to_json(s: Situation) -> dict:
-    return {"closed_halls": sorted(map(list, s.closed_halls)), "away": sorted(map(list, s.away)), "now": s.now}
+    return {"closed_halls": sorted(map(list, s.closed_halls)), "away": sorted(map(list, s.away)), "now": s.now,
+            "barred_slots": sorted(map(list, s.barred_slots)), "barred_halls": sorted(map(list, s.barred_halls))}
 
 
 def situation_from_json(raw: dict) -> Situation:
-    return Situation(frozenset(map(tuple, raw["closed_halls"])), frozenset(map(tuple, raw["away"])), raw["now"])
+    pairs = lambda name: frozenset(map(tuple, raw.get(name, ())))  # older records have no limits
+    return Situation(pairs("closed_halls"), pairs("away"), raw["now"], pairs("barred_slots"), pairs("barred_halls"))
 
 
 @dataclass(frozen=True)

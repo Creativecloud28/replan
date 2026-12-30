@@ -81,10 +81,11 @@ class SharedRepairer:
         """Every allowed (slot, hall) with its cost, looking at this exam alone."""
         exam, before, now = self.uni.exams[e], self.original[e], self.situation.now
         halls = [h for h, hall in self.uni.halls.items()
-                 if hall.capacity >= self.size[e] and (hall.step_free or not exam.needs_step_free)]
+                 if hall.capacity >= self.size[e] and (hall.step_free or not exam.needs_step_free)
+                 and (e, h) not in self.situation.barred_halls]
         found = {}
         for s, slot in self.uni.slots.items():
-            if (slot.index < now or (slot.day == "Sat" and NO_SATURDAY not in self.relaxed)
+            if (slot.index < now or (e, s) in self.situation.barred_slots or (slot.day == "Sat" and NO_SATURDAY not in self.relaxed)
                     or (slot.minutes and exam.minutes > slot.minutes)
                     or (s != before.slot and ONE_DAY_NOTICE not in self.relaxed and slot.index < now + NOTICE_SLOTS)):
                 continue

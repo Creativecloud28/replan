@@ -44,6 +44,9 @@ MAX_REPAIRS = 1  # second chances after an unusable answer
 MAX_TOOL_CALLS = 6
 SHOWN = 1500  # characters of a rejected answer kept for the trace
 TIMEOUT_MS = 20_000
+# Gemini usually answers in 1 to 9 seconds. Past this, the next model is the better bet, if
+# there is one.
+MOVE_ON_SECONDS = 12
 REST_SECONDS = 60  # how long a model that just failed goes to the back of the queue
 
 T = TypeVar("T", bound=BaseModel)
@@ -308,6 +311,7 @@ class Gemini:
             reply = client.interactions.create(
                 model=model,
                 store=False,  # don't keep the conversation on Google's servers for later use
+                timeout=TIMEOUT_MS / 1000 if model == self._models[-1] else MOVE_ON_SECONDS,
                 system_instruction=system,
                 input=history,
                 generation_config={"thinking_level": thinking, "max_output_tokens": MAX_TOKENS},
