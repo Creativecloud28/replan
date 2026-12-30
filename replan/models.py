@@ -26,6 +26,7 @@ class Hall:
     name: str
     capacity: int
     step_free: bool
+    shared: bool = False  # several exams may sit here at once, up to its seats
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,7 @@ class Slot:
     date: str  # ISO date
     day: str  # Mon, Tue, ...
     start: str  # local start time
+    minutes: int = 0  # how long it lasts; 0 if every exam fits
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,21 @@ class Exam:
     students: frozenset[str]
     invigilators_needed: int
     needs_step_free: bool = False
+    minutes: int = 0
+    alone: bool = False  # must not share a hall, even a shared one
+
+
+# Two exams that depend on each other
+AFTER = "after"  # the first is sat at a later time than the second
+TOGETHER = "together"  # both at the same time
+APART = "apart"  # never at the same time
+
+
+@dataclass(frozen=True)
+class Link:
+    kind: str
+    first: str
+    second: str
 
 
 @dataclass(frozen=True)
@@ -60,6 +77,7 @@ class University:
     slots: Mapping[str, Slot]
     invigilators: Mapping[str, Invigilator]
     exams: Mapping[str, Exam]
+    links: tuple[Link, ...] = ()
 
 
 @dataclass(frozen=True)
