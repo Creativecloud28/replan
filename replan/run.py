@@ -10,7 +10,7 @@ import argparse
 import uuid
 from pathlib import Path
 
-from .llm import AgentUnavailable, Gemini
+from .llm import AgentUnavailable, live_llm
 from .sample import load_timetable, load_university
 from .storage import open_storage
 from .store import TimetableStore
@@ -53,7 +53,7 @@ def main() -> None:
     uni = load_university()
     if args.now not in uni.slots:
         parser.error(f"--now must be one of {', '.join(uni.slots)}")
-    runner = Runner(uni, TimetableStore(db, load_timetable()), Gemini(), saver)
+    runner = Runner(uni, TimetableStore(db, load_timetable()), live_llm(), saver)
 
     run_id = args.resume or uuid.uuid4().hex[:8]
     try:

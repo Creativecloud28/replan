@@ -34,7 +34,7 @@ export function drawDetails(state) {
   const spent = run?.dollars ? ` Cost so far: $${run.dollars.toFixed(4)}.` : "";
   const switched = run?.events.some((e) => e.event === "switched");
   $("runmode").textContent = !run ? "Nothing has run yet. Every AI answer, check and recovery is listed here."
-    : !run.ai ? "" : run.ai.mode === "live" ? `Live run: Gemini is answering.${spent}`
+    : !run.ai ? "" : run.ai.mode === "live" ? `Live run: ${state.world.provider || "the AI"} is answering.${spent}`
       : `${switched ? "This run switched to practice mode" : "Practice run"}: keyword rules, no AI.${spent}`;
   if (run) drawTrace($("trace"), state); else { $("trace").replaceChildren(); $("trace").dataset.key = ""; }
 

@@ -1,4 +1,5 @@
-"""The web app:  python -m replan.server             real Gemini, needs GEMINI_API_KEY
+"""The web app:  python -m replan.server             real AI: Gemini with GEMINI_API_KEY, or OpenAI
+                                                  with OPENAI_API_KEY (REPLAN_PROVIDER picks one)
               python -m replan.server --practice  keyword rules instead of AI, no key needed
 
 Each visitor gets a private copy of the sample timetable, found through a cookie. Everything
@@ -28,7 +29,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .agents import RULE_MEANINGS
-from .llm import AgentUnavailable, Gemini, NoModel, SimulatedCrash
+from .llm import AgentUnavailable, Gemini, NoModel, SimulatedCrash, live_llm
 from .practice import practice_llm
 from .sample import load_timetable, load_university
 from .storage import open_storage
@@ -106,6 +107,8 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
     else:
         practice, meter = practice or practice_llm(), meter or Meter(db, Limits.from_env())
     unlimited = {"mode": "practice", "why": None}
+    # Who answers when the AI is live, so the page names it honestly.
+    brain = {"provider": llm.NAME, "models": list(llm._models)} if mode == "live" else {"provider": None, "models": []}
     visitors: OrderedDict[str, Visitor] = OrderedDict()
     visitors_lock = threading.Lock()
     slots_free = threading.BoundedSemaphore(MAX_RUNNING)
@@ -254,7 +257,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
         store = visitor(who).store
         now = store.current()
         return {
-            "mode": mode, "ai": meter.status(who, address(request)) if meter else unlimited, "university": uni.name, "examples": EXAMPLES, "rules": RULE_MEANINGS,
+            "mode": mode, **brain, "ai": meter.status(who, address(request)) if meter else unlimited, "university": uni.name, "examples": EXAMPLES, "rules": RULE_MEANINGS,
             "halls": [{"id": h.id, "name": h.name, "capacity": h.capacity, "step_free": h.step_free}
                       for h in uni.halls.values()],
             "slots": [{"id": s.id, "index": s.index, "date": s.date, "day": s.day, "start": s.start}
@@ -310,7 +313,7 @@ def create_app(db, saver, llm: Gemini, mode: Literal["live", "practice"],
 
     @app.get("/health")
     def health() -> dict:
-        return {"ok": True, "mode": mode}
+        return {"ok": True, "mode": mode, "provider": brain["provider"]}
 
     @app.get("/")
     def page() -> FileResponse:
@@ -333,7 +336,7 @@ def main() -> None:
     if args.practice:
         app = create_app(db, saver, practice_llm(), "practice")
     else:
-        app = create_app(db, saver, Gemini(), "live")
+        app = create_app(db, saver, live_llm(), "live")
     # Behind a host's proxy, trust its header that says the visitor used HTTPS.
     uvicorn.run(app, host=args.host, port=args.port, proxy_headers=True, forwarded_allow_ips=os.environ.get("FORWARDED_ALLOW_IPS"))
 
