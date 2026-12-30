@@ -1,8 +1,7 @@
 /* Two colours carry meaning: orange is disrupted, blue is repaired. Everything else is neutral. */
 :root {
   color-scheme: light;
-  --ink: #111318; --soft: #5c616b; --line: #e6e7ea; --tile: #f2f3f5; --page: #fff;
-  --orange: #b54708; --orange-line: #f08a3c; --orange-soft: #fff1e5; --blue: #1f5fe0; --blue-soft: #eaf1ff;
+  --tile: #f2f3f5; --orange-line: #f08a3c; --orange-soft: #fff1e5;
   --pad: clamp(16px, 2.3vw, 56px);
   --hall: clamp(104px, 9.6vw, 232px);
   --text: clamp(15px, calc(12px + .21vw), 18px);
@@ -101,6 +100,8 @@ dialog p { margin-top: 8px; }
 dialog form[method] { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 dialog form[method] button { min-height: 44px; color: var(--soft); }
 #details { margin: 0 0 0 auto; height: 100vh; height: 100dvh; max-height: none; }
+#timetable-box { width: calc(100vw - 48px); border-radius: 16px; }
+#timetable-box .board { margin-top: 24px; padding: 0; --row: clamp(64px, calc((100vh - 330px) / 5), 190px); }
 #report-box, #break-box { border-radius: 16px; width: min(560px, calc(100vw - 32px)); }
 .moves li { padding: 4px 0; }
 #form { display: grid; gap: 16px; margin-top: 12px; }

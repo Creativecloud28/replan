@@ -1,12 +1,9 @@
-"use strict";
-const $ = (id) => document.getElementById(id);
+import { h, plural } from "./lib/dom.js";
+import { planOptions, ruleOptions } from "./lib/options.js";
+import { drawProgress } from "./lib/progress.js";
+import { decideScreen } from "./screens/decide.js";
 
-/** Build an element. Text is always inserted as text, never as HTML. */
-function h(tag, props = {}, ...children) {
-  const el = Object.assign(document.createElement(tag), props);
-  el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
-  return el;
-}
+const $ = (id) => document.getElementById(id);
 
 async function api(path, body) {
   const options = body === undefined ? {} : {
@@ -29,7 +26,6 @@ let preview = null; // the option being looked at
 let shown = "";   // which step is on screen, so polling doesn't rebuild it
 let polling = 0;
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const rule = (id) => world.rules[id] || id;
 
 /** Why keyword rules are standing in for the AI. */
@@ -428,35 +424,37 @@ function drawQuestion(w) {
   return head(w.question, sub("The report isn't clear enough to act on."), whyNoAi(), actions(box, send, details()));
 }
 
+/** Going back keeps the report and leaves these options waiting: closing the report returns to them. */
+const decideLinks = (none) => [button(none, reply(() => ({ approve: false }))), button("Back", async () => $("report-box").showModal())];
+
 function drawTradeoff(w) {
   const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
-  let pick = Math.max(0, w.choices.findIndex((c) => w.relax && same(c.relax, w.relax)));
-  const suggested = w.relax ? pick : -1;
-  const line = sub("");
+  const suggested = w.relax ? w.choices.findIndex((c) => same(c.relax, w.relax)) : -1;
+  let pick = Math.max(0, suggested);
   const look = (n) => {
     pick = n;
     const c = w.choices[n];
-    line.textContent = `${c.changes.map((x) => `${x.exam} moves to ${short(x.new_time)}.`).slice(0, 2).join(" ")} ${cost(c)}`;
     explain(h("h3", {}, "What would change"), moves(c.changes), h("h3", {}, "Why"), h("p", {}, w.reason), w.downside && h("p", {}, `Downside: ${w.downside}`));
   };
   look(pick);
-  return head("No timetable fits every rule. Which one can bend?", line, whyNoAi(),
-    choices(w.choices.map((c, n) => ({ title: c.relax.map(rule).join("; "), tag: n === suggested ? "Suggested" : "" })), pick, look),
-    actions(main("Bend this rule", reply(() => ({ approve: true, relax: w.choices[pick].relax }))),
-      button("Keep every rule", reply(() => ({ approve: false }))), details()));
+  return [decideScreen({
+    question: "Which rule can bend?", lead: `${problem(w.situation)}. No timetable fits every rule.`, note: whyNoAi(),
+    options: ruleOptions(w.choices, world.exams, rule), picked: pick, suggested, onPick: look,
+    approve: main("Bend this rule", reply(() => ({ approve: true, relax: w.choices[pick].relax }))),
+    links: decideLinks("Keep every rule"),
+  })];
 }
 
 function drawPlan(w) {
-  let pick = w.recommended_option - 1;
+  const suggested = w.recommended_option - 1;
+  let pick = suggested;
   const differ = differences(w.options);
-  const title = h("h2", {}), line = sub("");
+  const { question, shared, cards } = planOptions(w.options, world.exams);
   const away = [...new Set(w.situation.away.map(([who]) => world.invigilators[who]))];
   const look = (n) => {
     pick = n;
     const o = w.options[n];
     preview = o.timetable;
-    title.textContent = `${problem(w.situation)}. ${o.changes.length ? `${plural(o.changes.length, "exam")} ${o.changes.length === 1 ? "moves" : "move"}.` : "Only staff change."}`;
-    line.textContent = cost(o);
     explain(h("h3", {}, `What option ${n + 1} changes`), o.changes.length ? moves(o.changes) : h("p", {}, "Only invigilators change."),
       o.exams_with_only_staff_changes ? h("p", {}, `${plural(o.exams_with_only_staff_changes, "exam")} only change staff.`) : null,
       differ[n].compared && h("p", {}, differ[n].compared),
@@ -464,13 +462,22 @@ function drawPlan(w) {
       h("h3", {}, "Why"), h("p", {}, w.impact.summary), h("p", {}, w.summary, " ", w.reason),
       away.length ? h("p", {}, `Away: ${away.join(", ")}`) : null,
       w.relaxed.length ? h("p", {}, `Rule bent with approval: ${w.relaxed.map(rule).join("; ")}`) : null);
-    drawGrid();
   };
   look(pick);
-  return [title, line, whyNoAi(),
-    w.options.length > 1 ? choices(w.options.map((o, n) => ({ title: differ[n].title || `Option ${n + 1}`, tag: n === w.recommended_option - 1 ? "Suggested" : "" })), pick, look) : null,
-    actions(main("Approve", reply(() => ({ approve: true, option: pick + 1 }))),
-      button("Reject", reply(() => ({ approve: false }))), details())];
+  return [decideScreen({
+    question, lead: `${problem(w.situation)}. ${shared}`, note: whyNoAi(),
+    options: cards, picked: pick, suggested, onPick: look,
+    approve: main("Approve", reply(() => ({ approve: true, option: pick + 1 }))),
+    links: [...decideLinks("Reject all"), button("See the timetable", async () => showTimetable(), "link last")],
+  })];
+}
+
+/** The picked option on the full timetable, behind a click. */
+function showTimetable() {
+  $("timetable-box").append(document.querySelector(".board"));
+  $("timetable-box").showModal();
+  $("grid").dataset.key = ""; // draw again, so the exams are seen moving
+  drawGrid();
 }
 
 function drawEnd() {
@@ -516,6 +523,9 @@ function drawStep() {
   const parts = draw ? draw(run?.waiting) : run.status ? drawEnd() : drawInterrupted();
   if (run?.waiting?.error) parts.splice(2, 0, h("p", { className: "note" }, run.waiting.error));
   step.replaceChildren(...parts.flat().filter(Boolean));
+  const deciding = !busy && ["plan", "tradeoff"].includes(run?.waiting?.type);
+  document.body.classList.toggle("on-decide", deciding);
+  if (deciding) drawProgress($("progress"), "Decide");
   if (run && !busy) { step.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }
 }
 
@@ -578,6 +588,8 @@ $("form").addEventListener("submit", (event) => {
   event.preventDefault();
   act($("go"), () => begin($("report").value, $("now").value, takeFaults()));
 });
+$("timetable-box").addEventListener("close", () => document.querySelector("main").append(document.querySelector(".board")));
+$("open-details").addEventListener("click", () => $("details").showModal());
 $("open-report").addEventListener("click", () => { $("more").open = false; $("report-box").showModal(); });
 $("open-break").addEventListener("click", () => { $("more").open = false; $("break-box").showModal(); });
 document.addEventListener("click", (e) => {
