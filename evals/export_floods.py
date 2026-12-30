@@ -54,7 +54,9 @@ def main() -> None:
     days = list(dict.fromkeys(s.day for s in uni.slots.values()))
     with ProcessPoolExecutor(max_workers=6) as pool:
         floods = list(pool.map(solve, [(h, d) for h in uni.halls for d in days]))
-    OUT.write_text(json.dumps(floods, separators=(",", ":")) + "\n", encoding="utf-8")
+    # The timetable they all start from. A visitor's own may have changed since.
+    original = {e: {"hall": b.hall, "slot": b.slot} for e, b in load_timetable().items()}
+    OUT.write_text(json.dumps({"original": original, "floods": floods}, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"wrote {len(floods)} floods to {OUT}")
 
 

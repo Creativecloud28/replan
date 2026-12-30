@@ -1,4 +1,4 @@
-/** The timetable. Orange is disrupted, blue is repaired, and everything else is grey. */
+/** The timetable. Water is a closed hall, yellow is disrupted, green is repaired, and everything else is grey. */
 import { h } from "../lib/dom.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,7 +42,7 @@ export function timetable({ world, closed, after, now }) {
   const scroll = h("div", { className: "scroll", tabIndex: 0, role: "region", ariaLabel: "Exam timetable" }, table);
   const has = (what) => Boolean(table.querySelector(what));
   return h("div", { className: "timetable" }, dayTabs(world, days, table, scroll), scroll,
-    h("ul", { className: "key" }, has(".closed, .from") && h("li", { className: "k-bad" }, "Disrupted"), has(".to") && h("li", { className: "k-good" }, "Repaired")));
+    h("ul", { className: "key" }, has(".closed") && h("li", { className: "k-wet" }, "Hall closed"), has(".closed .exam, .from") && h("li", { className: "k-bad" }, "Disrupted"), has(".to") && h("li", { className: "k-good" }, "Repaired")));
 }
 
 /** Phones show one day at a time. Dots say which days hold a disruption or a repair. */
@@ -68,11 +68,11 @@ export function showFirstProblem(view) {
 }
 const previous = (el) => { const all = []; while ((el = el.previousElementSibling)) all.push(el); return all; };
 
-/** The hall closes, one slot after another. */
+/** The hall closes: water rises in one slot after another. */
 export function animateClosing(view) {
   if (calm.matches) return;
   view.querySelectorAll("td.closed").forEach((td, n) => {
-    td.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { duration: 500, delay: n * 350, easing: "ease-out", fill: "backwards" });
+    td.animate([{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0)" }], { duration: 800, delay: n * 220, easing: "cubic-bezier(.3, .7, .1, 1)", fill: "backwards", pseudoElement: "::before" });
   });
 }
 

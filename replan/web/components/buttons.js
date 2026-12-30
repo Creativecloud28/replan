@@ -20,4 +20,5 @@ function button(text, action, className) {
   return el;
 }
 export const mainButton = (text, action) => button(text, action, "main");
+/** The quieter one beside it. */
 export const link = (text, action) => button(text, action, "link");

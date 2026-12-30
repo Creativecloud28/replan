@@ -57,3 +57,27 @@ def test_the_landing_page_replay_is_a_real_run_with_a_checked_plan():
         repaired[m["exam"]] = replace(original[m["exam"]], hall=m["to"]["hall"], slot=m["to"]["slot"])
     situation = Situation(closed_halls=frozenset(map(tuple, hero["closed"])), now=uni.slots[run["now"]].index)
     assert hero["moves"] and not check(uni, repaired, situation, original)
+
+
+def test_every_flood_on_the_home_page_is_a_checked_repair():
+    """A visitor can flood any hall on any day. Each answer was solved ahead of time, so check them all again."""
+    import json
+    from dataclasses import replace
+
+    from evals.export_floods import OUT, situation_for
+    from replan.checker import check
+    from replan.sample import load_timetable, load_university
+    uni, original = load_university(), load_timetable()
+    data = json.loads(OUT.read_text(encoding="utf-8"))
+    assert data["original"] == {e: {"hall": b.hall, "slot": b.slot} for e, b in original.items()}
+    assert {(f["hall"], f["day"]) for f in data["floods"]} == {(h, s.day) for h in uni.halls for s in uni.slots.values()}
+    for f in data["floods"]:
+        situation = situation_for(f["hall"], f["day"])
+        assert f["hit"] == sorted(e for e, b in original.items() if (b.hall, b.slot) in situation.closed_halls)
+        repaired = dict(original)
+        for m in f["moves"]:
+            assert data["original"][m["exam"]] == m["from"]
+            repaired[m["exam"]] = replace(original[m["exam"]], **m["to"])
+        assert f["possible"] and set(f["hit"]) <= {m["exam"] for m in f["moves"]}
+        broken = check(uni, repaired, situation, original)
+        assert not broken, (f["hall"], f["day"], broken)

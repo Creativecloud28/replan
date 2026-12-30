@@ -1,49 +1,34 @@
 /* Details: everything technical, closed until asked for. */
-dialog { width: min(700px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0 var(--s4) var(--s5); border: 0; border-left: 1px solid var(--line);
-  background: var(--card); color: inherit; overflow-wrap: anywhere; box-shadow: var(--shadow-3); }
-dialog[open] { animation: slide .28s cubic-bezier(.2, .8, .2, 1); }
-@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
-dialog::backdrop { background: rgba(11, 18, 32, .38); backdrop-filter: blur(2px); }
-dialog form { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin: 0 calc(-1 * var(--s4)); padding: var(--s3) var(--s4) var(--s2); background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-2); }
-dialog h2 { font-size: var(--text-2); font-weight: 700; letter-spacing: -.02em; }
-dialog form .eyebrow { margin: 0 0 2px; }
-dialog form button { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--soft); }
-dialog form button:hover { color: var(--ink); border-color: #cfd4dc; }
-dialog > details { padding: 18px 0; border-bottom: 1px solid var(--line-2); }
-dialog summary { display: flex; align-items: center; justify-content: space-between; min-height: 32px; cursor: pointer; list-style: none; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
-dialog summary::-webkit-details-marker { display: none; }
-dialog summary::after { content: "+"; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--tile); color: var(--soft); font-weight: 500; }
+dialog { width: min(680px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0 var(--s4) var(--s5); border: 0; background: var(--sheet); color: inherit; overflow-wrap: anywhere; }
+dialog[open] { animation: slide .3s var(--glide); }
+@keyframes slide { from { transform: translateX(60px); opacity: 0; } }
+dialog::backdrop { background: rgba(16, 24, 28, .55); }
+dialog form { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin: 0 calc(-1 * var(--s4)); padding: 18px var(--s4); background: var(--caution); }
+dialog h2 { font-size: 26px; font-weight: 760; font-stretch: var(--wide); letter-spacing: -.02em; }
+dialog form button { min-height: 40px; padding: 0 16px; border-radius: var(--r2); font-weight: 650; box-shadow: inset 0 0 0 2px var(--ink); }
+dialog form button:hover { background: var(--ink); color: #fff; }
+dialog > details { padding: 16px 0; border-bottom: 1px solid var(--line); }
+dialog > details > summary { display: flex; align-items: center; justify-content: space-between; min-height: 36px; cursor: pointer; list-style: none; font-size: 18px; font-weight: 700; }
+dialog > details > summary::-webkit-details-marker { display: none; }
+dialog > details > summary::after { content: "+"; font-size: 24px; font-weight: 500; line-height: 1; }
 dialog details[open] > summary::after { content: "−"; }
 dialog p, dialog h3, dialog ul, dialog ol { margin-top: 12px; }
-dialog h3 { font-size: inherit; font-weight: 650; }
+dialog h3 { font-size: inherit; font-weight: 680; }
 dialog li { padding: 4px 0; }
-#versions li { display: flex; gap: 10px; }
-#versions li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: .55em; border-radius: 50%; background: var(--line); }
-#versions li:last-child::before { background: var(--accent); }
-.about { color: var(--mute); font-size: 13.5px; }
-#faults { margin: 12px 0 var(--s2); display: grid; gap: 6px; }
-#faults label { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
-#faults label:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
-#faults input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.about { color: var(--mute); font-size: var(--text-4); }
+#faults { display: grid; gap: 2px; margin: 12px 0 var(--s2); }
+#faults label { display: flex; align-items: center; gap: 12px; min-height: 46px; cursor: pointer; }
+#faults input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
 #undo { margin-top: 12px; }
 
 /* The trace reads as a timeline. */
-.trace { position: relative; margin-left: 6px; }
-.trace li { position: relative; padding: 12px 0 12px 22px; border-left: 2px solid var(--line-2); }
-.trace li::before { content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px #c3c8d1; }
-.trace li.good::before { box-shadow: inset 0 0 0 2px var(--blue); }
-.trace li.fail::before { box-shadow: inset 0 0 0 2px var(--orange-line); }
+.trace li { position: relative; padding: 12px 0 12px 20px; border-left: 3px solid var(--line); }
+.trace li.good { border-color: var(--water); }
+.trace li.fail { border-color: var(--caution-deep); }
 .trace p { margin-top: 2px; }
-.trace b { font-weight: 650; }
+.trace b { font-weight: 700; }
 .trace q { font-style: italic; }
-.trace pre { max-height: 180px; overflow: auto; margin: var(--s1) 0 0; padding: 12px; border-radius: 8px; background: #0f172a; color: #e2e8f0; white-space: pre-wrap; font: 12.5px/1.5 var(--mono); }
-.trace .saved { display: block; font-style: normal; font-weight: 600; color: var(--blue); }
-.trace .sev { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--orange-soft); color: var(--orange); font-size: 13px; font-weight: 650; }
-.trace .sev::first-letter { text-transform: uppercase; }
-.trace time { display: flex; gap: var(--s2); margin-top: 4px; font: 12px/1.5 var(--mono); color: var(--mute); }
-.trace .fail b, .trace .fail > div { color: var(--orange); }
-.trace .good b, .trace .good > div { color: var(--blue); }
-@media (max-width: 760px) {
-  dialog { padding: 0 var(--s2) var(--s4); }
-  dialog form { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); }
-}
+.trace pre { max-height: 200px; overflow: auto; margin: var(--s1) 0 0; padding: 12px; border-radius: var(--r1); background: var(--ink); color: #e8eef0; white-space: pre-wrap; }
+.trace .saved { display: block; font-style: normal; font-weight: 650; color: var(--safe); }
+.trace time { display: flex; gap: var(--s2); margin-top: 4px; font-size: 13px; color: var(--mute); }
+@media (max-width: 760px) { dialog { padding: 0 var(--s2) var(--s4); } dialog form { margin: 0 calc(-1 * var(--s2)); padding: 14px var(--s2); } }

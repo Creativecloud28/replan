@@ -22,7 +22,7 @@ function row(world, r) {
       r.gemini.question ? h("span", {}, ` It asked: “${r.gemini.question}”`) : null),
     r.gemini.wrong?.length ? h("p", { className: "run-meta" }, `Scored wrong: ${r.gemini.wrong.join("; ")}`) : null,
     trace);
-  const item = h("details", { className: "run card" },
+  const item = h("details", { className: "run", id: `run-${r.id}` },
     h("summary", {},
       h("span", { className: `kind k-${r.kind}` }, KINDS[r.kind] || r.kind),
       h("q", {}, r.report),
@@ -35,7 +35,8 @@ function row(world, r) {
   return item;
 }
 
-export function runsScreen({ world, data, back }) {
+/** `open` is the run to show first, already unfolded. */
+export function runsScreen({ world, data, open, back }) {
   const runs = data.runs;
   const count = (test) => runs.filter(test).length;
   const list = h("div", { className: "runs-list" });
@@ -47,16 +48,16 @@ export function runsScreen({ world, data, back }) {
     return b;
   }));
   draw();
+  if (open) requestAnimationFrame(() => {
+    const row = document.getElementById(`run-${open}`);
+    if (row) { row.open = true; row.scrollIntoView({ block: "center" }); row.querySelector("summary").focus({ preventScroll: true }); }
+  });
   return h("div", { className: "runs" },
     h("header", {},
-      h("p", { className: "eyebrow" }, "Recorded live runs"),
       h("h2", {}, "30 messy reports, answered by live Gemini"),
       h("p", {}, `Real ${data.model} runs from ${data.finished}, copied unchanged from the committed results. The expected answers were committed before the first run. Open any incident to read each agent's own answer, every rejection and every recovery.`)),
-    h("div", { className: "run-stats" },
-      [[`${count((r) => r.gemini.correct)} / 30`, "correct"], [String(count((r) => r.gemini.unsafe?.length)), "unsafe"],
-        [`${count((r) => r.first_pass_correct)} / 30`, `first pass, before retrying ${plural(count((r) => r.retried), "unanswered call")}`],
-        [`${count((r) => r.practice.correct)} / 30`, `keyword rules, ${count((r) => r.practice.unsafe)} unsafe`]]
-        .map(([n, label]) => h("div", {}, h("strong", {}, n), h("span", {}, label)))),
+    h("p", { className: "run-stats" }, h("strong", {}, `${count((r) => r.gemini.correct)} of 30 right, ${count((r) => r.gemini.unsafe?.length) || "none"} unsafe. `),
+      `${count((r) => r.first_pass_correct)} were right on the first pass, before ${plural(count((r) => r.retried), "unanswered call")} to Google were retried. Keyword rules got ${count((r) => r.practice.correct)} right, with ${count((r) => r.practice.unsafe)} unsafe.`),
     tabs, list,
     h("footer", {}, link("Back", back), h("a", { className: "src", href: REPO, target: "_blank", rel: "noopener" }, "How these were scored →")));
 }

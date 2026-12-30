@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Replan: exam timetable repair</title>
-<meta name="description" content="Replan turns a plain-English report of a flooded exam hall into clash-free new timetables, and changes nothing until a person approves.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%230b1220'/%3E%3Crect x='6' y='7' width='7' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='15' y='7' width='7' height='5' rx='1.5' fill='%23f08a3c'/%3E%3Crect x='6' y='16' width='7' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='15' y='16' width='7' height='5' rx='1.5' fill='%234f7dff'/%3E%3C/svg%3E">
-<link rel="preload" href="/web/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#f6f7f9">
+<title>Replan: when an exam hall floods</title>
+<meta name="description" content="An exam hall floods. Replan reads a plain-English report, finds every exam a new hall and time with no clashes, and changes nothing until a person approves.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13.7 2.6a2.7 2.7 0 0 1 4.6 0l12 20.8a2.7 2.7 0 0 1-2.3 4H4a2.7 2.7 0 0 1-2.3-4z' fill='%2310181c'/%3E%3Crect x='12.4' y='9.4' width='7.2' height='7.2' rx='1.2' fill='%23fff' transform='rotate(-9 16 13)'/%3E%3Cpath d='M6.9 20.2q2.3-2.2 4.55 0t4.55 0 4.55 0 4.55 0l1.9 3.4a.9.9 0 0 1-.8 1.3H5.800a.9.9 0 0 1-.8-1.300z' fill='%231597d6'/%3E%3C/svg%3E">
+<link rel="preload" href="/web/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#ffc20e">
 <link rel="stylesheet" href="/web/styles/tokens.css">
 <link rel="stylesheet" href="/web/styles/base.css">
 <link rel="stylesheet" href="/web/styles/timetable.css">
 <link rel="stylesheet" href="/web/styles/details.css">
+<link rel="stylesheet" href="/web/styles/week.css">
+<link rel="stylesheet" href="/web/styles/log.css">
 <link rel="stylesheet" href="/web/styles/start.css">
-<link rel="stylesheet" href="/web/styles/scene.css">
-<link rel="stylesheet" href="/web/styles/pipeline.css">
+<link rel="stylesheet" href="/web/styles/lanes.css">
+<link rel="stylesheet" href="/web/styles/model.css">
 <link rel="stylesheet" href="/web/styles/runs.css">
 <link rel="stylesheet" href="/web/styles/report.css">
 <link rel="stylesheet" href="/web/styles/watch.css">
@@ -24,26 +26,23 @@
 </head>
 <body>
 <header class="top">
-  <h1 class="brand">
-    <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0b1220"/><rect x="6" y="7" width="7" height="5" rx="1.5" fill="#fff" opacity=".9"/><rect x="15" y="7" width="7" height="5" rx="1.5" fill="#f08a3c"/><rect x="6" y="16" width="7" height="5" rx="1.5" fill="#fff" opacity=".9"/><rect x="15" y="16" width="7" height="5" rx="1.5" fill="#4f7dff"/><path d="M18.5 12.5v2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
-    Replan
-  </h1>
+  <h1 class="brand"><button id="home" type="button" aria-label="Replan, home"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M13.7 2.6a2.7 2.7 0 0 1 4.6 0l12 20.8a2.7 2.7 0 0 1-2.3 4H4a2.7 2.7 0 0 1-2.3-4z" fill="#10181c"/><rect x="12.4" y="9.4" width="7.2" height="7.2" rx="1.2" fill="#fff" transform="rotate(-9 16 13)"/><path d="M6.9 20.2q2.3-2.2 4.55 0t4.55 0 4.55 0 4.55 0l1.9 3.4a.9.9 0 0 1-.8 1.3H5.800a.9.9 0 0 1-.8-1.300z" fill="#1597d6"/></svg><span>Replan</span></button></h1>
   <nav id="site-nav" aria-label="Sections">
-    <button type="button" data-to="how">How it works</button>
+    <button type="button" data-to="how">A real run</button>
+    <button type="button" data-to="architecture">How it works</button>
     <button type="button" data-to="evidence">Evidence</button>
     <button type="button" data-to="break">Break it</button>
-    <button type="button" data-to="architecture">Architecture</button>
     <a href="https://github.com/Creativecloud28/replan" target="_blank" rel="noopener">GitHub</a>
   </nav>
   <ol id="progress" class="progress" aria-label="Progress" hidden></ol>
   <span id="mode"></span>
-  <button id="open-details" type="button"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Details</span></button>
+  <button id="open-details" type="button">Details</button>
 </header>
 <main id="screen" tabindex="-1"><div class="loading" role="status" aria-label="Loading"></div></main>
 <p id="toast" role="status" hidden></p>
 
 <dialog id="details" aria-labelledby="details-title">
-  <form method="dialog"><div><p class="eyebrow">Under the hood</p><h2 id="details-title">Details</h2></div><button aria-label="Close">Close</button></form>
+  <form method="dialog"><div><h2 id="details-title">Details</h2></div><button aria-label="Close">Close</button></form>
   <details id="why" open><summary>Why this suggestion</summary><div id="why-text"></div></details>
   <details open><summary>Every step</summary><p id="runmode"></p><ol id="trace" class="trace"></ol></details>
   <details>

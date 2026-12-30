@@ -1,10 +1,11 @@
 /** Ties the screens together: what the server says, which screen is showing, and moving between them. */
 import { act, link, mainButton, toast } from "./components/buttons.js";
 import { drawDetails, takeFaults } from "./components/details.js";
+import { repairMap } from "./components/week.js";
 import { api } from "./lib/api.js";
 import { planOptions, ruleOptions } from "./lib/options.js";
 import { drawProgress } from "./lib/progress.js";
-import { modeName, problem, whyNoAi } from "./lib/words.js";
+import { modeName, modeOf, problem, whyNoAi } from "./lib/words.js";
 import { decideScreen } from "./screens/decide.js";
 import { questionScreen, reportScreen } from "./screens/report.js";
 import { resultScreen } from "./screens/result.js";
@@ -78,7 +79,7 @@ function follow() {
 function draw() {
   const { world, run } = state;
   $("mode").textContent = modeName(world, run);
-  $("mode").dataset.mode = (run?.ai || world.ai).mode;
+  $("mode").dataset.mode = modeOf(world, run);
   document.body.dataset.screen = screen;
   drawProgress($("progress"), STEP[screen]);
   drawDetails(state);
@@ -87,11 +88,11 @@ function draw() {
     watching.update(state, { decide: async () => go("decide"), back: async () => go("report"), resume });
     return;
   }
-  const key = JSON.stringify([screen, screen === "start" ? floodFixed() : null, world.ai, run && [run.id, run.status, run.waiting, run.running, run.next, run.error, run.notices]]);
+  const key = JSON.stringify([screen, screen === "start" ? floodFixed() : null, world.ai, world.ai_down, run && [run.id, run.status, run.waiting, run.running, run.next, run.error, run.notices]]);
   if (screen === "runs") {
     if (shown === "runs") return;
     shown = "runs";
-    show(runsScreen({ world, data: state.runs, back: async () => go(state.run && !state.run.status ? natural() : "start") }));
+    show(runsScreen({ world, data: state.runs, open: state.reading, back: async () => go(state.run && !state.run.status ? natural() : "start") }));
     return;
   }
   if (screen === "report" ? shown : key === shown) return; // never redraw what someone is typing
@@ -105,7 +106,7 @@ function show(view) {
 }
 
 const drawStart = () => startScreen({
-  world: state.world, hero: state.hero, runs: state.runs, health: state.health,
+  world: state.world, hero: state.hero, runs: state.runs, floods: state.floods,
   note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"),
   onExample: async (title) => {
     const { report, now } = state.world.examples.find((e) => e.title === title);
@@ -113,13 +114,14 @@ const drawStart = () => startScreen({
     shown = "";
     go("report");
   },
-  onBreak: async () => { $("faults-box").open = true; $("details").showModal(); },
-  onRuns: openRuns,
+  onBreak: async () => { $("faults-box").open = true; $("details").showModal(); $("faults-box").scrollIntoView(); },
+  onRuns: () => openRuns(), onRun: openRuns,
 });
 
 /** The committed live Gemini results, loaded once. */
-async function openRuns() {
+async function openRuns(id = "") {
   state.runs ??= await api("/web/data/live-runs.json");
+  state.reading = id;
   go("runs");
 }
 
@@ -137,6 +139,8 @@ function drawDecide() {
   const { world, run } = state, w = run.waiting;
   const suggested = suggestion(w);
   const plan = w.type === "plan" ? planOptions(w.options, suggested, world) : null;
+  /** What each option would do to the week, as a picture. */
+  const mapped = (cards, choices) => cards.map((card, n) => ({ ...card, map: choices[n].timetable && repairMap(world, w.situation.closed_halls, choices[n].timetable, `The week with ${choices[n].changes.length} exams moved`) }));
   const settle = (value) => async () => { await answer(value()); sent = true; go("result"); await poll(); };
   const back = link("Back", async () => go("watch"));
   const shared = {
@@ -144,12 +148,12 @@ function drawDecide() {
     onPick: (n) => { state.picked = n; drawDetails(state); },
   };
   if (plan) return decideScreen({
-    ...shared, question: plan.question, lead: `${problem(world, w.situation)}. ${plan.shared}`, options: plan.cards,
+    ...shared, question: plan.question, lead: `${problem(world, w.situation)}. ${plan.shared}`, options: mapped(plan.cards, w.options),
     approve: mainButton("Approve", settle(() => ({ approve: true, option: state.picked + 1 }))),
     links: [link("Reject all", settle(() => ({ approve: false }))), back],
   });
   return decideScreen({
-    ...shared, question: "Which rule can bend?", lead: `${problem(world, w.situation)}. No timetable fits every rule.`, options: ruleOptions(w.choices, suggested, world),
+    ...shared, question: "Which rule can bend?", lead: `${problem(world, w.situation)}. No timetable fits every rule.`, options: mapped(ruleOptions(w.choices, suggested, world), w.choices),
     approve: mainButton("Bend this rule", async () => { await answer({ approve: true, relax: w.choices[state.picked].relax }); go("watch"); await poll(); }),
     links: [link("Keep every rule", settle(() => ({ approve: false }))), back],
   });
@@ -253,17 +257,18 @@ $("breakit").addEventListener("click", () => act($("breakit"), async () => {
   await flood(faults);
 }));
 
-/** The landing page's sections, from the header. */
+$("home").addEventListener("click", () => go("start"));
+
+/** The home page's sections, from the header. */
 document.querySelectorAll("#site-nav [data-to]").forEach((b) => b.addEventListener("click", () => {
   if (screen !== "start") go("start");
   requestAnimationFrame(() => document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 }));
 
 (async () => {
-  state.health = fetch("/health").then((r) => r.ok).catch(() => false);
-  // The landing page replays a recorded run and shows the evaluation. Without them it still works.
+  // The home page plays solved floods, replays a recorded run and shows the evaluation. Without them it still works.
   const optional = (path) => api(path).catch(() => null);
-  try { [, state.hero, state.runs] = await Promise.all([refresh(), optional("/web/data/hero-run.json"), optional("/web/data/live-runs.json")]); }
+  try { [, state.hero, state.runs, state.floods] = await Promise.all([refresh(), ...["hero-run", "live-runs", "floods"].map((name) => optional(`/web/data/${name}.json`))]); }
   catch (error) { toast(error.message); return; }
   state.draft.now = state.world.slots[0].id;
   const id = recall();
