@@ -1,8 +1,11 @@
-.report { display: grid; gap: var(--s4); }
-.field { max-width: 46em; }
-.field textarea { display: block; width: 100%; padding: var(--s2) var(--s3); border: 1px solid #a4a8b1; border-radius: 8px; resize: vertical; }
-.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); margin-top: var(--s1); color: var(--soft); }
-.examples button { text-decoration: underline; text-underline-offset: 4px; }
-.examples button:hover { color: var(--ink); }
-.now { color: var(--soft); }
-.now select { min-height: 44px; border: 0; background: none; font-weight: 600; color: var(--ink); cursor: pointer; }
+.report { display: grid; gap: var(--s3); max-width: 860px; }
+.report > h2 + p { margin-top: -8px; }
+.field { padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r3); background: var(--card); box-shadow: var(--shadow-1); }
+.field textarea { display: block; width: 100%; padding: 14px 16px; border: 1px solid #d5d9e0; border-radius: 12px; background: #fcfcfd; resize: vertical; line-height: 1.55; transition: border-color .15s, box-shadow .15s; }
+.field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); background: #fff; }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 13.5px; color: var(--mute); }
+.examples button { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13.5px; font-weight: 550; color: var(--ink-2); transition: border-color .15s, background .15s, color .15s; }
+.examples button:hover { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+.now { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--soft); }
+.now select { min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); font-weight: 600; color: var(--ink); cursor: pointer; }
+@media (max-width: 760px) { .field { padding: var(--s2); } }

@@ -77,6 +77,8 @@ function follow() {
 function draw() {
   const { world, run } = state;
   $("mode").textContent = modeName(world, run);
+  $("mode").dataset.mode = (run?.ai || world.ai).mode;
+  document.body.dataset.screen = screen;
   drawProgress($("progress"), STEP[screen]);
   drawDetails(state);
   if (screen === "watch") {
@@ -95,7 +97,16 @@ function show(view) {
   $("screen").focus({ preventScroll: true });
 }
 
-const drawStart = () => startScreen({ note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report") });
+const drawStart = () => startScreen({
+  world: state.world, note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"),
+  onExample: async (title) => {
+    const { report, now } = state.world.examples.find((e) => e.title === title);
+    Object.assign(state.draft, { report, now });
+    shown = "";
+    go("report");
+  },
+  onBreak: async () => { $("faults-box").open = true; $("details").showModal(); },
+});
 
 const drawReport = () => reportScreen({
   world: state.world, draft: state.draft, note: whyNoAi(state.world, null), onSend: () => begin([]),

@@ -17,7 +17,7 @@ export function resultScreen({ world, run, note, onAgain, onUndo, onResume }) {
   const stopped = !run.running && !run.status;
   const title = run.running ? WORKING[run.next === "notify" ? "notify" : "apply"] : stopped ? "Stopped part-way. Nothing is lost." : done ? "Timetable repaired" : TITLES[run.status] || "No repair was made";
   const lead = done ? `${done.changes.length ? `${plural(done.changes.length, "exam")} moved. ` : ""}${cost(done)}.` : run.running || stopped ? "" : run.message;
-  return h("div", { className: `result${run.running ? " busy" : ""}` },
+  return h("div", { className: `result${run.running ? " busy" : !done ? " empty" : ""}` },
     h("header", {}, h("h2", {}, title), [lead, note].filter(Boolean).map((text) => h("p", {}, text))),
     done?.changes.length > 0 && h("table", {},
       h("thead", {}, h("tr", {}, h("td", {}), h("th", { scope: "col" }, "Before"), h("th", { scope: "col" }, "After"))),
