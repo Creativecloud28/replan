@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-4f46e5)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-067647)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-067647)
-![Tests](https://img.shields.io/badge/tests-117-1f5fe0)
+![Tests](https://img.shields.io/badge/tests-119-1f5fe0)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -50,7 +50,7 @@ The incidents are clear, vague, impossible, misspelled and hostile reports. The 
 | When no valid timetable exists | It guesses | A negotiator agent **tests which rule could bend** with the solver, and a person decides |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 117 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**, expected answers committed first; 119 tests |
 
 ## What it does
 
@@ -186,7 +186,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-117 tests cover the solver, checker, queue, agents, both AI providers, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+119 tests cover the solver, checker, queue, agents, both AI providers, trace, recovery, AI limits, scoring, the web copies of the live results, the home page replay and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 
