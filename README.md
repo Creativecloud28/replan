@@ -15,9 +15,9 @@
 
 **The public demo runs in practice mode: simple keyword rules stand in for the AI agents.** The solver, checker, approvals, undo and recovery are the real ones, and the top of every page says which mode is on. The demo video was recorded in practice mode too. To see the real AI, press **Read all 30 real Gemini runs** on the demo: it shows the committed live Gemini runs below, unchanged, with every agent's own answer. Or [run it live yourself](#run-it) with a free key.
 
-![The Replan home page: the headline "An exam hall floods. Replan repairs the timetable." beside a replay of a recorded live Gemini run, where each agent's answer appears in turn and the exams slide to their new places](docs/opening.png)
+![The Replan home page: the headline "An exam hall floods. Replan repairs the timetable." beside a 3D timetable, where the Great Hall has flooded and its exams fly to new places in blue](docs/opening.png)
 
-*The home page replays one recorded live Gemini run, incident `misspelled-1` ("teh graet hal is floded all day wensday"), with each agent's own words from the committed results. Below it: what a single closure does to a timetable, what each step produced, the evaluation against keyword rules, four ways to try to break it, and the architecture.*
+*The home page opens with the repair in 3D, using the real moves from one recorded run. Below that it replays the run itself: live Gemini on incident `misspelled-1` ("teh graet hal is floded all day wensday"), with each agent's own words from the committed results. Below it: what a single closure does to a timetable, what each step produced, the evaluation against keyword rules, four ways to try to break it, and the architecture.*
 
 ![The timetable after a repair. The closed hall is orange, and the three exams that move are blue in their new places](docs/watch.png)
 
@@ -169,6 +169,7 @@ Built during the Zyrelyx Global AI Hackathon, December 2026. Third-party parts, 
 - [LangGraph](https://github.com/langchain-ai/langgraph) with its SQLite and PostgreSQL checkpointers for saved progress
 - [FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) for the server, [psycopg](https://www.psycopg.org) for PostgreSQL
 - [Inter](https://rsms.me/inter/) typeface, SIL Open Font License (`replan/web/fonts/`)
+- [three.js](https://threejs.org) 0.188.0 for the 3D home page scene, MIT License (`replan/web/vendor/`, packed with esbuild to only the parts used)
 - The web front end is plain JavaScript and CSS with no framework.
 
 ## Tests

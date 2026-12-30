@@ -43,7 +43,7 @@ function slide(tile, to) {
 }
 
 /** Moves in an order where each lands in a cell that is free by then. */
-function ordered(moves) {
+export function ordered(moves) {
   const left = [...moves], done = [];
   while (left.length) {
     const n = left.findIndex((m) => !left.some((o) => o !== m && o.from.hall === m.to.hall && o.from.slot === m.to.slot));

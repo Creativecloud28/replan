@@ -2,6 +2,7 @@
 import { h, plural } from "../lib/dom.js";
 import { link, mainButton } from "../components/buttons.js";
 import { replay } from "../components/replay.js";
+import { scene } from "../components/scene.js";
 import { when } from "../components/trace.js";
 
 const REPO = "https://github.com/Creativecloud28/replan";
@@ -169,6 +170,9 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
   const madeRoom = (m) => moves.find((o) => o !== m && o.to.hall === m.from.hall && o.to.slot === m.from.slot);
   const tag = (m) => madeRoom(m) ? `Moved to make room for ${madeRoom(m).exam}` : m.from.slot === m.to.slot ? "Same time, new hall" : "Closed hall, new time";
 
+  const flood3d = hero && scene({ world, hero }); // null without WebGL, where the replay takes its place
+  const recorded = hero && replay({ world, hero, onRuns });
+
   return h("div", { className: "start" },
     h("section", { className: "hero" },
       h("div", { className: "hero-copy" },
@@ -179,7 +183,7 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
         h("footer", {}, mainButton(watchLabel, onWatch), link("Report your own problem", onReport)),
         h("p", { className: "fine" }, "No sign-up. A fictional university with 540 students, 34 exams and 5 halls."),
         status),
-      hero ? h("div", { className: "hero-visual" }, replay({ world, hero, onRuns })) : null),
+      hero ? h("div", { className: `hero-visual${flood3d ? " has-scene" : ""}` }, flood3d || recorded) : null),
 
     runs && h("section", { className: "stats", ariaLabel: "Evaluation results" },
       [[`${runs.runs.filter((r) => r.gemini.correct).length} / 30`, "messy reports handled correctly by live Gemini"],
@@ -188,6 +192,11 @@ export function startScreen({ world, hero, runs, note, fixed, health, onWatch, o
         [`$${(runs.runs.reduce((a, r) => a + (r.gemini.dollars || 0), 0) / 30).toFixed(4)}`, "average AI cost of one live repair"]]
         .map(([n, label]) => h("div", { className: "stat" }, h("strong", {}, n), h("span", {}, label))),
       h("div", { className: "stats-src" }, h("span", {}, `Every figure comes from the committed evaluation in ${runs.source}.`), link("Read all 30 real Gemini runs", onRuns))),
+
+    flood3d && h("section", { className: "recorded", id: "recorded" },
+      h("header", {}, h("p", { className: "eyebrow" }, "Real AI, recorded"), h("h2", {}, "The same flood, reported with typos."),
+        h("p", {}, "Watch what live Gemini did with it. These are each agent's own words from our committed test results.")),
+      recorded),
 
     moves.length > 0 && h("section", { className: "problem", id: "problem" },
       h("header", {}, h("p", { className: "eyebrow" }, "The problem"), h("h2", {}, `One flooded hall. ${plural(moves.length, "exam")} on the move.`),
