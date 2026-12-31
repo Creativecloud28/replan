@@ -178,7 +178,7 @@ def test_timed_out_calls_count_towards_the_budget(tmp_path):
     run = start(page, "Vague report")
     assert run["ai"]["why"] == "outage" and run["dollars"] == 0  # shown costs are only real ones
     with db.transaction("x") as sql:
-        assert sql("SELECT dollars FROM ai_spend WHERE day = ?", (site.day,)).fetchone()[0] == pytest.approx(0.12)  # three models, each asked twice
+        assert sql("SELECT dollars FROM ai_spend WHERE day = ?", (site.day,)).fetchone()[0] == pytest.approx(0.18)  # three models, each asked three times
 
 
 class TwoProviders(Site):

@@ -36,13 +36,14 @@ export function watchScreen() {
   /** Move the exams one at a time, saying where each one goes. */
   async function play(state, option) {
     const mine = ++playing;
+    const pace = option.changes.length > 5 ? .4 : 1; // a long list goes faster
     holdMoves(board);
     await pause(500);
     for (const c of inOrder(option.changes)) {
       if (mine !== playing || !view.isConnected) return;
-      line.textContent = `${examName(state.world, c.exam)} moves to ${newPlace(c)}`;
-      await animateMove(board, c.exam);
-      await pause(700);
+      line.textContent = `${examName(state.world, c.exam)} moves to ${newPlace(state.world, c)}`;
+      await animateMove(board, c.exam, 1100 * pace);
+      await pause(700 * pace);
     }
     if (mine === playing) { playing = 0; line.textContent = happening(state); }
   }

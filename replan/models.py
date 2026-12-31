@@ -79,6 +79,10 @@ class University:
     exams: Mapping[str, Exam]
     links: tuple[Link, ...] = ()
 
+    def dated(self) -> bool:
+        """Longer than a week, so that "Thursday" alone could mean more than one date."""
+        return len({s.date for s in self.slots.values()}) > len({s.day for s in self.slots.values()})
+
 
 @dataclass(frozen=True)
 class Booking:

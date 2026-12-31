@@ -17,7 +17,7 @@ from .models import FLEXIBLE_RULES, Booking, Exam, Hall, Invigilator, Slot, Time
 
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 HEADINGS = {
-    "HALLS": ["Hall", "Seats", "Step-free"],
+    "HALLS": ["Hall", "Seats", "Step-free", "Shared"],  # shared: several exams at once, up to its seats
     "INVIGILATORS": ["Name", "Most duties"],
     "EXAMS": ["Code", "Title", "Day", "Start", "Hall", "Needs step-free", "Invigilators", "Students"],
 }
@@ -43,7 +43,7 @@ def write(uni: University, timetable: Timetable) -> str:
     row(["HALLS"])
     row(HEADINGS["HALLS"])
     for hall in uni.halls.values():
-        row([hall.name, hall.capacity, yes(hall.step_free)])
+        row([hall.name, hall.capacity, yes(hall.step_free), yes(hall.shared)])
     row([])
     row(["INVIGILATORS"])
     row(HEADINGS["INVIGILATORS"])
@@ -56,6 +56,17 @@ def write(uni: University, timetable: Timetable) -> str:
         exam, slot = uni.exams[e], uni.slots[booking.slot]
         row([e, exam.title, slot.day, slot.start, uni.halls[booking.hall].name, yes(exam.needs_step_free),
              "; ".join(uni.invigilators[i].name for i in sorted(booking.invigilators)), " ".join(sorted(exam.students))])
+    return out.getvalue()
+
+
+def listing(uni: University, timetable: Timetable) -> str:
+    """Only where and when each exam is, one row each. For a session with more in it than this file's layout can hold."""
+    out = io.StringIO()
+    row = csv.writer(out, lineterminator="\r\n").writerow
+    row(["Exam", "Date", "Day", "Start", "Hall", "Students", "Seats in the hall"])
+    for e, booking in sorted(timetable.items(), key=lambda item: (uni.slots[item[1].slot].index, len(item[0]), item[0])):
+        slot, hall = uni.slots[booking.slot], uni.halls[booking.hall]
+        row([uni.exams[e].title, slot.date, slot.day, slot.start, hall.name, len(uni.exams[e].students), hall.capacity])
     return out.getvalue()
 
 
@@ -106,7 +117,7 @@ def _parts(text: str) -> dict[str, list[tuple[int, list[str]]]]:
             raise BadTable(f"The {part} part is missing. Download the current timetable to see the layout.")
     for part, titles in HEADINGS.items():
         n, first = parts[part].pop(0)
-        if [c.lower() for c in first] != [t.lower() for t in titles]:
+        if [c.lower() for c in first] not in ([t.lower() for t in titles], [t.lower() for t in titles if t != "Shared"]):  # files from before halls could be shared
             raise BadTable(f"Line {n}: the columns under {part} should be {', '.join(titles)}.")
         if not parts[part]:
             raise BadTable(f"There is nothing under {part}.")
@@ -143,12 +154,13 @@ def read(text: str) -> tuple[University, dict[str, Booking], frozenset[str]]:
 
     halls: dict[str, Hall] = {}
     hall_named: dict[str, str] = {}
-    for line, (name, seats, step_free) in cells("HALLS"):
+    for line, (name, seats, step_free, shared) in cells("HALLS"):
         name = _name(name, line)
         if name.lower() in hall_named:
             raise BadTable(f"{line}: {name} is listed twice.")
         hall_named[name.lower()] = key = f"HALL{len(halls) + 1:02}"
-        halls[key] = Hall(key, name, _number(seats, f"{line}, seats", 5_000), _yes(step_free, f"{line}, step-free"))
+        halls[key] = Hall(key, name, _number(seats, f"{line}, seats", 5_000), _yes(step_free, f"{line}, step-free"),
+                          shared=_yes(shared, f"{line}, shared"))
 
     people: dict[str, Invigilator] = {}
     person_named: dict[str, str] = {}

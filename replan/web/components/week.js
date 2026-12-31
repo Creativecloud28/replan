@@ -1,6 +1,7 @@
 /** A small map of the timetable: halls down, time slots across. Water marks a closed hall, yellow the
  *  place an exam leaves, and green its new one. */
 import { calm, h } from "../lib/dom.js";
+import { isBig, moved, windowOn } from "../lib/window.js";
 import { codeParts } from "../lib/words.js";
 
 const key = (at) => `${at.hall}|${at.slot}`;
@@ -49,11 +50,10 @@ export function week({ world, timetable, days, labels = false, summary = "" }) {
 
 /** One repair as a finished picture: what closed, what moves, and where to. */
 export function repairMap(world, closed, after, summary) {
-  const map = week({ world, timetable: world.timetable, summary });
+  const map = week({ world: isBig(world) ? { ...world, ...windowOn(world, closed, after) } : world, timetable: world.timetable, summary });
   map.close(closed);
   for (const [exam, to] of Object.entries(after)) {
-    const from = world.timetable[exam];
-    if (from && (from.hall !== to.hall || from.slot !== to.slot)) map.move(exam, to, false);
+    if (moved(world.timetable[exam], to)) map.move(exam, to, false);
   }
   return map.view;
 }

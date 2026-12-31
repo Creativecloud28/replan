@@ -36,7 +36,7 @@ The test and the way closures are chosen were committed before the first repair 
 
 - The files name no invigilators and treat Saturday as a normal exam day, so those two rules are not tested here.
 - Some files list the same rooms, so eight sessions does not mean eight universities.
-- The website's timetable view and its CSV files still give each exam a hall to itself. Shared halls, exam lengths and linked exams are in the solver and checker only.
+- These runs used the solver and checker only. The website offers one of the sessions, `exam_comp_set3`, with the agents too, but the agents were not scored on it.
 
 `tests/test_shared.py` checks `replan/shared.py`, which solved these, against the exact model on random small universities.
 

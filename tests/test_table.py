@@ -112,7 +112,7 @@ def test_repair_your_own_timetable_and_go_back(folder):  # noqa: F811
 
 def test_keyword_rules_tell_similar_names_apart():
     from replan.practice import _intake
-    data = {"clarifications": [], "current_slot": "Mon-1", "slots": [{"id": "Tue-1", "day": "Tue", "start": "09:00"}],
+    data = {"clarifications": [], "current_slot": "Mon-1", "slots": [{"id": "Tue-1", "date": "2027-01-12", "day": "Tue", "start": "09:00"}],
             "halls": [{"id": "A", "name": "Great Hall"}, {"id": "B", "name": "Great Hall 2"}],
             "invigilators": [{"id": "P", "name": "A. Bello"}, {"id": "Q", "name": "C. Bello"}, {"id": "R", "name": "T. Sato"}]}
     said = _intake({**data, "report": "Great Hall 2 is shut on Tuesday. C. Bello and Sato are ill."})
