@@ -53,7 +53,7 @@ def main() -> None:
     site, parts = sys.argv[1].rstrip("/"), sys.argv[2:] or ["planted", "clean"]
     out, before = RESULTS, json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
     todo = {part: plan(before)[part] for part in parts}
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(2) as pool:  # more would run into the per-minute limits of a free Gemini key
         done = {part: list(pool.map(lambda job: play(site, *job), jobs)) for part, jobs in todo.items()}
     if not any(r["mode"] == "live" for rows in done.values() for r in rows):
         out, before = RESULTS.with_suffix(".practice.json"), {}  # a site with no AI

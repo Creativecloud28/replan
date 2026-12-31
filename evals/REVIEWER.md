@@ -4,7 +4,7 @@ Made by `python -m evals.reviewer https://replan-production.up.railway.app` on t
 
 The solver can't notice that a report was misread. It would repair the wrong day perfectly, and the checker would pass it. So a second agent reads every report too, and may object. To test it, code changed the first agent's answer after it had been given: the wrong day, the wrong building, something left out, or one building too many. The reviewer isn't told.
 
-**Of 17 planted mistakes it was able to answer about, it objected to 17. 17 were then put right. In 1 more, no AI model answered it, and the page said the reading was not checked. With nothing planted, it objected to none of the 6 readings it looked at.**
+**Of 17 planted mistakes it was able to answer about, it objected to 17. 17 were then put right. In 1 more, no AI model answered it, and the page said the reading was not checked. With nothing planted, it objected to 1 of the 11 readings it looked at.**
 
 ## With a mistake planted, first pass
 
@@ -68,7 +68,21 @@ A reviewer that objects to everything would score well above, so all the notices
 | [University of York](https://status.york.ac.uk/library/announcements/297-burton-building-closure-due-to-water-leak) | Right | Not asked: the first agent asked a question | Right |
 | [University of Colorado Boulder](https://alerts.colorado.edu/2025/10/01/cu-advisory-muenzinger-evacuation) | No AI model answered | - | Keyword rules took over |
 
-All 39 runs cost $0.28 together.
+2026-12-31 00:25 UTC. The 7 runs that Google didn't answer were run once more. The first agent was answered in 7 and right in 7. The reviewer looked at 5 and objected to 1.
+
+That one was Brighton's. The notice closes the building at 6:30pm on the Tuesday. The first agent counted that day's last exam slot as closed, the reviewer said it shouldn't, and the first agent took it out. The expected answers, committed before any run, accept both.
+
+| Notice | First reading | Objections | In the end |
+|---|---|---|---|
+| [University of Brighton](https://blogs.brighton.ac.uk/studentnewsandevents/2021/01/26/edward-street-building-temporary-closure) | Right | 1 | Right |
+| [North Carolina A&T State University](https://ncat.edu/news/2025/10/heating-out-five.php) | Right | None | Right |
+| [Duke University](https://today.duke.edu/2015/09/poweroutage) | Right | None | Right |
+| [University of Aberdeen](https://www.abdn.ac.uk/staffnet/news/23771) | Right | Not asked: the first agent asked a question | Right |
+| [Newcastle University](https://www.ncl.ac.uk/students/notices-and-events/all-notices/notice-items/flooding-claremont/) | Right | None | Right |
+| [Curtin University](https://www.curtin.edu.au/news/?p=14245) | Right | None | Right |
+| [University of Colorado Boulder](https://alerts.colorado.edu/2025/10/01/cu-advisory-muenzinger-evacuation) | Right | Not asked: the first agent asked a question | Right |
+
+All 46 runs cost $0.31 together.
 
 ## What this does not show
 
