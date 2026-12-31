@@ -68,6 +68,7 @@ function describe(e) {
   switch (e.event) {
     case "call": return [`${model} ${e.status === "requires_action" ? "asked the solver to test a rule" : e.status === "completed" ? "answered" : `stopped: ${e.status}`}`];
     case "model_failed": return [`${model} ${e.simulated ? "timed out" : "failed"}${forced}${e.simulated ? "" : `: ${reason(e.why)}`}. ${practice ? "Trying the backup." : "Moving to the next model."}`, true];
+    case "waited": return [`Every model was busy, so it waited ${e.seconds} seconds and asked again`, true];
     case "misread": return ["You broke it on purpose: a mistake was planted in the next answer", true];
     case "disputed": return ["The two agents still disagree, so a person is asked", true];
     case "resolved": return ["The second reading settles every objection"];

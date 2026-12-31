@@ -1,6 +1,6 @@
-"""Does the reviewer agent catch misreadings?  python -m evals.reviewer https://the-site [planted | again | clean]
+"""Does the reviewer agent catch misreadings?  python -m evals.reviewer https://the-site [planted | again | clean | clean_again]
 
-Three parts, on the real university notices in notices.json, through a running site:
+Four parts, on the real university notices in notices.json, through a running site:
 
   planted  For each notice whose closures are plain, the site's failure tests plant a mistake in the first
            agent's answer: the wrong day, the wrong hall, something left out, or one hall too many. Two kinds
@@ -8,6 +8,7 @@ Three parts, on the real university notices in notices.json, through a running s
   again    The planted runs that tested nothing, once more: nothing was planted because the first agent only asked
            a question, or no AI model answered.
   clean    All 15 notices with nothing planted. Does it object to a reading that was right?
+  clean_again  The clean runs in which Google answered neither agent, or only the first, once more.
 
 A reading is scored as in notices.py. Nothing is ever approved.
 """
@@ -30,6 +31,11 @@ def tested(result: dict) -> bool:
     return bool(result["planted"]) and result["objections"] is not None
 
 
+def unanswered(result: dict) -> bool:
+    """No AI model answered: the run fell back to keyword rules, or the reviewer was asked and gave nothing."""
+    return result["mode"] != "live" or "reviewer fallback" in result["failures"]
+
+
 def plan(before: dict) -> dict[str, list[tuple[dict, tuple[str, ...]]]]:
     cases = json.loads(CASES.read_text(encoding="utf-8"))["notices"]
     plain = [c for c in cases if not c["may_ask"] and any(w["must"] for w in c["halls"].values())]
@@ -39,6 +45,7 @@ def plan(before: dict) -> dict[str, list[tuple[dict, tuple[str, ...]]]]:
         "planted": planted,
         "again": [job for job, result in zip(planted, first) if not tested(result)],
         "clean": [(c, ()) for c in cases],
+        "clean_again": [(c, ()) for c, result in zip(cases, before.get("clean", {"results": []})["results"]) if unanswered(result)],
     }
 
 

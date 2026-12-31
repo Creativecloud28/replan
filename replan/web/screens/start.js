@@ -97,6 +97,14 @@ function breakIt(world, { onExample, onBreak, onMisread, onReport, onOwn }) {
 }
 
 /** Building notices that universities really posted, and what the live AI made of each. */
+/** How often the reviewer agent noticed a mistake that was planted in the first agent's reading. */
+function caught({ answered, caught: seen, put_right: fixed, silent, reviewed, objected }) {
+  return h("div", { className: "caught" }, h("p", { className: "caught-n" }, `${seen} of ${answered}`),
+    h("div", {}, h("h3", {}, "planted mistakes caught by the second agent"),
+      h("p", {}, `We changed the first agent's readings of these notices on purpose: the wrong day, the wrong building, something left out, or one building too many. The reviewer agent objected to ${seen === answered ? "every one" : seen}, and ${fixed === seen ? "all" : fixed} were put right.${silent ? ` In ${silent} more no AI model answered it, and the page said the reading wasn't checked.` : ""} With nothing planted, it objected to ${objected || "none"} of the ${reviewed} readings it looked at. `,
+        out("Every run", `${REPO}/blob/main/evals/REVIEWER.md`))));
+}
+
 function posted(data) {
   const all = data.notices, mark = (ok) => h("span", { className: `mark ${ok ? "right" : "wrong"}` }, ok ? "Right" : "Wrong");
   return h("section", { className: "posted" },
@@ -104,6 +112,7 @@ function posted(data) {
       h("p", {}, `These are building notices that ${data.universities} universities really posted, pasted in word for word: burst pipes, power cuts, and buildings that have reopened. The right answers were committed first, and each notice was run once on live Gemini. `,
         data.wrong_closures ? "" : `It never closed a hall without a reason in the notice. Keyword rules got ${data.rules_right} right, and closed something they shouldn't in ${data.rules_wrong_closures}.`)),
     h("ul", {}, all.map((n) => h("li", {}, h("h3", {}, out(n.university, n.url)), h("p", {}, n.did), mark(n.right)))),
+    data.reviewer && caught(data.reviewer),
     h("p", { className: "fine" }, "We picked the notices and made up the exam weeks around them, using the real building names. ", out("Every notice, and what this doesn't show", `${REPO}/blob/main/evals/NOTICES.md`),
       `. Officers' objections were tested the same way: ${data.objections_right} of ${data.objections} were understood. `, out("Every objection", `${REPO}/blob/main/evals/OBJECTIONS.md`), "."));
 }

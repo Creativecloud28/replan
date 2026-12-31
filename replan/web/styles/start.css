@@ -138,6 +138,12 @@
 .posted .mark { grid-column: 2; grid-row: 1; padding: 2px 8px; border-radius: var(--r1); font-size: 14px; font-weight: 650; background: var(--safe); color: #fff; }
 .posted .mark.wrong { background: var(--ink); }
 .posted .fine { margin-top: var(--s3); }
+.caught { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3) var(--s4); align-items: center; margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r2); background: var(--ink); color: #fff; }
+.caught-n { margin: 0; font: 400 clamp(40px, 5vw, 64px)/1 var(--display, "Boldonse"); white-space: nowrap; }
+#screen .caught h3 { margin: 0 0 6px; font-size: 20px; }
+.caught div p { max-width: 74ch; margin: 0; color: #d5dee2; }
+.caught a { color: #fff; }
+@media (max-width: 860px) { .caught { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) { .posted header { grid-template-columns: minmax(0, 1fr); } .posted ul { columns: 1; } }
 
 /* As the university grows */

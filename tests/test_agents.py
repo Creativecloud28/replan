@@ -9,7 +9,7 @@ import pytest
 from google import genai
 from google.genai import types
 from langgraph.checkpoint.sqlite import SqliteSaver
-from pydantic import BaseModel
+from pydantic import BaseModel, create_model
 
 from replan.checker import check
 from replan.llm import MAX_TOOL_CALLS, MODELS, AgentUnavailable, Gemini
@@ -313,6 +313,24 @@ def test_every_model_is_tried_before_giving_up(world):
     with pytest.raises(AgentUnavailable, match="error 429"):
         world(net).start("r1", REPORT, 0)
     assert [b["model"] for b in net.sent_to("intake")] == list(MODELS)
+
+
+def test_if_every_model_is_busy_each_is_asked_once_more(world):
+    net = FakeNetwork(intake=[503, 429, 503, 503, closure(slots=["Sat-1"])])
+    view = world(net).start("r1", REPORT, 0)
+    assert view["state"]["status"] == "no_change"
+    assert [b["model"] for b in net.sent_to("intake")] == [*MODELS, MODELS[0], MODELS[2]]  # the second is over a limit
+    assert [e["event"] for e in view["state"]["trace"]].count("waited") == 1
+
+
+def test_it_gives_up_after_the_second_round_or_at_once_if_another_provider_can_take_over(world):
+    for pause, asked in ((0, 6), (None, 3)):
+        net = FakeNetwork(intake=[503] * 9)
+        llm = net.llm()
+        llm.pause = pause
+        with pytest.raises(AgentUnavailable, match="error 503"):
+            llm.ask("intake", "You are the intake agent.", {}, create_model("Answer", ok=(bool, ...)))
+        assert len(net.requests) == asked
 
 
 def test_a_failed_model_is_not_tried_first_again(world):
