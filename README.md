@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-ffc20e)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-00784a)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
-![Tests](https://img.shields.io/badge/tests-355-10181c)
+![Tests](https://img.shields.io/badge/tests-357-10181c)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -28,6 +28,10 @@ It happens: in finals week, December 2025, [a broken sprinkler line flooded a bu
 
 *A repair as it happens. Each step is tagged: AI, keyword rules, plain code or you. Yellow is disrupted, blue is the closed hall, green is repaired.*
 
+![The watch screen during a test. The first agent has written down Thursday. The reviewer agent objects twice, each time quoting the report, and the first agent then writes down Wednesday](docs/caught.jpg)
+
+*Live Gemini, with a mistake planted on purpose. The first agent's answer was changed to Thursday. The second agent noticed, and it was put right.*
+
 ![The evidence wall: 30 test reports in five kinds, each marked right or wrong, under the heading "29 of 30 right. None unsafe."](docs/evidence.png)
 
 | 30 test incidents | Correct | Unsafe |
@@ -48,6 +52,8 @@ Those 30 reports are our own, so the live site was also given 15 building notice
 | Keyword rules, for comparison | 7 | 5 |
 
 The one miss asked a question it didn't need to. We picked the notices, and the exam weeks around them are made up. [Every notice, with links, and what this does not show](evals/NOTICES.md).
+
+**The agent that checks the first one** was tested on the same notices. Code planted a mistake in the first agent's reading: the wrong day, the wrong building, something left out, or one building too many. The reviewer agent objected to **17 of the 17** it was able to answer about, and all 17 were put right. In one more, no AI model answered it, and the page said the reading was not checked. With nothing planted, it objected to none of the readings it looked at. [Every run, and what this does not show](evals/REVIEWER.md).
 
 Officers' objections were tested the same way: live Gemini understood **20 of 20**, hostile ones included, against 12 for keyword rules. We wrote those ourselves. [Every objection](evals/OBJECTIONS.md). In both tests the expected answers were committed first, and no option offered broke a rule.
 
@@ -74,7 +80,7 @@ The way closures are chosen was committed before the first run. No AI is involve
 | 1 minute | Press **Watch it fix a flood** | Five agents, the solver and the checker at work, then you approve |
 | 1 minute | Under **Break it**, press **Plant the mistake** | One agent misreads the report and another catches it |
 | 4 minutes | [Watch the demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE) | All of it, end to end |
-| 10 minutes | Read [the real university notices](evals/NOTICES.md), [the officers' objections](evals/OBJECTIONS.md) and [the real exam sessions](evals/REAL.md) | Every result, the misses too |
+| 10 minutes | Read [the real university notices](evals/NOTICES.md), [the planted mistakes](evals/REVIEWER.md), [the officers' objections](evals/OBJECTIONS.md) and [the real exam sessions](evals/REAL.md) | Every result, the misses too |
 | Your own agent | Connect it to `/mcp`, [as shown here](#for-other-ai-agents-mcp) | It reports the problem. You get the link to approve |
 
 Or go through everything, one step at a time:
@@ -99,7 +105,7 @@ Or go through everything, one step at a time:
 | When you disagree | You start again | **Object in plain words.** Your objection becomes limits that code enforces. A limit can only take choices away, so nothing you say, or an attacker says, can loosen a rule |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 355 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 357 tests |
 
 ## What it does
 
@@ -190,7 +196,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 - **Two independent opinions.** The checker shares no code with the solver beyond the data types. If they disagree, the plan is never shown.
 - **Reports are treated as untrusted.** Halls, people and times must come from the university's own list, and each closure must quote the report. Dates, times and exam codes in the agents' explanations and notices are rejected if they aren't in the data.
 - **An objection can only narrow the choice.** The agent names an exam and one of five kinds of limit, and must quote the officer. `limits.py` turns that into places the exam may not be, all three solvers respect them, and the checker tests them separately. There is no kind of limit that loosens a rule, reopens a hall or approves a plan, so even an agent that obeyed an attacker could not do it. Limits last for one repair.
-- **Failure is normal.** If a model is busy or out of quota, the next one takes over, and then the other provider if its key is set. If all fail, plain code replaces every agent except intake, and the web app then finishes the run in practice mode, clearly labelled.
+- **Failure is normal.** If a model is busy or out of quota, the next one takes over, and then the other provider if its key is set. With only one provider, the busy ones are asked once more after a few seconds. If all fail, plain code replaces every agent except intake, and the web app then finishes the run in practice mode, clearly labelled.
 - **Approving twice is safe.** Each run can save only once, and a plan based on an out-of-date timetable is refused.
 - **"Least disruptive" is defined.** First, the fewest students given a new time, counted per exam moved. Then the fewest given a new hall, then the fewest staff changes. Moving an exam earlier counts double because it takes away revision time. That is a judgement, set by one number in `solver.py`.
 
@@ -279,7 +285,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-355 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+357 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 

@@ -48,6 +48,10 @@ TIMEOUT_MS = 20_000
 # Gemini usually answers in 1 to 9 seconds. Past this, the next model is the better bet, if
 # there is one.
 MOVE_ON_SECONDS = 12
+# Google's "high demand" errors often clear in seconds. If every model fails quickly, wait this long and ask
+# once more, rather than finish the run without AI.
+PAUSE_SECONDS = 3
+PATIENCE_SECONDS = 25  # but not if the failures have already taken this long
 REST_SECONDS = 60  # how long a model that just failed goes to the back of the queue
 
 T = TypeVar("T", bound=BaseModel)
@@ -80,6 +84,7 @@ class _ModelFailed(Exception):
     def __init__(self, why: str, simulated: bool = False, maybe_billed: bool = False) -> None:
         super().__init__(why)
         self.simulated = simulated
+        self.limited = why.startswith("error 429")  # over a limit, so asking again in a moment won't help
         self.maybe_billed = maybe_billed
 
 
@@ -137,6 +142,7 @@ class Gemini:
         self._client = client
         self._models = tuple(models)
         self._failed_at: dict[str, float] = {}
+        self.pause: float | None = PAUSE_SECONDS  # None: when every model fails, don't ask again
         self._on_event = on_event
         self._faults: set[str] = set()
         self._carried: list[dict] = []
@@ -221,20 +227,30 @@ class Gemini:
 
     def _try_models(self, agent, system, data, schema, thinking, tools, validate, trace):
         why = ""
-        now = time.monotonic()
-        resting = {m for m, at in self._failed_at.items() if now - at < REST_SECONDS}
-        for model in sorted(self._models, key=lambda m: m in resting):  # keeps the order otherwise
-            # Each model starts the conversation afresh: a model's saved reasoning is
-            # signed, and another model may not accept it.
-            try:
-                return self._converse(model, agent, system, data, schema, thinking, tools, validate, trace)
-            except _ModelFailed as error:
-                why = str(error)
-                if not error.simulated:
-                    self._failed_at[model] = time.monotonic()
-                trace.append(self.event(
-                    agent, "model_failed", model=model, why=why, simulated=error.simulated,
-                    **({"maybe_dollars": TIMED_OUT_DOLLARS} if error.maybe_billed else {})))
+        started = time.monotonic()
+        resting = {m for m, at in self._failed_at.items() if started - at < REST_SECONDS}
+        models = sorted(self._models, key=lambda m: m in resting)  # keeps the order otherwise
+        while models:
+            again = []
+            for model in models:
+                # Each model starts the conversation afresh: a model's saved reasoning is
+                # signed, and another model may not accept it.
+                try:
+                    return self._converse(model, agent, system, data, schema, thinking, tools, validate, trace)
+                except _ModelFailed as error:
+                    why = str(error)
+                    if not error.simulated:
+                        self._failed_at[model] = time.monotonic()
+                        if not error.limited:
+                            again.append(model)
+                    trace.append(self.event(
+                        agent, "model_failed", model=model, why=why, simulated=error.simulated,
+                        **({"maybe_dollars": TIMED_OUT_DOLLARS} if error.maybe_billed else {})))
+            if self.pause is None or not again or any(e["event"] == "waited" for e in trace) or time.monotonic() - started > PATIENCE_SECONDS:
+                break
+            trace.append(self.event(agent, "waited", seconds=self.pause))
+            time.sleep(self.pause)
+            models = again
         raise NoModel(f"No {self.NAME} model is available right now. Last error: {why}")
 
     def _converse(self, model, agent, system, data, schema, thinking, tools, validate, trace):
@@ -497,7 +513,10 @@ def live_llms() -> list[Gemini]:
     """The provider a live server uses, then the other one if it has a key too."""
     both = [OpenAIChat, Gemini] if provider() == "openai" else [Gemini, OpenAIChat]
     has_key = {OpenAIChat: "OPENAI_API_KEY", Gemini: "GEMINI_API_KEY"}
-    return [both[0](), *([both[1]()] if os.environ.get(has_key[both[1]]) else [])]
+    llms = [both[0](), *([both[1]()] if os.environ.get(has_key[both[1]]) else [])]
+    for llm in llms[:-1]:
+        llm.pause = None  # another provider is a better bet than waiting for this one
+    return llms
 
 
 def live_llm() -> Gemini:

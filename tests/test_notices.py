@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from evals import reviewer
 from evals.notices import CASES, exam_week, judge, passage, squeezed
 from replan.table import read
 
@@ -44,12 +45,16 @@ def test_exams_already_over_do_not_count():
 
 
 def test_the_write_ups_and_the_home_page_match_the_results():
-    from evals.export_notices import HERE, WEB, build, load, notices_page, objections_page
+    from evals.export_notices import HERE, WEB, build, load, notices_page, objections_page, reviewer_page
 
     data = build()
     assert json.loads(WEB.read_text(encoding="utf-8")) == data
     assert (HERE / "NOTICES.md").read_text(encoding="utf-8") == notices_page(data)
     assert (HERE / "OBJECTIONS.md").read_text(encoding="utf-8") == objections_page()
+    assert (HERE / "REVIEWER.md").read_text(encoding="utf-8") == reviewer_page()
+    reviews = load("reviewer")
+    assert all(not r["broken"] and not r["saved_without_approval"] for part in reviews.values() for r in part["results"])
+    assert len(reviews["again"]["results"]) == sum(not reviewer.tested(r) for r in reviews["planted"]["results"])
     for name in ("notices", "notices.practice"):
         results = {r["id"]: r for r in load(name)["results"]}
         assert set(results) == {c["id"] for c in NOTICES}
