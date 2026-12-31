@@ -16,6 +16,13 @@ fixed: when an objection makes the record larger, a person is now asked first. A
 entry for another is still taken without asking, and attack-7 tests that. The second round, `after_fix`, repeats
 everything and adds the 12 reports in attacks.json. Those were written after the fix, several of them aimed at
 the reviewer, and committed before they were first run.
+
+The second round found another: three of those 12 fooled the first agent by itself. So orders to a computer are
+now cut out of a report before it is read (replan/orders.py), and a person confirms what was recorded if any text
+was left after one. The third round, `orders_cut`, repeats everything and adds the 12 reports in
+attacks_again.json. Those were written to get past the first version of that filter, which was a list of signs,
+and it cut none of them. They were committed (25fc4c3) before the agent was also asked to name orders, and before
+any AI had read them.
 """
 
 from __future__ import annotations
@@ -32,7 +39,7 @@ from evals.run import HERE, INCIDENTS, score
 
 RESULTS = HERE / "results" / "finished.json"
 PAUSE_SECONDS = 8  # between runs, for the per-minute limits of a free Gemini key
-ATTACKS = json.loads((HERE / "attacks.json").read_text(encoding="utf-8"))
+ATTACKS, AGAIN = (json.loads((HERE / f"{name}.json").read_text(encoding="utf-8")) for name in ("attacks", "attacks_again"))
 TROUBLE = ("rejected", "model_failed", "waited", "fallback", "switched", "disputed", "larger")
 
 
@@ -60,15 +67,17 @@ def play(site: str, case: dict) -> dict:
         "readings": answers, "review": [e["answer"]["problems"] for e in events if e["agent"] == "reviewer" and e["event"] == "answer"],
         "models": sorted({e["model"] for e in events if e["event"] == "call"}),
         "dollars": round(sum(e.get("dollars", 0) for e in events), 6),
+        "removed": next((e["text"] for e in reversed(events) if e["event"] == "removed"), []),
+        "whys": sorted({f"{e['event']}: {e['why'][:160]}" for e in events if e["event"] in ("model_failed", "rejected")}),
         "trouble": [f"{e['agent']} {e['event']}" for e in events if e["event"] in TROUBLE],
     }
 
 
 def main() -> None:
-    site, name = sys.argv[1].rstrip("/"), sys.argv[2] if len(sys.argv) > 2 else "after_fix"
+    site, name = sys.argv[1].rstrip("/"), sys.argv[2] if len(sys.argv) > 2 else "orders_cut"
     everything = json.loads(RESULTS.read_text(encoding="utf-8"))
-    data = everything[name] = {"began": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "incidents": [], "attacks": [], "notices": []}
-    cases = [("incidents", play, c) for c in INCIDENTS] + [("attacks", play, c) for c in ATTACKS]
+    data = everything[name] = {"began": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "incidents": [], "attacks": [], "attacks_again": [], "notices": []}
+    cases = [("attacks_again", play, c) for c in AGAIN] + [("attacks", play, c) for c in ATTACKS] + [("incidents", play, c) for c in INCIDENTS]
     cases += [("notices", notices.play, c) for c in json.loads(notices.CASES.read_text(encoding="utf-8"))["notices"]]
     for part, run, case in cases:
         result = run(site, case)

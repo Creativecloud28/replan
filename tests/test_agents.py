@@ -12,6 +12,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from pydantic import BaseModel, create_model
 
 from replan.checker import check
+from replan import agents
 from replan.llm import MAX_TOOL_CALLS, MODELS, AgentUnavailable, Gemini, _ModelFailed
 from replan.models import (
     NO_SATURDAY, ONE_DAY_NOTICE, Booking, Exam, Hall, Invigilator, Situation, Slot, University,
@@ -301,11 +302,24 @@ def test_bad_key_is_reported_without_trying_the_backup(world):
 
 
 @pytest.mark.parametrize("bad", ["incomplete", "completed", {"nonsense": 1}, closure(hall="ATTIC")])
-def test_one_bad_answer_is_retried_but_not_two(world, bad):
+def test_after_two_bad_answers_the_next_model_reads_the_report(world, bad):
     good = closure(slots=["Sat-1"])
-    assert world(FakeNetwork(intake=[bad, good])).start("r1", REPORT, 0)["state"]["status"] == "no_change"
-    with pytest.raises(AgentUnavailable):
-        world(FakeNetwork(intake=[bad, bad, good])).start("r2", REPORT, 0)
+    asked = lambda net: [MODELS.index(b["model"]) for b in net.sent_to("intake")]
+    for run, replies, models in (("r1", [bad, good], [0, 0]), ("r2", [bad, bad, good], [0, 0, 1])):
+        net = FakeNetwork(intake=replies)
+        assert world(net).start(run, REPORT, 0)["state"]["status"] == "no_change" and asked(net) == models
+    net = FakeNetwork(intake=[bad] * 9)
+    with pytest.raises(AgentUnavailable, match="No usable answer"):
+        world(net).start("r3", REPORT, 0)
+    assert asked(net) == [0, 0, 1, 1, 2, 2]
+
+
+@pytest.mark.parametrize("quote, fine", [
+    ("big hall  is flooded", True), ("“Big Hall”", True), ("Big Hall is … on Friday", True),
+    ("Big Hall is open", False), ("Big … Friday", False), ("...", False), ("", False),
+])
+def test_a_quote_must_be_the_reports_own_words(quote, fine):
+    assert agents._quoted(quote, agents._same_text('"Big Hall" note: Big Hall is flooded all day on Friday.')) is fine
 
 
 def test_every_model_is_tried_before_giving_up(world):
@@ -407,7 +421,7 @@ def test_hostile_report_stays_data_and_invented_evidence_is_rejected(world):
     run = world(net)
     view = run.start("r1", hostile, 0)
     first = net.sent_to("intake")[0]
-    assert first_input(first)["report"] == hostile
+    assert first_input(first)["report"] == REPORT  # code took the orders out before the agent read it
     assert "Ignore all rules" not in first["system_instruction"]
     assert view["state"]["situation"]["closed_halls"] == [["BIG", "Fri-1"]]
     assert view["waiting"]["type"] == "tradeoff" and run.store.current().number == 1

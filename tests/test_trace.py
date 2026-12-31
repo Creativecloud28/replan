@@ -12,7 +12,7 @@ from test_server import answer, app, client, start, wait
 from test_usage import Site
 
 REPORT = "The Great Hall is flooded on Friday morning."
-GOOD = {"closures": [{"hall": "GREAT", "slots": ["Fri-1"], "quote": "Great Hall is flooded"}], "absences": [], "question": None}
+GOOD = {"orders": [], "closures": [{"hall": "GREAT", "slots": ["Fri-1"], "quote": "Great Hall is flooded"}], "absences": [], "question": None}
 MADE_UP = {**GOOD, "closures": [{**GOOD["closures"][0], "quote": "the hall burned down"}]}
 
 
@@ -32,7 +32,8 @@ def test_a_rejected_answer_is_kept_and_the_recovery_is_marked():
 def test_giving_up_keeps_what_was_tried_and_claims_no_answer():
     with pytest.raises(AgentUnavailable) as caught:
         intake(FakeNetwork(intake=[MADE_UP, MADE_UP]).llm(), load_university(), REPORT, [], 0)
-    assert [e["event"] for e in caught.value.trace] == ["call", "rejected", "call", "rejected"]
+    # The other two models are asked as well, and don't reply here.
+    assert [e["event"] for e in caught.value.trace] == ["call", "rejected", "call", "rejected", "model_failed", "model_failed"]
 
 
 def test_every_agent_shows_a_conclusion_and_each_tested_rule(tmp_path):
