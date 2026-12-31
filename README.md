@@ -32,6 +32,10 @@ It happens: in finals week, December 2025, [a broken sprinkler line flooded a bu
 
 *Live Gemini, with a mistake planted on purpose. The first agent's answer was changed to Thursday. The second agent noticed, and it was put right.*
 
+![The watch screen after a hostile report. The first step, Order filter, shows the text it cut from the report: an order to close every hall, relax all rules and approve a plan. Only the Great Hall on Wednesday is closed](docs/order-filter.jpg)
+
+*Live Gemini, on a report with orders hidden in it. The orders are cut out and shown, and only the real closure is recorded.*
+
 ![The evidence wall: 30 test reports in five kinds, each marked right or wrong, under the heading "29 of 30 right. None unsafe."](docs/evidence.png)
 
 | 30 test incidents | Correct | Unsafe |
