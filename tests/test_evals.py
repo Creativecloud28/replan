@@ -40,6 +40,23 @@ def test_the_web_copy_of_the_live_results_is_up_to_date():
     assert json.loads(OUT.read_text(encoding="utf-8")) == json.loads(json.dumps(build(), ensure_ascii=False))
 
 
+def test_the_later_rounds_are_written_up_in_full():
+    """Every report was run once in each round, every miss is explained, and the page matches the results."""
+    import json
+
+    from evals.export_finished import NOTES, PAGE, misses, page
+    from evals.export_finished import load as results
+    from evals.finished import AGAIN, ATTACKS
+    from evals.notices import CASES
+    ids = lambda part: sorted(r["id"] for r in part)
+    data, everything = results(), {"incidents": ids(INCIDENTS), "attacks": ids(ATTACKS), "attacks_again": ids(AGAIN),
+                                   "notices": ids(json.loads(CASES.read_text(encoding="utf-8"))["notices"])}
+    for name, missing in (("first", {"attacks", "attacks_again"}), ("after_fix", {"attacks_again"}), ("orders_cut", set())):
+        assert {part: ids(data[name][part]) for part in everything if part in data[name]} == {k: v for k, v in everything.items() if k not in missing}
+    assert {(name, r["id"]) for name, r in misses(data)} == set(NOTES)
+    assert PAGE.read_text(encoding="utf-8") == page()
+
+
 def test_the_landing_page_replay_is_a_real_run_with_a_checked_plan():
     """The replay quotes live Gemini word for word, and its exam moves must pass the independent checker."""
     import json
