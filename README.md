@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-railway-ffc20e)](https://replan-production.up.railway.app)
 ![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-00784a)
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
-![Tests](https://img.shields.io/badge/tests-376-10181c)
+![Tests](https://img.shields.io/badge/tests-378-10181c)
 
 **When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
 
@@ -128,14 +128,14 @@ Or go through everything, one step at a time:
 | When you disagree | You start again | **Object in plain words.** Your objection becomes limits that code enforces. A limit can only take choices away, so nothing you say, or an attacker says, can loosen a rule |
 | A messy or hostile report | Taken at its word | Every closure must **quote the report** and name real halls and times; planted instructions do nothing |
 | A model or the server fails | The run is lost | **Backup models, plain-code fallbacks** and saved progress after every step |
-| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 376 tests |
+| Proof | A demo that worked once | **29 of 30** live Gemini runs correct, **0 unsafe**; 14 of 15 real university notices and 20 of 20 objections, each on the first pass; expected answers committed first; 378 tests |
 
 ## What it does
 
 An exam officer types what went wrong. Five AI agents read the report, check that reading, judge its impact, negotiate when no valid timetable exists, and explain the choices. A constraint solver does the scheduling, and separate code checks its work. The agents never touch the timetable themselves.
 
 - **Reads messy reports.** "teh graet hal is floded all day wensday" becomes three closed slots. If a report is vague, it asks a question instead of guessing.
-- **Checks itself.** A second agent reads every report too. If it disagrees, the first must look again, and if they still differ, you are asked which is right.
+- **Checks itself.** A second agent reads every report too. If it disagrees, the first must look again. If they still differ, or if the objection would add to what was recorded, you are asked which is right.
 - **Offers up to three real choices**, says how they differ, and says whether each is proven least disruptive.
 - **Takes no for an answer.** Object to the options in your own words and it finds others, up to five times. If nothing fits, it proves that and your earlier options still stand.
 - **Negotiates when the rules can't all hold.** It finds which rules conflict, tests relaxing them, and proposes one. A person decides.
@@ -190,7 +190,7 @@ flowchart TD
     intake -.->|question| officer
     intake -->|closures and absences| reviewer[Reviewer agent<br/>reads the report too]
     reviewer -->|objects, with a quote| intake
-    reviewer -.->|still disagree| officer
+    reviewer -.->|still disagree, or would add more| officer
     reviewer -->|agrees| affected[Find affected exams<br/>plain code]
     affected --> impact[Impact agent]
     impact --> solver[[Solver<br/>OR-Tools CP-SAT]]
@@ -212,7 +212,7 @@ LangGraph runs these steps and saves progress after each one in PostgreSQL (SQLi
 
 ### Decisions that matter
 
-- **Two agents read every report.** The solver can't notice that a report was misread: it would repair the wrong day perfectly. So the reviewer agent reads it independently, sees what was recorded but not why, and may only object. It can't change the record itself. Code checks each objection against the report and the record, the first agent answers it once, and code compares the two. What is left goes to a person.
+- **Two agents read every report.** The solver can't notice that a report was misread: it would repair the wrong day perfectly. So the reviewer agent reads it independently, sees what was recorded but not why, and may only object. It can't change the record itself. Code checks each objection against the report and the record, the first agent answers it once, and code compares the two. What is left goes to a person. So does any objection that makes the record larger, even if the first agent agrees to it: a planted order in the report could otherwise talk one agent into it, and the other would give way. Our own re-test found that hole on December 31, and this closed it.
 - **Agents advise and code decides.** No agent is given access to the timetable. The only tool any agent has is the negotiator's simulation, which changes nothing.
 - **When, then where, then who.** One model that decides times, halls and people together is exact, but ran out of time at 136 exams. Bigger universities are solved in steps: times first, with halls only counted (Hall's marriage theorem), then a matching names the halls, then a small model names the staff. The cost to students is still proven lowest, and random tests check it against the exact model. [How time grows with size](evals/SCALE.md).
 - **Look closely only at what a repair touches.** When exams share halls, only the exams that must move get a full set of choices. Every other exam may just stay, or leave at the lowest price any move could cost. If the best answer makes one leave, it is added in full and the model is solved again. Leaving is never overpriced, so once nobody new leaves, the answer is proven best without ever modelling the whole university.
@@ -309,7 +309,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-376 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, the real exam session on the website, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
+378 tests cover the solver, both big-university solvers against the exact one, checker, reading the competition's files, the real exam session on the website, loading your own timetable, queue, agents, both AI providers and switching between them, trace, recovery, officers' objections, the reviewer agent, AI limits, scoring, the web copies of the live results, the home page replay, all 30 home page floods and the web app. The agent tests use the real Gemini SDK with scripted replies, and the OpenAI tests a scripted copy of its API, so they need no key. Set `TEST_DATABASE_URL` to run the web tests on PostgreSQL.
 
 To run the 30 incidents, see [evals/RESULTS.md](evals/RESULTS.md#run-it-yourself).
 

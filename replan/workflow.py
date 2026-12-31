@@ -56,6 +56,7 @@ class State(TypedDict, total=False):
     clarifications: list[dict]
     question: str | None
     reading: dict  # what intake made of the report
+    first_reading: dict  # what it made of it before the reviewer objected
     doubts: list[dict] | None  # what the reviewer objects to. None until it has looked
     settled: bool  # a person has answered what the two agents disagree on
     base_version: int
@@ -103,6 +104,16 @@ def _dispute(uni: University, problem: dict) -> str:
     hall = uni.halls.get(problem["about"])
     who = hall.name if hall else uni.invigilators[problem["about"]].name
     return f"Two agents read your report differently. Is {who} {'closed' if hall else 'away'} on {times}?"
+
+
+def _confirm(uni: University, added: set[tuple[str, str]]) -> str:
+    """What to ask a person when an objection has made the record larger."""
+    who = {name for name, _ in added}
+    if len(who) == 1:
+        return _dispute(uni, {"about": who.pop(), "slots": [s for s in uni.slots if any(s == slot for _, slot in added)]})
+    names = [x.name for x in (*uni.halls.values(), *uni.invigilators.values()) if x.id in who]
+    kinds = " or ".join(word for word, ids in (("closed", uni.halls), ("away", uni.invigilators)) if who & set(ids))
+    return f"Two agents read your report differently. Are these {kinds} too: {', '.join(names[:-1])} and {names[-1]}?"
 
 
 def _changes(uni: University, before: Timetable, after: Timetable) -> list[dict]:
@@ -167,7 +178,11 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
         return "clarify" if state["question"] else "review"
 
     def review(state: State) -> Command:
-        """A second agent reads the report too. It can only make intake look again, or have a person asked."""
+        """A second agent reads the report too. It can only make intake look again, or have a person asked.
+
+        If its objection makes the record larger, a person is asked even when intake gives way. Otherwise a planted
+        order that fooled the reviewer alone would close halls that nobody reported.
+        """
         doubts = state.get("doubts")
         if doubts is None:
             try:
@@ -176,11 +191,16 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
                 doubts = agents.unresolved([p.model_dump() for p in answer.problems], state["reading"])
             except AgentUnavailable as error:  # a person still sees what was recorded before approving anything
                 doubts, trace = [], [*error.trace, llm.event("reviewer", "fallback", why=str(error))]
-            return Command(goto="intake" if doubts else "assess", update={"doubts": doubts, "trace": trace})
+            return Command(goto="intake" if doubts else "assess", update={
+                "doubts": doubts, "first_reading": state["reading"], "trace": trace})
         left = [] if state.get("settled") else agents.unresolved(doubts, state["reading"])
         if left:
             return Command(goto="clarify", update={"question": _dispute(uni, left[0]), "settled": True, "trace": [
                 llm.event("reviewer", "disputed", left=len(left))]})
+        had, has = agents.recorded(state["first_reading"]), agents.recorded(state["reading"])
+        if len(has) > len(had) and not state.get("settled"):
+            return Command(goto="clarify", update={"question": _confirm(uni, has - had), "settled": True, "trace": [
+                llm.event("reviewer", "larger", by=len(has) - len(had))]})
         return Command(goto="assess", update={"trace": [llm.event("reviewer", "resolved")] if doubts and not state.get("settled") else []})
 
     def clarify(state: State) -> Command:

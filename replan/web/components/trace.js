@@ -70,6 +70,7 @@ function describe(e) {
     case "model_failed": return [`${model} ${e.simulated ? "timed out" : "failed"}${forced}${e.simulated ? "" : `: ${reason(e.why)}`}. ${practice ? "Trying the backup." : "Moving to the next model."}`, true];
     case "waited": return [`Every model was busy, so it waited ${e.seconds} seconds and asked again`, true];
     case "misread": return ["You broke it on purpose: a mistake was planted in the next answer", true];
+    case "larger": return ["The objection adds to the record, so a person is asked to confirm it", true];
     case "disputed": return ["The two agents still disagree, so a person is asked", true];
     case "resolved": return ["The second reading settles every objection"];
     case "fallback": return [e.agent === "reviewer" ? "No usable answer, so the first reading was not checked" : `${/^No usable answer/.test(e.why) ? "Two unusable answers" : "No model available"}, so plain code took over this step`, true];
