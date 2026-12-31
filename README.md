@@ -6,13 +6,22 @@
 ![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
 ![Tests](https://img.shields.io/badge/tests-408-10181c)
 
-**When a flooded hall leaves hundreds of students with no exam room, Replan turns one plain-English report into clash-free new timetables in seconds, and changes nothing until a person approves.**
+**An exam hall floods. AI agents read the report and challenge each other, a solver finds the least disruptive fix or proves there is none, and nothing changes until a person approves.**
+
+Ask an AI model for a new exam timetable and it will give you one. It won't give you proof that the timetable works, or tell you for certain when nothing can. Replan is built so that no AI has to be trusted on either: **no agent can change the timetable, loosen a rule or approve anything.**
 
 It happens: in finals week, December 2025, [a broken sprinkler line flooded a building at the University of Alaska Fairbanks](https://fm.kuac.org/2025-12-10/uaf-relocates-some-final-exams-after-sprinkler-line-break-floods-building-on-campus) and exams had to move. Moving one exam is easy. Moving it without giving a student two exams at once, a hall that is too small or an invigilator who is already busy is the hard part.
 
 **[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. Or press **flood a real exam session** to run the same agents on 16,365 students, 934 exams and 48 shared halls.
 
 **[Watch the demo video](https://www.youtube.com/watch?v=ujgQuPrGeXc)**
+
+**What is new here**
+
+- **It can prove that nothing works.** On real exam sessions, 9 of 40 worst-day hall closures had no repair that keeps every rule, and [the solver proved it](#on-real-exam-sessions). On the website, Replan then names the rules that collide, an agent uses the solver to test what bending each one would cost, and a person decides.
+- **A second agent whose only power is to object.** It must quote the report, code checks every objection, and [what the two agents can't settle goes to a person](evals/REVIEWER.md).
+- **Saying no can never make it less safe.** An objection in plain words becomes limits that code enforces, and there is no kind of limit that loosens a rule.
+- **Proven, not just found, on 16,365 students.** Only the exams a repair touches are modelled in full, yet the answer is still [proven least disruptive](#decisions-that-matter).
 
 ![An exam week in 3D. The Great Hall floods on Wednesday, its exams float up and move, then the same flood runs through the real workflow until the page turns green: Timetable repaired](docs/demo.gif)
 
@@ -111,7 +120,7 @@ Where to look for each thing the hackathon scores:
 | Criterion | Where to look |
 |---|---|
 | Architecture and engineering | [The diagram and the decisions behind it](#architecture): agents advise, a solver builds, separate code checks, and every step is saved |
-| Innovation | [Why it is different](#why-it-is-different): one agent challenges another, and an objection in plain words can only narrow the choices |
+| Innovation | [Why it is different](#why-it-is-different): it can prove that no repair exists, one agent's only power is to challenge another, and an objection in plain words can only narrow the choices |
 | Real-world utility and scalability | [Real exam sessions](#on-real-exam-sessions) of up to 16,365 students, and [notices universities really posted](#on-reports-nobody-here-wrote) |
 | Execution and demo clarity | [The live site](https://replan-production.up.railway.app), with no sign-up, and [the video](https://www.youtube.com/watch?v=ujgQuPrGeXc) |
 
