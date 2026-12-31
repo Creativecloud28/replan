@@ -2,8 +2,8 @@
 
 [![Tests](https://github.com/Creativecloud28/replan/actions/workflows/test.yml/badge.svg)](https://github.com/Creativecloud28/replan/actions/workflows/test.yml)
 [![Live demo](https://img.shields.io/badge/live_demo-railway-ffc20e)](https://replan-production.up.railway.app)
-![Live Gemini](https://img.shields.io/badge/live_Gemini-29%2F30_correct-00784a)
-![Unsafe](https://img.shields.io/badge/unsafe_repairs-0-00784a)
+[![Last round of live tests](https://img.shields.io/badge/last_live_test_round-30%2F30_right%2C_0_unsafe-00784a)](evals/FINISHED.md)
+[![Earlier rounds](https://img.shields.io/badge/earlier_rounds-misses_published-ffc20e)](#the-finished-system-tested-again)
 ![Tests](https://img.shields.io/badge/tests-408-10181c)
 
 **An exam hall floods. AI agents read the report and challenge each other, a solver finds the least disruptive fix or proves there is none, and nothing changes until a person approves.**
