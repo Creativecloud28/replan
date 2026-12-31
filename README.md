@@ -72,6 +72,8 @@ The sample university is fictional, so the solver and checker were also tried on
 
 **The largest of them runs on the website**, agents and all. Press **Flood the biggest room**: Room 37 holds 800, and shutting it on Thursday 18 January leaves 1,432 students in 10 exams with nowhere to sit. Every exam keeps its time, and the screen shows each hall filling up seat by seat, because these halls hold several exams at once. You can object, approve, undo and download it like any other timetable, or report something else.
 
+![Ten exams move out of a flooded 800-seat room into eight other rooms. Each room has a bar showing how full it gets, for example 425 of 500 seats](docs/real-session.jpg)
+
 The way closures are chosen was committed before the first run. No AI is involved in the table above, the files name no invigilators, and we made the starting timetables. [Every closure, and what this does not show](evals/REAL.md).
 
 ## Judge it in the time you have
