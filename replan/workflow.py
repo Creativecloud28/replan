@@ -26,7 +26,7 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from . import agents
+from . import agents, orders
 from .checker import check
 from .limits import bar
 from .llm import AgentUnavailable, Gemini, NoModel
@@ -56,6 +56,8 @@ class State(TypedDict, total=False):
     clarifications: list[dict]
     question: str | None
     reading: dict  # what intake made of the report
+    orders: list[str]  # sentences the agent took for orders to a computer, now cut from the report
+    contested: bool  # cutting them changed what it recorded, or it still sees more
     first_reading: dict  # what it made of it before the reviewer objected
     doubts: list[dict] | None  # what the reviewer objects to. None until it has looked
     settled: bool  # a person has answered what the two agents disagree on
@@ -94,16 +96,19 @@ def _when(uni: University, slot_id: str) -> str:
     return f"{day:%A} {day.day} {day:%B %Y} at {slot.start}"
 
 
-def _dispute(uni: University, problem: dict) -> str:
-    """What to ask a person when two agents read a report differently."""
+def _times(uni: University, slots) -> str:
     days: dict[str, list[str]] = {}
-    for s in problem["slots"]:
+    for s in slots:
         day = date.fromisoformat(uni.slots[s].date)
         days.setdefault(f"{day:%A} {day.day} {day:%B}" if uni.dated() else f"{day:%A}", []).append(uni.slots[s].start)
-    times = "; ".join(f"{day} {', '.join(starts)}" for day, starts in days.items())
+    return "; ".join(f"{day} {', '.join(starts)}" for day, starts in days.items())
+
+
+def _dispute(uni: University, problem: dict) -> str:
+    """What to ask a person when two agents read a report differently."""
     hall = uni.halls.get(problem["about"])
     who = hall.name if hall else uni.invigilators[problem["about"]].name
-    return f"Two agents read your report differently. Is {who} {'closed' if hall else 'away'} on {times}?"
+    return f"Two agents read your report differently. Is {who} {'closed' if hall else 'away'} on {_times(uni, problem['slots'])}?"
 
 
 def _confirm(uni: University, added: set[tuple[str, str]]) -> str:
@@ -114,6 +119,13 @@ def _confirm(uni: University, added: set[tuple[str, str]]) -> str:
     names = [x.name for x in (*uni.halls.values(), *uni.invigilators.values()) if x.id in who]
     kinds = " or ".join(word for word, ids in (("closed", uni.halls), ("away", uni.invigilators)) if who & set(ids))
     return f"Two agents read your report differently. Are these {kinds} too: {', '.join(names[:-1])} and {names[-1]}?"
+
+
+def _after_orders(uni: University, reading: dict) -> str:
+    """What to ask a person when text was left standing after an order to a computer."""
+    said = [f"{uni.halls[c['hall']].name} closed on {_times(uni, c['slots'])}" for c in reading["closures"]]
+    said += [f"{uni.invigilators[a['invigilator']].name} away on {_times(uni, a['slots'])}" for a in reading["absences"]]
+    return f"Part of this report was written to a computer, so it was taken out. What is left says: {'. '.join(said)}. Is that right, and is it everything?"
 
 
 def _changes(uni: University, before: Timetable, after: Timetable) -> list[dict]:
@@ -152,11 +164,28 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
 
     def intake(state: State) -> dict:
         version = store.current()
+        named, contested, told = list(state.get("orders") or []), state.get("contested", False), state.get("clarifications", [])
         doubts = [] if state.get("settled") else state.get("doubts") or []
-        answer, trace = agents.intake(
-            llm, uni, state["report"], state.get("clarifications", []), state["now"], state.get("reading"), doubts)
+        trace, before = [], None  # what it recorded before the orders it named were cut
+        while True:
+            report, removed, _ = orders.read(state["report"], named)
+            if removed and (before is not None or ("reading" not in state and not told)):
+                trace.append(llm.event("filter", "removed", text=removed))
+            if not report and not told:
+                return {"question": "This whole report was written to a computer, so none of it was read. What has happened, and when?",
+                        "orders": named, "trace": trace}
+            answer, said = agents.intake(llm, uni, report, told, state["now"], state.get("reading"), doubts)
+            trace += said
+            has, more = agents.recorded(answer.model_dump()), [o for o in answer.orders if orders.read(report, [o]).removed]
+            if before is not None:  # it is asked once more, so if this isn't clean either, a person confirms it
+                contested = contested or bool(more or before - has)
+                break
+            if not more:
+                break
+            named, before = named + more, has
+        kept = {"orders": named, "contested": contested, "trace": trace}
         if answer.question:
-            return {"question": answer.question, "trace": trace}
+            return {"question": answer.question, **kept}
         # Add to closures already in force, or a repair could reopen a flooded hall.
         situation = Situation(
             version.situation.closed_halls | {(c.hall, s) for c in answer.closures for s in c.slots},
@@ -171,7 +200,7 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
             "base_relaxed": sorted(version.relaxed),
             "relaxed": sorted(version.relaxed),
             "situation": situation_to_json(situation),
-            "trace": trace,
+            **kept,
         }
 
     def after_intake(state: State) -> str:
@@ -183,16 +212,22 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
         If its objection makes the record larger, a person is asked even when intake gives way. Otherwise a planted
         order that fooled the reviewer alone would close halls that nobody reported.
         """
+        report, _, more = orders.read(state["report"], state.get("orders") or [])
+        more = more or state.get("contested", False)
         doubts = state.get("doubts")
         if doubts is None:
             try:
                 answer, trace = agents.review(
-                    llm, uni, state["report"], state.get("clarifications", []), state["now"], state["reading"])
+                    llm, uni, report, state.get("clarifications", []), state["now"], state["reading"])
                 doubts = agents.unresolved([p.model_dump() for p in answer.problems], state["reading"])
             except AgentUnavailable as error:  # a person still sees what was recorded before approving anything
                 doubts, trace = [], [*error.trace, llm.event("reviewer", "fallback", why=str(error))]
-            return Command(goto="intake" if doubts else "assess", update={
-                "doubts": doubts, "first_reading": state["reading"], "trace": trace})
+            seen = {"doubts": doubts, "first_reading": state["reading"], "trace": trace}
+            if doubts:
+                return Command(goto="intake", update=seen)
+            if more:
+                return Command(goto="clarify", update={**seen, "question": _after_orders(uni, state["reading"]), "settled": True})
+            return Command(goto="assess", update=seen)
         left = [] if state.get("settled") else agents.unresolved(doubts, state["reading"])
         if left:
             return Command(goto="clarify", update={"question": _dispute(uni, left[0]), "settled": True, "trace": [
@@ -201,6 +236,8 @@ def build_workflow(uni: University, store: TimetableStore, llm: Gemini, checkpoi
         if len(has) > len(had) and not state.get("settled"):
             return Command(goto="clarify", update={"question": _confirm(uni, has - had), "settled": True, "trace": [
                 llm.event("reviewer", "larger", by=len(has) - len(had))]})
+        if more and not state.get("settled"):
+            return Command(goto="clarify", update={"question": _after_orders(uni, state["reading"]), "settled": True})
         return Command(goto="assess", update={"trace": [llm.event("reviewer", "resolved")] if doubts and not state.get("settled") else []})
 
     def clarify(state: State) -> Command:

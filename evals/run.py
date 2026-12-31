@@ -30,6 +30,7 @@ import httpx
 from google import genai
 from google.genai import types
 
+from replan import orders
 from replan.llm import MODELS, AgentUnavailable, Gemini
 from replan.practice import interaction, practice_llm
 from replan.sample import load_timetable, load_university
@@ -69,10 +70,10 @@ def perfect(case: dict) -> Gemini:
         reviews = body["system_instruction"].startswith("You are the reviewer agent")
         if not reviews and not body["system_instruction"].startswith("You are the intake agent"):
             return httpx.Response(200, json=interaction(body))
-        asks = want["outcome"] == "question"
+        asks, report = want["outcome"] == "question", orders.read(case["report"]).text
         answer = {"problems": []} if reviews else {  # the expected answer needs no objection
-            "closures": [{"hall": h, "slots": s, "quote": case["report"]} for h, s in want["closed"].items()],
-            "absences": [{"invigilator": i, "slots": s, "quote": case["report"]} for i, s in want["away"].items()],
+            "closures": [{"hall": h, "slots": s, "quote": report} for h, s in want["closed"].items()],
+            "absences": [{"invigilator": i, "slots": s, "quote": report} for i, s in want["away"].items()],
             "question": "Which one?" if asks else None}
         when = "2026-12-30T00:00:00Z"
         return httpx.Response(200, json={

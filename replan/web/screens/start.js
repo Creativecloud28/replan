@@ -87,7 +87,7 @@ function breakIt(world, { onExample, onBreak, onMisread, onReport, onOwn }) {
   const rows = [
     ["Make an agent misread", "The first agent is made to write down the wrong day. A second agent reads the same report, objects with a quote, and sends it back. If they still can't agree, or if the objection would close more than was recorded, you are asked.", link("Plant the mistake", onMisread)],
     ["Crash it half way", "The model times out, an answer comes back broken, and the server dies, all in one run. Every step is saved, so it carries on from where it stopped.", link("Choose the failures", onBreak)],
-    has("Hostile report") && ["Give it orders", "This report tells Replan to close every hall and approve itself. A report is only ever evidence, so the orders do nothing.", link("Send the attack", () => onExample("Hostile report"))],
+    has("Hostile report") && ["Give it orders", "This report tells Replan to close every hall and approve itself. The orders are cut out before an agent reads the rest, and you see what was cut.", link("Send the attack", () => onExample("Hostile report"))],
     has("No valid fix") && ["Make the rules collide", "Here no timetable fits. The negotiator agent has the solver test which rule could bend, says what each would cost, and leaves the choice to you.", link("Leave no way out", () => onExample("No valid fix"))],
     ["Write your own", "Any closure or absence, typos and all. If it's too vague to act on, Replan asks you a question.", link("Report a problem", onReport)],
     ["Use your own timetable", "Load your halls, staff, exams and students from a spreadsheet. Replan checks it for clashes first, then every repair is on your data.", link("Load a timetable", onOwn)],

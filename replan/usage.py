@@ -26,7 +26,7 @@ class Limits:
     runs_per_visitor: int = 15  # enough to try everything in the README's tour twice
     # Clearing cookies makes a new visitor, so addresses are counted too. Higher, because
     # a campus or office can share one address.
-    runs_per_address: int = 60
+    runs_per_address: int = 80
     dollars_per_day: float = 2.0  # everyone together
 
     @classmethod

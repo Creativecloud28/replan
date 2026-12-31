@@ -68,6 +68,8 @@ const after = (es) => es.slice(es.findLastIndex((e) => e.agent === "reviewer" &&
 
 /** `again` steps run once more after an objection, and then show only the latest round. */
 const STEPS = [
+  { id: "filter", name: "Order filter", kind: "code", working: "", done: () => true,
+    body: (es) => { const r = last(es, "filter", "removed"); return r ? [say(strong("Cut from the report. "), "This was written to a computer, so it isn't evidence:"), h("p", { className: "lg-quote" }, r.text.flatMap((t) => [h("q", {}, t), " "]))] : []; } },
   { id: "intake", name: "Intake agent", kind: "ai", of: before, working: "Reading the report", done: answered("intake"), body: intake },
   { id: "reviewer", name: "Reviewer agent", kind: "ai", working: "Reading the report too, to check the first agent", done: answered("reviewer"), body: reviewer },
   { id: "reread", by: "intake", of: after, name: "Intake agent", kind: "ai", working: "Reading the report again", done: answered("intake"), body: intake },
@@ -108,7 +110,7 @@ export function agentLog({ recorded = false } = {}) {
     // Runs recorded before there was a reviewer have none.
     const unreviewed = !opening.some((e) => e.agent === "reviewer") && (recorded || opening.some((e) => e.event === "affected"));
     const negotiating = run.next === "negotiate" || waiting === "tradeoff" || round.some((e) => e.event === "conflict" || e.agent === "negotiator");
-    const steps = STEPS.filter((s) => (s.id !== "negotiator" || negotiating) && !(s.id === "reviewer" && unreviewed) && (s.id !== "reread" || objects(opening)) && (objected || !["objected", "heard"].includes(s.id))
+    const steps = STEPS.filter((s) => (s.id !== "filter" || opening.some((e) => e.agent === "filter")) && (s.id !== "negotiator" || negotiating) && !(s.id === "reviewer" && unreviewed) && (s.id !== "reread" || objects(opening)) && (objected || !["objected", "heard"].includes(s.id))
       && !(objected && waiting === "plan" && s.again && !s.done(round, run))); // an objection that led nowhere stops early
     const done = steps.map((s) => s.done(eventsOf(s), run) && !(waiting === "question" && s.id === (objects(opening) ? "reread" : "intake")));
     const stopped = !run.running && !waiting && !run.status;

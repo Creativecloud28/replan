@@ -80,6 +80,10 @@ class NoModel(AgentUnavailable):
     """No model could be reached at all, as opposed to one that answered badly."""
 
 
+class _Unusable(AgentUnavailable):
+    """This model answered, but never with anything that passed the checks. Another one might."""
+
+
 def _limit_lifts(why: str) -> float | None:
     """How long until this limit lifts, if the provider says it is soon: "Please retry in 14.2s"."""
     said = re.search(r"(?:retry|try again) in ((?:\d+h)?(?:\d+m)?)(\d+(?:\.\d+)?)s\b", why)
@@ -241,6 +245,7 @@ class Gemini:
         # If they were all failing a moment ago, they have been waited for already.
         for pause in (*(() if self.resting() else self.pauses), None):
             again: dict[str, float] = {}
+            unusable = None
             for model in models:
                 if why and time.monotonic() - started > PATIENCE_SECONDS:
                     break
@@ -250,6 +255,10 @@ class Gemini:
                     answer = self._converse(model, agent, system, data, schema, thinking, tools, validate, trace)
                     self._failed_at.pop(model, None)
                     return answer
+                except _Unusable as error:
+                    if agent != "intake":  # plain code can do the others' work, but nothing else can read a report
+                        raise
+                    unusable, why = error, str(error)
                 except _ModelFailed as error:
                     why = str(error)
                     if not error.simulated:
@@ -259,6 +268,8 @@ class Gemini:
                     trace.append(self.event(
                         agent, "model_failed", model=model, why=why, simulated=error.simulated,
                         **({"maybe_dollars": TIMED_OUT_DOLLARS} if error.maybe_billed else {})))
+            if unusable:  # waiting is for busy models
+                raise unusable
             if pause is None or not again:
                 break
             pause = max(pause, min(again.values()))
@@ -319,11 +330,11 @@ class Gemini:
             why = problem or f"the answer was {'cut off' if reply.status == 'incomplete' else 'empty'}"
             trace.append(self.event(agent, "rejected", why=why, said=(reply.output_text or "")[:SHOWN]))
             if repairs == MAX_REPAIRS:
-                raise AgentUnavailable(f"No usable answer from the {agent} agent: {why}")
+                raise _Unusable(f"No usable answer from the {agent} agent: {why}")
             repairs += 1
             if problem:  # otherwise there is nothing to correct, so simply ask again
                 history = history_after + [_user(f"That answer was rejected: {problem}\nPlease correct it.")]
-        raise AgentUnavailable(f"The {agent} agent did not finish within its limits")
+        raise _Unusable(f"The {agent} agent did not finish within its limits")
 
     def _run_tool(self, agent: str, call, by_name: dict[str, Tool], count: int, trace: list[dict]) -> dict:
         error = False
