@@ -7,11 +7,11 @@ body[data-screen="result"]:has(.result.done) .top { --bar: var(--safe); --on: #f
 #screen .result.done header p { color: #fff; font-size: 19px; font-weight: 520; }
 .result-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s4) var(--s5); align-items: start; }
 .result-week { padding: var(--s3); }
-.result table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.result th, .result td { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 440; vertical-align: baseline; }
-.result thead > tr > * { padding-block: 0 8px; border-bottom: 2px solid var(--ink); font-weight: 650; }
-.result tbody th { font-size: 18px; font-weight: 680; }
-.result td span { display: block; }
+.result-main > table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.result-main > table :is(th, td) { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 440; vertical-align: baseline; }
+.result-main > table thead > tr > * { padding-block: 0 8px; border-bottom: 2px solid var(--ink); font-weight: 650; }
+.result-main > table tbody th { font-size: 18px; font-weight: 680; }
+.result-main > table td span { display: block; }
 .before { color: var(--mute); text-decoration: line-through; }
 .before span { text-decoration: inherit; }
 .after { font-weight: 680 !important; color: var(--safe); }
@@ -21,8 +21,8 @@ body[data-screen="result"]:has(.result.done) .top { --bar: var(--safe); --on: #f
 @media (max-width: 760px) {
   .result.done > header { margin-top: calc(-1 * var(--s3)); padding-top: var(--s3); }
   .result-week { padding: 14px 12px; }
-  .result tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .result tr > * { padding: 0; border: 0; }
-  .result tbody th { grid-column: 1 / -1; }
-  .result thead { display: none; }
+  .result-main > table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .result-main > table tr > * { padding: 0; border: 0; }
+  .result-main > table tbody th { grid-column: 1 / -1; }
+  .result-main > table thead { display: none; }
 }

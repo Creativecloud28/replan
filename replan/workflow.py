@@ -97,7 +97,8 @@ def _dispute(uni: University, problem: dict) -> str:
     """What to ask a person when two agents read a report differently."""
     days: dict[str, list[str]] = {}
     for s in problem["slots"]:
-        days.setdefault(f"{date.fromisoformat(uni.slots[s].date):%A}", []).append(uni.slots[s].start)
+        day = date.fromisoformat(uni.slots[s].date)
+        days.setdefault(f"{day:%A} {day.day} {day:%B}" if uni.dated() else f"{day:%A}", []).append(uni.slots[s].start)
     times = "; ".join(f"{day} {', '.join(starts)}" for day, starts in days.items())
     hall = uni.halls.get(problem["about"])
     who = hall.name if hall else uni.invigilators[problem["about"]].name

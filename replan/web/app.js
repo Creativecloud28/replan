@@ -108,15 +108,15 @@ function show(view) {
 
 const drawStart = () => startScreen({
   world: state.world, hero: state.hero, runs: state.runs, floods: state.floods, tested: state.tested, posted: state.posted,
-  note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => flood([]), onReport: async () => go("report"), onOwn: async () => { go("report"); document.querySelector(".own").scrollIntoView({ block: "center" }); },
-  onExample: async (title) => {
+  note: whyNoAi(state.world, null), fixed: floodFixed(), onWatch: () => onSampleWeek(() => flood([])), onReal: () => onReal(() => flood([])), onReport: async () => go("report"), onOwn: async () => { go("report"); document.querySelector(".own").scrollIntoView({ block: "center" }); },
+  onExample: (title) => onSampleWeek(async () => {
     const { report, now } = state.world.examples.find((e) => e.title === title);
     Object.assign(state.draft, { report, now });
     shown = "";
     go("report");
-  },
+  }),
   onSeals: async () => { $("history-box").open = true; $("details").showModal(); $("history-box").scrollIntoView(); $("check-seals").click(); },
-  onMisread: () => flood(["wrong_day"]),
+  onMisread: () => onSampleWeek(() => flood(["wrong_day"])),
   onBreak: async () => { $("faults-box").open = true; $("details").showModal(); $("faults-box").scrollIntoView(); },
   onRuns: () => openRuns(), onRun: openRuns,
 });
@@ -132,6 +132,7 @@ const drawReport = () => reportScreen({
   world: state.world, draft: state.draft, note: whyNoAi(state.world, null), onSend: () => begin([]),
   onLoad: async (csv) => { const { exams, bent } = await api("/api/timetable", { csv }); await changed(`Loaded. ${exams} exams, no clashes.${bent.length ? ` It already breaks a flexible rule, so repairs may too: ${bent.map((id) => state.world.rules[id] || id).join(", ")}.` : ""}`); },
   onSample: async () => { await api("/api/timetable/sample", {}); await changed("Back to the sample timetable."); },
+  onReal: () => onReal(async () => go("report")),
   back: state.run && !state.run.status ? ["Return to your repair", async () => go(state.run.waiting?.type === "question" ? "question" : "watch")] : ["Back", async () => go("start")],
 });
 
@@ -148,6 +149,8 @@ function drawDecide() {
   const mapped = (cards, choices) => cards.map((card, n) => ({ ...card, map: choices[n].timetable && repairMap(world, w.situation.closed_halls, choices[n].timetable, `The week with ${choices[n].changes.length} exams moved`) }));
   const settle = (value) => async () => { await answer(value()); sent = true; go("result"); await poll(); };
   const back = link("Back", async () => go("watch"));
+  // The AI was unreachable for a moment, so offer the same report again. A run that lost its AI doesn't count towards the limit.
+  const again = run.ai?.why === "outage" && link(`Try ${world.provider || "the AI"} again`, () => begin([]));
   const shared = {
     notes: [w.error, whyNoAi(world, run)], picked: state.picked,
     onPick: (n) => { state.picked = n; drawDetails(state); },
@@ -155,7 +158,7 @@ function drawDecide() {
   if (plan) return decideScreen({
     ...shared, question: plan.question, lead: `${problem(world, w.situation)}. ${plan.shared}`, options: mapped(plan.cards, w.options),
     approve: mainButton("Approve", settle(() => ({ approve: true, option: state.picked + 1 }))),
-    links: [link("Reject all", settle(() => ({ approve: false }))), back],
+    links: [link("Reject all", settle(() => ({ approve: false }))), back, again].filter(Boolean),
     objection: {
       example: `For example: ${exampleObjection(w.options[Math.max(0, suggested)])}`, limits: (w.limits || []).map((x) => limitWords(world, x)),
       draft: state.objection, onDraft: (text) => { state.objection = text; },
@@ -172,7 +175,7 @@ function drawDecide() {
     ...shared, question: "Which rule can bend?", lead: `${problem(world, w.situation)}. No timetable fits every rule.`, options: mapped(ruleOptions(w.choices, suggested, world), w.choices),
     approve: mainButton("Bend this rule", async () => { await answer({ approve: true, relax: w.choices[state.picked].relax }); go("watch"); await poll(); }),
     // Saying no to a rule that an objection put in question brings the earlier options back.
-    links: [link("Keep every rule", w.limits?.length ? async () => { await answer({ approve: false }); go("watch"); await poll(); } : settle(() => ({ approve: false }))), back],
+    links: [link("Keep every rule", w.limits?.length ? async () => { await answer({ approve: false }); go("watch"); await poll(); } : settle(() => ({ approve: false }))), back, again].filter(Boolean),
   });
 }
 
@@ -180,7 +183,7 @@ function drawDecide() {
 function exampleObjection(option) {
   const c = option.changes.toSorted((a, b) => a.students - b.students || b.exam.localeCompare(a.exam))[0];
   if (!c) return "no exam may move to Friday";
-  return c.new_time !== c.old_time ? `${c.title} can't move to ${dayOf(c.new_time)}` : `${c.title} can't be in ${c.new_hall}`;
+  return c.new_time !== c.old_time ? `${c.title} can't move to ${dayOf(state.world, c.new_time)}` : `${c.title} can't be in ${c.new_hall}`;
 }
 
 const drawResult = () => resultScreen({ world: state.world, run: state.run, note: whyNoAi(state.world, state.run), onAgain: async () => forget(), onUndo: undo, onResume: resume });
@@ -201,14 +204,29 @@ const floodFixed = () => {
 };
 
 /** A different timetable: runs and drafts about the last one no longer apply. */
-async function changed(text) {
+async function switched() {
   polling++;
   await refresh();
   Object.assign(state, { run: null, picked: 0, draft: { report: "", now: state.world.slots[0].id } });
   remember(null);
   shown = "";
+}
+async function changed(text) {
+  await switched();
   go("report");
   toast(text);
+}
+
+/** Do something on the real exam session, loading it first if needed. */
+async function onReal(then) {
+  if (!state.world.real) { await api("/api/timetable/real", {}); await switched(); }
+  await then();
+}
+
+/** The home page's demos are about the sample week, so leave the real session for them. Someone's own timetable stays. */
+async function onSampleWeek(then) {
+  if (state.world.real) { await api("/api/timetable/sample", {}); await switched(); }
+  await then();
 }
 
 async function begin(faults) {

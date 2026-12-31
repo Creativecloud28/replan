@@ -33,15 +33,15 @@ export function aiStatus(world) {
   return { tone: "practice", text: "This site is in practice mode: keyword rules stand in for the AI agents. Everything else is real." };
 }
 
-/** "Thursday 10 June 2027 at 09:00" becomes "Thursday 09:00". The whole timetable is one week. */
-export const dayTime = (time) => time.replace(/^(\w+) .* at /, "$1 ");
-export const dayOf = (time) => time.split(" ")[0];
+/** "Thursday 10 June 2027 at 09:00" becomes "Thursday 09:00" when the timetable is one week, and "Thursday 10, 09:00" when it is longer. */
+export const dayTime = (world, time) => world.dated ? time.replace(/^(\w+ \d+) .* at /, "$1, ") : time.replace(/^(\w+) .* at /, "$1 ");
+export const dayOf = (world, time) => time.split(" ").slice(0, world.dated ? 3 : 1).join(" ");
 
 /** Keep "Physics 1A" on one line at its number. */
 export const examName = (world, id) => world.exams[id].title.replace(/ (?=\S+$)/, "\u00a0");
 
 /** Where an exam goes, saying only what changes. */
-export const newPlace = (c) => [c.new_time !== c.old_time && dayTime(c.new_time), c.new_hall !== c.old_hall && c.new_hall].filter(Boolean).join(", ");
+export const newPlace = (world, c) => [c.new_time !== c.old_time && dayTime(world, c.new_time), c.new_hall !== c.old_hall && c.new_hall].filter(Boolean).join(", ");
 
 /** One of the officer's limits, as the code understood it: "Physics 1A not on Fri 09:00, 12:30". */
 export function limitWords(world, { exam, rule, slots, halls }) {

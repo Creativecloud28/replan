@@ -9,14 +9,26 @@ from __future__ import annotations
 import json
 import re
 import time
+from datetime import date
 
 import httpx
 from google import genai
 from google.genai import types
 
+from .agents import exam_called
 from .llm import Gemini
 
 DAYS = {"Mon": "monday", "Tue": "tuesday", "Wed": "wednesday", "Thu": "thursday", "Fri": "friday", "Sat": "saturday"}
+
+
+def _dates(said: str, slots: list[dict]) -> set[str]:
+    """The dates a text names. Over several weeks, a weekday alone means all of its dates."""
+    weekdays = {s["date"] for s in slots if DAYS.get(s["day"], "?") in said}
+    every = {s["date"]: date.fromisoformat(s["date"]) for s in slots}
+    if len(every) == len({s["day"] for s in slots}):
+        return weekdays
+    return {iso for iso, d in every.items()
+            if re.search(rf"\b{d.day}(st|nd|rd|th)?( of)? {d:%b}|\b{d:%b}[a-z]* {d.day}(?!\d)|\b{d.day}(st|nd|rd|th)\b".lower(), said)} or weekdays
 
 
 def _named(said: str, things: list[dict], short=lambda name: "") -> list[dict]:
@@ -36,7 +48,8 @@ def _objection(data: dict) -> dict:
     exams = [e["id"] for e in _named(said, [{**e, "name": e["title"]} for e in data["exams"]])]
     if not exams and re.search(r"\b(anything|nothing|any exam|no exams?|everything|every exam)\b", said):
         exams = ["EVERY_EXAM"]
-    slots = [s["id"] for s in data["slots"] if DAYS.get(s["day"], "?") in said]
+    dates = _dates(said, data["slots"])
+    slots = [s["id"] for s in data["slots"] if s["date"] in dates]
     halls = [h["id"] for h in _named(said, data["halls"])]
     stays = exams and "EVERY_EXAM" not in exams and re.search(r"\b(stays?|keep|leave)\b", said)
     if not exams or not (slots or halls or stays):
@@ -53,11 +66,10 @@ def _intake(data: dict) -> dict:
         return _objection(data)
     texts = [data["report"]] + [c["answer"] for c in data["clarifications"]]
     said = " ".join(texts).lower()
-    today = data["current_slot"].split("-")[0]
-    days = {d for d, name in DAYS.items() if name in said}
-    if not days and re.search(r"\b(today|this morning|now)\b", said):
-        days = {today}
-    slots = [s for s in data["slots"] if s["day"] in days]
+    dates = _dates(said, data["slots"])
+    if not dates and re.search(r"\b(today|this morning|now)\b", said):
+        dates = {s["date"] for s in data["slots"] if s["id"] == data["current_slot"]}
+    slots = [s for s in data["slots"] if s["date"] in dates]
     if re.search(r"\b0?9(:00)? ?(am)?\b", said) and "all day" not in said:
         slots = [s for s in slots if s["start"] == "09:00"]
     ids = [s["id"] for s in slots]
@@ -72,6 +84,8 @@ def _intake(data: dict) -> dict:
         question = "Which hall is closed, or who is away?"
     elif not ids:
         question = "Which day is affected?"
+    elif len(dates) > len({s["day"] for s in slots}):  # the same weekday in two weeks
+        question = "Which date is that? There is more than one in the exam period."
     if question:
         return {"closures": [], "absences": [], "question": question}
     return {
@@ -127,7 +141,7 @@ def _negotiator(data: dict, history: list[dict]):
 def _explainer(data: dict) -> dict:
     if "changes" in data:
         return {"notices": [
-            {"exam": c["exam"], "message": f"Your {c['title']} exam ({c['exam']}) will be held on {c['new_time']} in "
+            {"exam": c["exam"], "message": f"Your {exam_called(c)} will be held on {c['new_time']} in "
              f"{c['new_hall']}. Before this change it was on {c['old_time']} in {c['old_hall']}."}
             for c in data["changes"]]}
     first = data["options"][0]

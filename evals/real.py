@@ -1,10 +1,11 @@
 """Repairs on real exam sessions:  python -m evals.real <folder with the .exam files>
+                                python -m evals.real <folder> --pack    the one the website offers
 
 The data is the examination track of the 2007 International Timetabling Competition, which its authors
 describe as real-world instances: enrolments, rooms and exam times from real exam sessions, without
-names. Some files list the same rooms, so eight sessions does not mean eight universities. The files are
-not copied into this repository. Get
-exam_comp_set1.exam to exam_comp_set8.exam from the Apache-licensed copy at
+names. Some files list the same rooms, so eight sessions does not mean eight universities. The one with
+the most students, exam_comp_set3, is packed into this repository for the website (replan/real.py). Get
+all eight, exam_comp_set1.exam to exam_comp_set8.exam, from the Apache-licensed copy at
 github.com/apache/incubator-kie, folder optaplanner-examples/data/examination/import.
 
 What was decided before the first run:
@@ -20,6 +21,7 @@ What was decided before the first run:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import platform
 import random
@@ -33,6 +35,7 @@ from pathlib import Path
 
 from replan.checker import check
 from replan.models import AFTER, APART, NO_SATURDAY, TOGETHER, Booking, Exam, Hall, Link, Situation, Slot, University
+from replan.real import FILE as PACKED
 from replan.solver import SolverTimeout, repair
 
 HERE = Path(__file__).parent
@@ -256,7 +259,7 @@ The test and the way closures are chosen were committed before the first repair 
 
 - The files name no invigilators and treat Saturday as a normal exam day, so those two rules are not tested here.
 - Some files list the same rooms, so eight sessions does not mean eight universities.
-- The website's timetable view and its CSV files still give each exam a hall to itself. Shared halls, exam lengths and linked exams are in the solver and checker only.
+- These runs used the solver and checker only. The website offers one of the sessions, `exam_comp_set3`, with the agents too, but the agents were not scored on it.
 
 `tests/test_shared.py` checks `replan/shared.py`, which solved these, against the exact model on random small universities.
 
@@ -266,11 +269,27 @@ The test and the way closures are chosen were committed before the first repair 
 """
 
 
+def pack(uni: University) -> None:
+    """Save a session and its starting timetable as one small file."""
+    number = lambda key: int(key[1:])
+    timetable = first_timetable(uni)
+    raw = {
+        "halls": [h.capacity for h in uni.halls.values()], "slots": [[s.date, s.start, s.minutes] for s in uni.slots.values()],
+        "exams": [[x.minutes, int(x.alone), sorted(map(int, x.students))] for x in uni.exams.values()],
+        "links": [[x.kind, number(x.first), number(x.second)] for x in uni.links],
+        "timetable": [[number(timetable[e].slot), number(timetable[e].hall)] for e in uni.exams],
+    }
+    PACKED.write_bytes(gzip.compress(json.dumps(raw, separators=(",", ":")).encode(), 9, mtime=0))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--workers", type=int, default=4, help="sessions measured at once; keep it below your number of cores")
+    parser.add_argument("--pack", action="store_true", help="only pack exam_comp_set3 for the website")
     given = parser.parse_args()
+    if given.pack:
+        return pack(read((given.folder / "exam_comp_set3.exam").read_text(encoding="latin-1"), "exam_comp_set3"))
     files = sorted(given.folder.glob("exam_comp_set*.exam"))
     with ProcessPoolExecutor(given.workers) as pool:
         data = {"machine": f"{platform.system()} {platform.machine()}", "limit": LIMIT, "sessions": list(pool.map(measure, files))}

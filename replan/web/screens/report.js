@@ -3,8 +3,8 @@ import { h } from "../lib/dom.js";
 import { link, mainButton } from "../components/buttons.js";
 import { ownTimetable } from "../components/own.js";
 
-export function reportScreen({ world, draft, note, back, onSend, onLoad, onSample }) {
-  const text = h("textarea", { id: "report", rows: 4, maxLength: 1000, value: draft.report, placeholder: world.own ? "Say what happened, where and when." : "The Great Hall is flooded all day Wednesday." });
+export function reportScreen({ world, draft, note, back, onSend, onLoad, onSample, onReal }) {
+  const text = h("textarea", { id: "report", rows: 4, maxLength: 1000, value: draft.report, placeholder: world.real ? "Room 37 is flooded all day Thursday 18 January." : world.own ? "Say what happened, where and when." : "The Great Hall is flooded all day Wednesday." });
   const now = h("select", { id: "now" }, world.slots.map((s) => h("option", { value: s.id, selected: s.id === draft.now }, `${s.day} ${s.start}`)));
   const keep = () => Object.assign(draft, { report: text.value, now: now.value });
   text.addEventListener("input", keep);
@@ -20,7 +20,7 @@ export function reportScreen({ world, draft, note, back, onSend, onLoad, onSampl
     h("div", { className: "field" }, text),
     h("footer", {}, mainButton("Find a repair", onSend), link(...back), h("label", { className: "now" }, "Pretend it is ", now)),
     h("section", { className: "examples" }, h("h3", {}, "Or start from one of these"), h("div", {}, examples)),
-    ownTimetable({ world, onLoad, onSample }));
+    ownTimetable({ world, onLoad, onSample, onReal }));
 }
 
 export function questionScreen({ question, error, note, onSend, back }) {

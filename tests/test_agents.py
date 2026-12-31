@@ -12,7 +12,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from pydantic import BaseModel, create_model
 
 from replan.checker import check
-from replan.llm import MAX_TOOL_CALLS, MODELS, AgentUnavailable, Gemini
+from replan.llm import MAX_TOOL_CALLS, MODELS, AgentUnavailable, Gemini, _ModelFailed
 from replan.models import (
     NO_SATURDAY, ONE_DAY_NOTICE, Booking, Exam, Hall, Invigilator, Situation, Slot, University,
 )
@@ -323,14 +323,35 @@ def test_if_every_model_is_busy_each_is_asked_once_more(world):
     assert [e["event"] for e in view["state"]["trace"]].count("waited") == 1
 
 
-def test_it_gives_up_after_the_second_round_or_at_once_if_another_provider_can_take_over(world):
-    for pause, asked in ((0, 6), (None, 3)):
-        net = FakeNetwork(intake=[503] * 9)
+def test_it_gives_up_after_the_third_round_or_at_once_if_another_provider_can_take_over(world):
+    for pauses, asked in (((0, 0), 9), ((), 3)):
+        net = FakeNetwork(intake=[503] * 15)
         llm = net.llm()
-        llm.pause = pause
+        llm.pauses = pauses
         with pytest.raises(AgentUnavailable, match="error 503"):
             llm.ask("intake", "You are the intake agent.", {}, create_model("Answer", ok=(bool, ...)))
         assert len(net.requests) == asked
+
+
+def test_models_that_were_all_failing_a_moment_ago_are_not_waited_for_again():
+    net = FakeNetwork(intake=[503] * 12)
+    llm, answer = net.llm(), create_model("Answer", ok=(bool, ...))
+    for asked in (9, 12):
+        with pytest.raises(AgentUnavailable):
+            llm.ask("intake", "You are the intake agent.", {}, answer)
+        assert len(net.requests) == asked
+
+
+@pytest.mark.parametrize("said, wait", [
+    ("(limit: 15 requests per minute on Free Tier). Please retry in 14.2s or upgrade", 14.2),
+    ("(limit: 15 requests per minute on Free Tier). Please retry in 48s or upgrade", None),
+    ("(limit: 20 requests per day on Free Tier). Please retry in 7h52m9s or upgrade", None),
+    ("(limit: 20 requests per day on Free Tier). Please retry in 2m9s or upgrade", None),
+    ("insufficient_quota", None),
+])
+def test_only_a_limit_that_lifts_soon_is_waited_for(said, wait):
+    assert _ModelFailed(f"error 429: {said}").wait == wait
+    assert _ModelFailed("error 503: high demand").wait == 0
 
 
 def test_a_failed_model_is_not_tried_first_again(world):

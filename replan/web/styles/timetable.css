@@ -23,11 +23,30 @@
 .cell:has(.from) .exam.to { position: absolute; inset: 4px 3px; z-index: 1; }
 .exam.not-yet { visibility: hidden; }
 
+/* A window onto a session whose halls hold several exams at once. Each cell names the exams on the move, and shows how full the hall gets. */
+.big { --hall: 104px; }
+.big table { min-width: calc(var(--hall) + var(--days) * 3 * 92px); }
+.big tbody th small { display: block; font-size: 13px; font-weight: 480; color: var(--mute); }
+.big tbody td + td { border-left: 1px solid var(--line-2); }
+.big tbody td.day { border-left-color: var(--line); }
+.big .cell { height: auto; min-height: 66px; flex-flow: row wrap; align-content: flex-start; gap: 5px; padding: 8px 7px; }
+.big .exam { flex: none; flex-direction: row; gap: 6px; height: 28px; padding: 0 9px; font-size: 14.5px; }
+.big .exam small { font-size: 13px; font-weight: 500; }
+.big .cell:has(.from) .exam.to { position: relative; inset: auto; }
+.seats { display: grid; align-content: end; gap: 4px; flex: 1 0 100%; margin-top: auto; }
+.seats > span { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--line-2); }
+.seats i { background: #9fb0b8; transition: width .5s var(--glide); }
+.seats i.new { background: var(--safe); }
+.cell:has(.not-yet) .seats i.new { width: 0 !important; }
+.seats small { font-size: 13px; line-height: 1.25; font-stretch: 88%; color: var(--soft); }
+
 .key { display: flex; flex-wrap: wrap; gap: 6px var(--s3); min-height: 1.5em; margin-top: var(--s2); font-size: 14px; }
 .key li { display: flex; align-items: center; gap: var(--s1); }
 .key li::before { content: ""; width: 16px; height: 16px; border-radius: 3px; background: var(--safe); }
 .key .k-wet::before { background: var(--water); }
 .key .k-bad::before { background: var(--caution); }
+.key .k-more { color: var(--soft); }
+.key .k-more::before { display: none; }
 
 /* Laptops: the columns are narrow, so the codes are too. */
 @media (min-width: 861px) and (max-width: 1420px) { .exam { font-size: clamp(11.5px, .98vw, 14px); font-stretch: 72%; } .shut { font-size: 11px; font-stretch: 70%; } .cell { padding-inline: 2px; } .cell:has(.from) .exam.to { inset: 4px 2px; } }
@@ -35,7 +54,14 @@
 .days { display: none; }
 @media (max-width: 860px) {
   .watch { --shown: 2; --day: calc((100vw - 2 * var(--edge) - var(--hall) - 34px) / var(--shown)); }
-  .timetable table { width: calc(var(--hall) + 6 * var(--day)); }
+  .timetable table { width: calc(var(--hall) + var(--days) * var(--day)); }
+  .big { --hall: 74px; --day: calc((100vw - 2 * var(--edge) - var(--hall) - 4px) / var(--shown, 1)); }
+  .result-week .big { --day: calc(100vw - 2 * var(--edge) - var(--hall) - 26px); }
+  .big table { min-width: 0; }
+  .big .exam { gap: 4px; height: 26px; padding: 0 6px; font-size: 13px; }
+  .big .exam small { font-size: 12px; }
+  .big .cell { padding: 6px 4px; }
+  .seats small { font-size: 12px; font-stretch: 78%; }
   .scroll { scroll-snap-type: x mandatory; scroll-padding-left: var(--hall); scrollbar-width: none; }
   .timetable th.day { scroll-snap-align: start; }
   .days { display: flex; justify-content: space-between; margin-bottom: var(--s2); }

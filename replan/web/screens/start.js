@@ -118,7 +118,7 @@ function posted(data) {
 }
 
 /** Repairs on real exam sessions: one tile for each hall closure tried. */
-function real(data) {
+function real(data, onReal) {
   const cell = (tag, text, props = {}) => h(tag, props, text), n = (x) => x.toLocaleString("en-GB");
   const NAMES = { repaired: "repaired", late: "out of time", impossible: "proven to have no repair" };
   const kinds = Object.keys(NAMES).filter((k) => data[k]);
@@ -127,12 +127,15 @@ function real(data) {
     h("header", {}, h("h2", {}, h("span", {}, "And the solver, on "), h("span", {}, "real exam sessions.")),
       h("p", {}, `Real enrolments, up to ${n(data.most_students)} students at once, from the `, out("2007 International Timetabling Competition", "https://orca.cardiff.ac.uk/id/eprint/11333/"),
         `. In each session we closed the busiest hall for a day, on each of its five worst days. Of ${data.closures} closures, ${data.repaired} were repaired${data.late ? "," : " and"} ${data.impossible} were proven to have no repair at all${data.late ? `, and ${data.late} ran out of time` : ""}. The separate checker passed all ${data.options} options. Half the searches took ${data.typical.toFixed(1)} seconds or less, and the slowest took ${Math.round(data.slowest)}.`)),
+    h("div", { className: "real-try" }, h("div", {}, h("h3", {}, "Run the largest one yourself"),
+      h("p", {}, "The whole workflow, agents included, on 16,365 students and 48 halls that several exams share. Its biggest room holds 800. Shut it for a Thursday, and 1,432 students need somewhere else to sit.")),
+      mainButton("Flood the biggest room", onReal)),
     h("table", {},
       h("thead", {}, h("tr", {}, cell("th", "Students", { scope: "col" }), cell("th", "Exams", { scope: "col" }), cell("th", "Halls", { scope: "col" }), cell("th", "Five worst closures", { scope: "col" }), cell("th", "Typical search", { scope: "col" }))),
       h("tbody", {}, data.sessions.map((s) => h("tr", {}, cell("td", n(s.students)), cell("td", n(s.exams)), cell("td", String(s.halls)),
         h("td", {}, h("span", { className: "fates", role: "img", ariaLabel: said(s.fates) }, s.fates.map((f) => h("i", { className: f })))), cell("td", s.typical < .1 ? "under 0.1 s" : `${s.typical.toFixed(1)} s`))))),
     h("p", { className: "real-key" }, kinds.map((k) => h("span", {}, h("i", { className: k }), NAMES[k][0].toUpperCase() + NAMES[k].slice(1)))),
-    h("p", { className: "fine" }, "This tests the solver and the checker, without the AI agents. The files name no invigilators, and we made the starting timetables. The last session has a single hall, so closing it leaves nowhere to go. ", out("Every closure, and what this doesn't show", `${REPO}/blob/main/evals/REAL.md`), "."));
+    h("p", { className: "fine" }, "The table tests the solver and the checker, without the AI agents. The files name no invigilators, and we made the starting timetables. The last session has a single hall, so closing it leaves nowhere to go. ", out("Every closure, and what this doesn't show", `${REPO}/blob/main/evals/REAL.md`), "."));
 }
 
 /** The model, the recorded run and the evidence are about the sample, whichever timetable is in use. */
@@ -152,7 +155,7 @@ function around(onSeals) {
       h("p", { className: "around-act" }, link("Check the seals", onSeals))));
 }
 
-export function startScreen({ world: current, hero, runs, floods, tested, posted: notices, note, fixed, onWatch, onReport, onExample, onBreak, onMisread, onSeals, onOwn, onRuns, onRun }) {
+export function startScreen({ world: current, hero, runs, floods, tested, posted: notices, note, fixed, onWatch, onReport, onExample, onBreak, onMisread, onSeals, onOwn, onReal, onRuns, onRun }) {
   const world = current.own ? { ...current, ...current.sample } : current;
   const watchLabel = fixed ? "Undo the fix and watch again" : "Watch it fix a flood";
   const status = aiStatus(world);
@@ -163,6 +166,7 @@ export function startScreen({ world: current, hero, runs, floods, tested, posted
         h("div", { className: "hero-side" },
           h("p", {}, "Replan reads a plain-English report, finds every exam a new hall and time with no clashes, and changes nothing until you approve."),
           h("div", {}, h("div", { className: "acts" }, mainButton(watchLabel, onWatch), link("Report your own problem", onReport)),
+            h("p", { className: "hero-real" }, link("Or flood a real exam session: 16,365 students", onReal)),
             h("p", { className: `status ${status.tone}` }, note || status.text)))),
       floods && floodModel(world, floods)),
 
@@ -180,7 +184,7 @@ export function startScreen({ world: current, hero, runs, floods, tested, posted
 
     runs && evidence(runs, onRun, world),
     notices && posted(notices),
-    tested && h("section", { className: "real-section" }, real(tested)),
+    tested && h("section", { className: "real-section" }, real(tested, onReal)),
     breakIt(world, { onExample, onBreak, onMisread, onReport, onOwn }),
 
     h("footer", { className: "site-foot" },

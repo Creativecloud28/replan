@@ -1,0 +1,18 @@
+real-session.json.gz
+
+What it is
+  exam_comp_set3 from the examination track of the 2007 International Timetabling Competition,
+  organised by Barry McCollum, Paul McMullan, Edmund K. Burke, Andrew J. Parkes and Rong Qu:
+  the exams of a real session, with who sits each one, without names.
+  https://orca.cardiff.ac.uk/id/eprint/11333/
+
+Where this copy came from
+  The Apache OptaPlanner examples, in apache/incubator-kie:
+  optaplanner-examples/data/examination/import/exam_comp_set3.exam
+  That project is distributed under the Apache License, Version 2.0:
+  https://www.apache.org/licenses/LICENSE-2.0
+
+What was changed
+  evals/real.py packed it into a smaller file. Enrolments, exam lengths, rooms, seats, times and the
+  rules that link two exams are as they were. The competition's penalty scores were left out. The file
+  has no timetable in it, so a starting timetable was made with evals/real.py and added.
