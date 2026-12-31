@@ -155,7 +155,7 @@ The sample data is fictional: one university, 540 students, 34 exams, 5 halls, 1
 | Solver, checker, approvals, undo, recovery | Real | Real |
 | Needs a key | Yes | No |
 
-A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if no provider can be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI, it names the provider and model that a live run uses, and it stops saying "Live AI" while no provider is answering.
+A server in live mode allows 15 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if no provider can be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI, it names the provider and model that a live run uses, and it stops saying "Live AI" while no provider is answering.
 
 **Gemini or OpenAI.** The agents run on Gemini by default. Set `REPLAN_PROVIDER=openai` and `OPENAI_API_KEY` to run the same agents on OpenAI (`gpt-5-mini`, backup `gpt-4.1-mini`). The schemas, checks, retries, tool calls, backup models, spend tracking and daily limits are the same for both. With both keys set, the other provider is the backup: if every model of the first fails, the run continues on the second from the step it had reached. The 30 recorded runs in this README were made with Gemini only; when the live demo runs on OpenAI, its home page says that the evaluation did not test it.
 
@@ -267,8 +267,8 @@ Open http://localhost:8000. For live mode, create a free key in [Google AI Studi
 | Variable | Meaning |
 |---|---|
 | `REPLAN_MODE` | `practice` turns the AI off. `live` turns it on (the Docker image starts in `practice`) |
-| `REPLAN_RUNS_PER_VISITOR` | Live runs per visitor per day. Default 5 |
-| `REPLAN_RUNS_PER_ADDRESS` | Live runs per internet address per day. Default 25 |
+| `REPLAN_RUNS_PER_VISITOR` | Live runs per visitor per day. Default 15 |
+| `REPLAN_RUNS_PER_ADDRESS` | Live runs per internet address per day. Default 60 |
 | `REPLAN_DOLLARS_PER_DAY` | AI spending per day for the whole site. Default 2 |
 | `REPLAN_PROVIDER` | `gemini` or `openai`. Without it, Gemini is used unless `OPENAI_API_KEY` is the only key set |
 | `GEMINI_API_KEY` | Needed for live mode on Gemini. With OpenAI chosen, setting it too makes Gemini the backup |
