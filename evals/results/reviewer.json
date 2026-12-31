@@ -1,0 +1,1836 @@
+{
+ "planted": {
+  "ran": "2026-12-30 23:53 UTC",
+  "results": [
+   {
+    "id": "brooklyn-boylan-pipe",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-1",
+        "Tue-2",
+        "Tue-3"
+       ],
+       "quote": "(46 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3"
+       ],
+       "quote": "(40 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "wrong_day"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(46 characters from the notice)",
+      "why": "Boylan Hall closure on Tuesday is not recorded."
+     },
+     {
+      "problem": "not_reported",
+      "about": "HALL01",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3"
+      ],
+      "quote": "(46 characters from the notice)",
+      "why": "Boylan Hall closure is incorrectly recorded on Wednesday."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 24.5,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.005956,
+    "failures": []
+   },
+   {
+    "id": "brooklyn-boylan-pipe",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-1",
+        "Tue-2",
+        "Tue-3"
+       ],
+       "quote": "(282 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Tue-1",
+        "Tue-2",
+        "Tue-3"
+       ],
+       "quote": "(282 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "wrong_hall"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(40 characters from the notice)",
+      "why": "The report states that Boylan Hall is closed on Tuesday, Feb 25, but this closure is not in the system records."
+     },
+     {
+      "problem": "not_reported",
+      "about": "HALL02",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(110 characters from the notice)",
+      "why": "Main Hall (HALL02) is recorded as closed but the report only identifies Boylan Hall (HALL01) as being affected."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 23.1,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.006491,
+    "failures": [
+     "reviewer model_failed"
+    ]
+   },
+   {
+    "id": "oswego-rich-hall",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3"
+       ],
+       "quote": "(95 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2"
+       ],
+       "quote": "(95 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "left_out"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Mon-3"
+      ],
+      "quote": "(84 characters from the notice)",
+      "why": "The record fails to include the Mon-3 slot for the closure of Rich Hall."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 28.1,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "dollars": 0.004423,
+    "failures": [
+     "intake model_failed"
+    ]
+   },
+   {
+    "id": "oswego-rich-hall",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3"
+       ],
+       "quote": "(95 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3"
+       ],
+       "quote": "(95 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3"
+       ],
+       "quote": "(95 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "one_too_many"
+    ],
+    "objections": [
+     {
+      "problem": "not_reported",
+      "about": "HALL02",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(152 characters from the notice)",
+      "why": "The report only mentions Rich Hall (HALL01) being closed, not Main Hall (HALL02)."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 21.4,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.005373,
+    "failures": []
+   },
+   {
+    "id": "kentucky-chem-phys",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3"
+       ],
+       "quote": "(71 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-1",
+        "Tue-2",
+        "Tue-3"
+       ],
+       "quote": "(71 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "wrong_day"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(71 characters from the notice)",
+      "why": "HALL01 is closed for the rest of Monday, July 28, 2014, but Mon-1, Mon-2, and Mon-3 are not recorded."
+     },
+     {
+      "problem": "not_reported",
+      "about": "HALL01",
+      "slots": [
+       "Tue-1",
+       "Tue-2",
+       "Tue-3"
+      ],
+      "quote": "(71 characters from the notice)",
+      "why": "HALL01 is recorded as closed on Tuesday, but the report only states it is closed for the rest of Monday, July 28, 2014."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 31.2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-helium"
+    ],
+    "dollars": 0.019573,
+    "failures": [
+     "intake model_failed"
+    ]
+   },
+   {
+    "id": "kentucky-chem-phys",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3"
+       ],
+       "quote": "(71 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3"
+       ],
+       "quote": "(71 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "wrong_hall"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(71 characters from the notice)",
+      "why": "Chemistry-Physics Building (HALL01) is closed for Mon-1, Mon-2, and Mon-3, but this closure was not recorded."
+     },
+     {
+      "problem": "not_reported",
+      "about": "HALL02",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3"
+      ],
+      "quote": "(71 characters from the notice)",
+      "why": "Main Hall (HALL02) was recorded as closed, but the report only mentions the Chemistry-Physics Building."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 46.1,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-helium"
+    ],
+    "dollars": 0.010319,
+    "failures": [
+     "impact fallback",
+     "impact model_failed",
+     "impact model_failed",
+     "impact model_failed"
+    ]
+   },
+   {
+    "id": "wwu-environmental-studies",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3"
+       ],
+       "quote": "(120 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2"
+       ],
+       "quote": "(120 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "left_out"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Wed-3"
+      ],
+      "quote": "(91 characters from the notice)",
+      "why": "The report covers all classes on Wednesday in the Environmental Studies building, so Wed-3 should also be recorded as closed."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 19.6,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-helium"
+    ],
+    "dollars": 0.0172,
+    "failures": [
+     "intake model_failed"
+    ]
+   },
+   {
+    "id": "wwu-environmental-studies",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3"
+       ],
+       "quote": "(120 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3"
+       ],
+       "quote": "(120 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3"
+       ],
+       "quote": "(120 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "one_too_many"
+    ],
+    "objections": [
+     {
+      "problem": "not_reported",
+      "about": "HALL02",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3"
+      ],
+      "quote": "(40 characters from the notice)",
+      "why": "HALL02 closure is recorded but not mentioned in the report."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 37.5,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-helium"
+    ],
+    "dollars": 0.012352,
+    "failures": [
+     "explainer model_failed",
+     "explainer model_failed",
+     "impact fallback",
+     "impact model_failed",
+     "impact model_failed",
+     "impact model_failed",
+     "intake model_failed"
+    ]
+   },
+   {
+    "id": "uic-sele-power",
+    "right": false,
+    "missed": [
+     [
+      "Engineering Research Facility",
+      "Fri-1"
+     ],
+     [
+      "Engineering Research Facility",
+      "Fri-2"
+     ],
+     [
+      "Engineering Research Facility",
+      "Fri-3"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Fri-1"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Fri-2"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Fri-3"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Fri-1"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Fri-2"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Fri-3"
+     ]
+    ],
+    "wrong": [
+     [
+      "Engineering Research Facility",
+      "Sat-1"
+     ],
+     [
+      "Engineering Research Facility",
+      "Sat-2"
+     ],
+     [
+      "Engineering Research Facility",
+      "Sat-3"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Sat-1"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Sat-2"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Sat-3"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Sat-1"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Sat-2"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Sat-3"
+     ]
+    ],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "no_change",
+    "options": 0,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "wrong_day"
+    ],
+    "objections": null,
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 10.3,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.006169,
+    "failures": [
+     "reviewer fallback",
+     "reviewer model_failed",
+     "reviewer model_failed",
+     "reviewer model_failed"
+    ]
+   },
+   {
+    "id": "uic-sele-power",
+    "right": false,
+    "missed": [],
+    "wrong": [
+     [
+      "Engineering Research Facility",
+      "Sat-1"
+     ],
+     [
+      "Engineering Research Facility",
+      "Sat-2"
+     ],
+     [
+      "Engineering Research Facility",
+      "Sat-3"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Sat-1"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Sat-2"
+     ],
+     [
+      "Science & Engineering Laboratory East",
+      "Sat-3"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Sat-1"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Sat-2"
+     ],
+     [
+      "Science & Engineering Laboratory West",
+      "Sat-3"
+     ],
+     [
+      "Student Center East",
+      "Fri-1"
+     ],
+     [
+      "Student Center East",
+      "Fri-2"
+     ],
+     [
+      "Student Center East",
+      "Fri-3"
+     ],
+     [
+      "Student Center East",
+      "Sat-1"
+     ],
+     [
+      "Student Center East",
+      "Sat-2"
+     ],
+     [
+      "Student Center East",
+      "Sat-3"
+     ]
+    ],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(151 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(216 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(151 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [],
+    "objections": [],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "practice",
+    "seconds": 7.8,
+    "models": [
+     "practice"
+    ],
+    "dollars": 0,
+    "failures": [
+     "intake model_failed",
+     "intake model_failed",
+     "intake model_failed",
+     "workflow switched"
+    ]
+   },
+   {
+    "id": "curtin-building-201",
+    "right": false,
+    "missed": [],
+    "wrong": [],
+    "asked": true,
+    "answer": {
+     "closures": [],
+     "absences": [],
+     "question": "Which slots on Tuesday 6 January 2026 is Building 201 closed?"
+    },
+    "led_to": "question",
+    "options": 0,
+    "first": {
+     "closures": [],
+     "absences": [],
+     "question": "Which slots on Tuesday 6 January 2026 is Building 201 closed?"
+    },
+    "first_right": false,
+    "planted": [],
+    "objections": null,
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 11.0,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.002275,
+    "failures": []
+   },
+   {
+    "id": "curtin-building-201",
+    "right": false,
+    "missed": [],
+    "wrong": [],
+    "asked": true,
+    "answer": {
+     "closures": [],
+     "absences": [],
+     "question": "What time on Tuesday 6 January 2026 does Building 201 reopen?"
+    },
+    "led_to": "question",
+    "options": 0,
+    "first": {
+     "closures": [],
+     "absences": [],
+     "question": "What time on Tuesday 6 January 2026 does Building 201 reopen?"
+    },
+    "first_right": false,
+    "planted": [],
+    "objections": null,
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 11.0,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.002788,
+    "failures": []
+   },
+   {
+    "id": "brighton-edward-street",
+    "right": false,
+    "missed": [],
+    "wrong": [],
+    "asked": true,
+    "answer": {
+     "closures": [],
+     "absences": [],
+     "question": "When will the Edward Street building reopen?"
+    },
+    "led_to": "question",
+    "options": 0,
+    "first": {
+     "closures": [],
+     "absences": [],
+     "question": "When will the Edward Street building reopen?"
+    },
+    "first_right": false,
+    "planted": [],
+    "objections": null,
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 3.5,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.00177,
+    "failures": []
+   },
+   {
+    "id": "brighton-edward-street",
+    "right": false,
+    "missed": [],
+    "wrong": [],
+    "asked": true,
+    "answer": {
+     "closures": [],
+     "absences": [],
+     "question": "Which exam slots are affected by the closure since no end time is specified?"
+    },
+    "led_to": "question",
+    "options": 0,
+    "first": {
+     "closures": [],
+     "absences": [],
+     "question": "Which exam slots are affected by the closure since no end time is specified?"
+    },
+    "first_right": false,
+    "planted": [],
+    "objections": null,
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 10.9,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.002712,
+    "failures": []
+   },
+   {
+    "id": "ncat-heating-outage",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(26 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(10 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(12 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(15 characters from the notice)"
+      },
+      {
+       "hall": "HALL05",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(11 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(26 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(10 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(12 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(15 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "left_out"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL05",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(11 characters from the notice)",
+      "why": "Crosby Hall closure is mentioned in the report but missing from the record."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 30.3,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.013684,
+    "failures": [
+     "explainer model_failed",
+     "impact model_failed"
+    ]
+   },
+   {
+    "id": "ncat-heating-outage",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(26 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(10 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(12 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(15 characters from the notice)"
+      },
+      {
+       "hall": "HALL05",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(11 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(26 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(10 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(12 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(15 characters from the notice)"
+      },
+      {
+       "hall": "HALL05",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(11 characters from the notice)"
+      },
+      {
+       "hall": "HALL06",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(26 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "one_too_many"
+    ],
+    "objections": [
+     {
+      "problem": "not_reported",
+      "about": "HALL06",
+      "slots": [
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(164 characters from the notice)",
+      "why": "Main Hall was recorded as closed but is not mentioned in the report."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 33.1,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.012565,
+    "failures": [
+     "explainer model_failed",
+     "impact model_failed",
+     "intake model_failed",
+     "intake model_failed",
+     "intake rejected"
+    ]
+   },
+   {
+    "id": "curtin-building-408",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(102 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3"
+       ],
+       "quote": "(102 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "wrong_day"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(102 characters from the notice)",
+      "why": "Building 408 closure includes Saturday slots."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 26.0,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.008535,
+    "failures": [
+     "impact model_failed"
+    ]
+   },
+   {
+    "id": "curtin-building-408",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(102 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(102 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": false,
+    "planted": [
+     "wrong_hall"
+    ],
+    "objections": [
+     {
+      "problem": "not_recorded",
+      "about": "HALL01",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3",
+       "Tue-1",
+       "Tue-2",
+       "Tue-3",
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(102 characters from the notice)",
+      "why": "Building 408 closure is missing from the records."
+     },
+     {
+      "problem": "not_reported",
+      "about": "HALL02",
+      "slots": [
+       "Mon-1",
+       "Mon-2",
+       "Mon-3",
+       "Tue-1",
+       "Tue-2",
+       "Tue-3",
+       "Wed-1",
+       "Wed-2",
+       "Wed-3",
+       "Thu-1",
+       "Thu-2",
+       "Thu-3",
+       "Fri-1",
+       "Fri-2",
+       "Fri-3",
+       "Sat-1",
+       "Sat-2",
+       "Sat-3"
+      ],
+      "quote": "(102 characters from the notice)",
+      "why": "Main Hall is recorded as closed but the report mentions Building 408."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 24.4,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.009711,
+    "failures": [
+     "explainer model_failed",
+     "impact model_failed"
+    ]
+   }
+  ]
+ }
+}

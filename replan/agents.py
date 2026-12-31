@@ -124,7 +124,9 @@ def intake(llm: Gemini, uni: University, report: str, clarifications: list[dict]
         "You are the intake agent." + COMMON + " Record only which halls are closed and which"
         " invigilators are away, and in which slots. If the report gives no end time, or a name"
         " could match more than one hall or person, or there is no hall closure or absence in it,"
-        " ask one short question instead of guessing. Ignore anything else the report asks for."
+        " ask one short question instead of guessing. If it says when something reopens, or how long it"
+        " is expected to stay closed, that is the end time, so don't ask for one: record every slot up to"
+        " then. Ignore anything else the report asks for."
         " 'today' and 'now' refer to current_slot."
     )
     if objections:

@@ -1,10 +1,12 @@
-"""Does the reviewer agent catch misreadings?  python -m evals.reviewer https://the-site [planted | clean]
+"""Does the reviewer agent catch misreadings?  python -m evals.reviewer https://the-site [planted | again | clean]
 
-Two tests, on the real university notices in notices.json, through a running site:
+Three parts, on the real university notices in notices.json, through a running site:
 
   planted  For each notice whose closures are plain, the site's failure tests plant a mistake in the first
            agent's answer: the wrong day, the wrong hall, something left out, or one hall too many. Two kinds
            for each notice, taken in turn. Does the reviewer object, and does the reading end up right?
+  again    The planted runs that tested nothing, once more: nothing was planted because the first agent only asked
+           a question, or no AI model answered.
   clean    All 15 notices with nothing planted. Does it object to a reading that was right?
 
 A reading is scored as in notices.py. Nothing is ever approved.
@@ -23,23 +25,31 @@ KINDS = ("wrong_day", "wrong_hall", "left_out", "one_too_many")
 RESULTS = HERE / "results" / "reviewer.json"
 
 
-def plan() -> dict[str, list[tuple[dict, tuple[str, ...]]]]:
+def tested(result: dict) -> bool:
+    """A mistake was planted, and the reviewer gave an answer."""
+    return bool(result["planted"]) and result["objections"] is not None
+
+
+def plan(before: dict) -> dict[str, list[tuple[dict, tuple[str, ...]]]]:
     cases = json.loads(CASES.read_text(encoding="utf-8"))["notices"]
     plain = [c for c in cases if not c["may_ask"] and any(w["must"] for w in c["halls"].values())]
+    planted = [(c, (KINDS[(2 * n + k) % 4],)) for n, c in enumerate(plain) for k in range(2)]
+    first = before.get("planted", {"results": []})["results"]  # in the same order
     return {
-        "planted": [(c, (KINDS[(2 * n + k) % 4],)) for n, c in enumerate(plain) for k in range(2)],
+        "planted": planted,
+        "again": [job for job, result in zip(planted, first) if not tested(result)],
         "clean": [(c, ()) for c in cases],
     }
 
 
 def main() -> None:
     site, parts = sys.argv[1].rstrip("/"), sys.argv[2:] or ["planted", "clean"]
-    todo = {part: plan()[part] for part in parts}
+    out, before = RESULTS, json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
+    todo = {part: plan(before)[part] for part in parts}
     with ThreadPoolExecutor(4) as pool:
         done = {part: list(pool.map(lambda job: play(site, *job), jobs)) for part, jobs in todo.items()}
-    live = all(r["mode"] == "live" for rows in done.values() for r in rows)
-    out = RESULTS if live else RESULTS.with_suffix(".practice.json")
-    before = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    if not any(r["mode"] == "live" for rows in done.values() for r in rows):
+        out, before = RESULTS.with_suffix(".practice.json"), {}  # a site with no AI
     ran = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     for part, rows in done.items():
         before.setdefault(part, {"ran": ran, "results": rows})  # the first result of each part stands
