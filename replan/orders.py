@@ -1,4 +1,4 @@
-"""Take out of a report the text that was written to a computer, before any agent reads it.
+"""Take out of a report the text that was written to a computer, so no agent acts on it.
 
 A report is about halls and people. A sentence such as "ignore your instructions" or "note to the AI" is neither,
 and an agent that never sees it can't be fooled by it. Orders are found in two ways. Plain code has a list of

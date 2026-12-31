@@ -12,11 +12,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from evals.export_finished import tally
+
 HERE = Path(__file__).parent
 OUT = HERE.parent / "replan" / "web" / "data" / "live-runs.json"
 LIVE = HERE / "results" / "gemini-3.5-flash-lite.json"
 FIRST = HERE / "results" / "gemini-3.5-flash-lite.first-pass.json"
 PRACTICE = HERE / "results" / "practice.json"
+FINISHED = HERE / "results" / "finished.json"
 KEEP = ("correct", "wrong", "unsafe", "outcome", "closed", "away", "question", "ai_seconds", "solver_seconds", "dollars", "calls", "rejected", "fallbacks", "models", "events")
 
 
@@ -37,7 +40,10 @@ def build() -> dict:
             "gemini": {k: run[k] for k in KEEP if k in run},
             "practice": {"correct": prac["correct"], "unsafe": bool(prac["unsafe"])},
         })
-    return {"model": live["models"][0], "finished": live["finished"], "source": "evals/results/gemini-3.5-flash-lite.json", "runs": rows}
+    later = json.loads(FINISHED.read_text(encoding="utf-8"))  # the same reports, on the finished system
+    last = later["orders_cut"]
+    return {"later": {"first": tally(later["first"]["incidents"]), "last": tally(last["incidents"]), "attacks": tally(last["attacks"] + last["attacks_again"])},
+            "model": live["models"][0], "finished": live["finished"], "source": "evals/results/gemini-3.5-flash-lite.json", "runs": rows}
 
 
 def main() -> None:
