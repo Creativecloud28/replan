@@ -28,8 +28,10 @@ export const modeName = (world, run) => ({ live: "Live AI", down: "AI not answer
 /** One line for the home page about who will answer. */
 export function aiStatus(world) {
   const mode = modeOf(world, null);
-  if (mode === "live") return { tone: "live", text: `Live AI: ${world.provider} ${world.models[0] || ""}. No sign-up.` };
+  if (mode === "live") return { tone: "live", text: `Live AI: ${world.models[0] || world.provider}. No sign-up.` };
   if (mode === "down") return { tone: "down", text: `${world.provider} isn't answering right now. If it still doesn't, your run finishes on keyword rules and says so.` };
+  const why = whyNoAi(world, null); // live AI is on, but not for this visitor any more today
+  if (why) return { tone: "practice", text: why };
   return { tone: "practice", text: "This site is in practice mode: keyword rules stand in for the AI agents. Everything else is real." };
 }
 

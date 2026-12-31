@@ -124,7 +124,7 @@ def main() -> None:
         results = list(pool.map(lambda c: play(site, c), cases))
     data = {"ran": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "results": results}
     out = RESULTS if all(r["mode"] == "live" for r in results) else RESULTS.with_suffix(".practice.json")
-    if only and out.exists():  # the site allows 25 live runs a day, so a run may be split. The first result of each notice stands
+    if only and out.exists():  # the site limits live runs per day, so a run may be split. The first result of each notice stands
         before = json.loads(out.read_text(encoding="utf-8"))
         done = {r["id"] for r in before["results"]}
         data = {"ran": before["ran"], "results": before["results"] + [r for r in results if r["id"] not in done]}

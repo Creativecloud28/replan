@@ -1,8 +1,7 @@
 real-session.json.gz
 
 What it is
-  exam_comp_set3 from the examination track of the 2007 International Timetabling Competition,
-  organised by Barry McCollum, Paul McMullan, Edmund K. Burke, Andrew J. Parkes and Rong Qu:
+  exam_comp_set3 from the examination track of the 2007 International Timetabling Competition:
   the exams of a real session, with who sits each one, without names.
   https://orca.cardiff.ac.uk/id/eprint/11333/
 

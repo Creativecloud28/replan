@@ -72,6 +72,8 @@ The sample university is fictional, so the solver and checker were also tried on
 
 **The largest of them runs on the website**, agents and all. Press **Flood the biggest room**: Room 37 holds 800, and shutting it on Thursday 18 January leaves 1,432 students in 10 exams with nowhere to sit. Every exam keeps its time, and the screen shows each hall filling up seat by seat, because these halls hold several exams at once. You can object, approve, undo and download it like any other timetable, or report something else.
 
+![Ten exams move out of a flooded 800-seat room into eight other rooms. Each room has a bar showing how full it gets, for example 425 of 500 seats](docs/real-session.jpg)
+
 The way closures are chosen was committed before the first run. No AI is involved in the table above, the files name no invigilators, and we made the starting timetables. [Every closure, and what this does not show](evals/REAL.md).
 
 ## Judge it in the time you have
@@ -155,7 +157,7 @@ The sample data is fictional: one university, 540 students, 34 exams, 5 halls, 1
 | Solver, checker, approvals, undo, recovery | Real | Real |
 | Needs a key | Yes | No |
 
-A server in live mode allows 5 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if no provider can be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI, it names the provider and model that a live run uses, and it stops saying "Live AI" while no provider is answering.
+A server in live mode allows 15 live runs per visitor and $2 of AI for everyone together each day. Past a limit, or if no provider can be reached, a run carries on in practice mode and says so. The page never presents a practice run as AI, it names the provider and model that a live run uses, and it stops saying "Live AI" while no provider is answering.
 
 **Gemini or OpenAI.** The agents run on Gemini by default. Set `REPLAN_PROVIDER=openai` and `OPENAI_API_KEY` to run the same agents on OpenAI (`gpt-5-mini`, backup `gpt-4.1-mini`). The schemas, checks, retries, tool calls, backup models, spend tracking and daily limits are the same for both. With both keys set, the other provider is the backup: if every model of the first fails, the run continues on the second from the step it had reached. The 30 recorded runs in this README were made with Gemini only; when the live demo runs on OpenAI, its home page says that the evaluation did not test it.
 
@@ -267,8 +269,8 @@ Open http://localhost:8000. For live mode, create a free key in [Google AI Studi
 | Variable | Meaning |
 |---|---|
 | `REPLAN_MODE` | `practice` turns the AI off. `live` turns it on (the Docker image starts in `practice`) |
-| `REPLAN_RUNS_PER_VISITOR` | Live runs per visitor per day. Default 5 |
-| `REPLAN_RUNS_PER_ADDRESS` | Live runs per internet address per day. Default 25 |
+| `REPLAN_RUNS_PER_VISITOR` | Live runs per visitor per day. Default 15 |
+| `REPLAN_RUNS_PER_ADDRESS` | Live runs per internet address per day. Default 60 |
 | `REPLAN_DOLLARS_PER_DAY` | AI spending per day for the whole site. Default 2 |
 | `REPLAN_PROVIDER` | `gemini` or `openai`. Without it, Gemini is used unless `OPENAI_API_KEY` is the only key set |
 | `GEMINI_API_KEY` | Needed for live mode on Gemini. With OpenAI chosen, setting it too makes Gemini the backup |

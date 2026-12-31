@@ -80,14 +80,14 @@ def test_every_billed_token_is_counted():
 
 def test_live_run_reports_its_cost_and_uses_one_run(tmp_path):
     page = Site(tmp_path).visitor()
-    assert ai(page) == {"mode": "live", "why": None, "left": 5, "of": 5}
+    assert ai(page) == {"mode": "live", "why": None, "left": 15, "of": 15}
     run = start(page, "Flooded hall")
     assert run["ai"] == {"mode": "live", "why": None} and models(run) == {MODELS[0]}
     assert run["dollars"] == pytest.approx(ONE_CALL * len([e for e in run["events"] if e["event"] == "call"]))
-    assert ai(page)["left"] == 4
+    assert ai(page)["left"] == 14
     done = answer(page, run, {"approve": True, "option": 1})
     assert done["status"] == "applied" and done["dollars"] > run["dollars"]
-    assert ai(page)["left"] == 4  # answering isn't a new run
+    assert ai(page)["left"] == 14  # answering isn't a new run
 
 
 def test_visitor_limit_switches_to_practice_without_an_error(tmp_path):
@@ -140,7 +140,7 @@ def test_gemini_down_carries_on_in_practice(tmp_path, when):
     assert run["waiting"]["type"] == "plan" and run["error"] is None
     assert run["ai"] == {"mode": "practice", "why": "outage"}
     assert [e for e in run["events"] if e["event"] == "model_failed"]  # the real failures stay visible
-    assert ai(page)["left"] == 5  # not the visitor's fault, so not counted
+    assert ai(page)["left"] == 15  # not the visitor's fault, so not counted
 
 
 def test_limits_and_mode_survive_a_restart(tmp_path):
