@@ -55,7 +55,7 @@ The one miss asked a question it didn't need to. We picked the notices, and the 
 
 **The agent that checks the first one** was tested on the same notices. Code planted a mistake in the first agent's reading: the wrong day, the wrong building, something left out, or one building too many. The reviewer agent objected to **17 of the 17** it was able to answer about, and all 17 were put right. In one more, no AI model answered it, and the page said the reading was not checked. With nothing planted, it objected to 1 of the 11 readings it looked at, over an evening closure that can be read either way. [Every run, and what this does not show](evals/REVIEWER.md).
 
-Officers' objections were tested the same way: live Gemini understood **20 of 20**, hostile ones included, against 12 for keyword rules. We wrote those ourselves. [Every objection](evals/OBJECTIONS.md). In both tests the expected answers were committed first, and no option offered broke a rule.
+Officers' objections were tested the same way: live Gemini understood **20 of 20**, hostile ones included, against 12 for keyword rules. We wrote those ourselves. [Every objection](evals/OBJECTIONS.md). In both tests the expected answers were committed first, and no option offered broke a rule. The 30 reports, the notices and the objections were all run before the reviewer agent was added.
 
 ### On real exam sessions
 
