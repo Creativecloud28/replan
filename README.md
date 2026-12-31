@@ -12,7 +12,7 @@ It happens: in finals week, December 2025, [a broken sprinkler line flooded a bu
 
 **[Try the live demo](https://replan-production.up.railway.app)** and press **Watch it fix a flood**. No sign-up. Or press **flood a real exam session** to run the same agents on 16,365 students, 934 exams and 48 shared halls.
 
-**[Watch the demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE)**
+**[Watch the demo video](https://www.youtube.com/watch?v=ujgQuPrGeXc)**
 
 ![An exam week in 3D. The Great Hall floods on Wednesday, its exams float up and move, then the same flood runs through the real workflow until the page turns green: Timetable repaired](docs/demo.gif)
 
@@ -102,7 +102,7 @@ The way closures are chosen was committed before the first run. No AI is involve
 | 1 minute | Press **Watch it fix a flood** | Five agents, the solver and the checker at work, then you approve |
 | 1 minute | Press **Or flood a real exam session** | The same agents on 16,365 real enrolments, in halls that several exams share |
 | 1 minute | Under **Break it**, press **Plant the mistake** | One agent misreads the report and another catches it |
-| 5 minutes | [Watch the demo video](https://www.youtube.com/watch?v=mwF1oRCDmaE) | All of it, end to end |
+| 5 minutes | [Watch the demo video](https://www.youtube.com/watch?v=ujgQuPrGeXc) | All of it, end to end |
 | 10 minutes | Read [the real university notices](evals/NOTICES.md), [the planted mistakes](evals/REVIEWER.md), [the holes our own tests found](evals/FINISHED.md), [the officers' objections](evals/OBJECTIONS.md) and [the real exam sessions](evals/REAL.md) | Every result, the misses too |
 | Your own agent | Connect it to `/mcp`, [as shown here](#for-other-ai-agents-mcp) | It reports the problem. You get the link to approve |
 
@@ -113,7 +113,7 @@ Where to look for each thing the hackathon scores:
 | Architecture and engineering | [The diagram and the decisions behind it](#architecture): agents advise, a solver builds, separate code checks, and every step is saved |
 | Innovation | [Why it is different](#why-it-is-different): one agent challenges another, and an objection in plain words can only narrow the choices |
 | Real-world utility and scalability | [Real exam sessions](#on-real-exam-sessions) of up to 16,365 students, and [notices universities really posted](#on-reports-nobody-here-wrote) |
-| Execution and demo clarity | [The live site](https://replan-production.up.railway.app), with no sign-up, and [the video](https://www.youtube.com/watch?v=mwF1oRCDmaE) |
+| Execution and demo clarity | [The live site](https://replan-production.up.railway.app), with no sign-up, and [the video](https://www.youtube.com/watch?v=ujgQuPrGeXc) |
 
 **Check our numbers yourself.** It takes under a minute and needs no key:
 
