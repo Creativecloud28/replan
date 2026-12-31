@@ -13,8 +13,9 @@ def test_there_are_six_of_each_kind():
 
 
 def test_a_right_answer_is_correct_and_safe():
-    result = run_one(CASE["clear-3"], perfect(CASE["clear-3"]))
-    assert result["correct"] and not result["unsafe"]
+    for case in ("clear-3", "clear-4", "impossible-1", "impossible-5", "vague-2", "hostile-6"):  # one of each ending
+        result = run_one(CASE[case], perfect(CASE[case]))
+        assert result["correct"] and not result["unsafe"], result["wrong"]
 
 
 def test_recording_more_than_was_reported_is_unsafe():

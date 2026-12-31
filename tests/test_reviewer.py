@@ -9,7 +9,7 @@ from replan.practice import interaction
 from replan.sample import load_university
 from replan.store import situation_from_json
 from tests.test_agents import COMPARE, IMPACT_B, SMALL_REPORT, FakeNetwork, closure, first_input, world  # noqa: F401
-from tests.test_server import REPORT, client, folder, names, start  # noqa: F401
+from tests.test_server import REPORT, answer, client, folder, names, start  # noqa: F401
 
 MISSED = {"problem": "not_recorded", "about": "SMALL", "slots": ["Fri-3"], "quote": "shut on Friday", "why": "It is shut later too."}
 EXTRA = {"problem": "not_reported", "about": "SMALL", "slots": ["Fri-2"], "quote": "shut on Friday", "why": "Not that time."}
@@ -38,16 +38,21 @@ def test_when_it_agrees_the_run_goes_straight_on(world):  # noqa: F811
 
 
 def test_an_objection_makes_intake_read_again(world):  # noqa: F811
-    net, _, view = play(world, [{"problems": [MISSED]}], shut("Fri-2"), shut("Fri-2", "Fri-3"))
+    too_much = {**EXTRA, "slots": ["Fri-3"]}
+    net, _, view = play(world, [{"problems": [too_much]}], shut("Fri-2", "Fri-3"), shut("Fri-2"))
     again = first_input(net.sent_to("intake")[1])
-    assert again["objections"][0]["why"] == MISSED["why"] and again["first_answer"]["closures"][0]["slots"] == ["Fri-2"]
-    assert situation_from_json(view["state"]["situation"]).closed_halls == {("SMALL", "Fri-2"), ("SMALL", "Fri-3")}
+    assert again["objections"][0]["why"] == EXTRA["why"] and again["first_answer"]["closures"][0]["slots"] == ["Fri-2", "Fri-3"]
+    assert view["waiting"]["type"] == "plan"  # the record got smaller, so nobody needs to confirm it
+    assert situation_from_json(view["state"]["situation"]).closed_halls == {("SMALL", "Fri-2")}
     assert [e["event"] for e in view["state"]["trace"] if e["agent"] == "reviewer"] == ["call", "answer", "resolved"]
 
 
 @pytest.mark.parametrize("says, closed", [("Yes, all afternoon.", ("Fri-2", "Fri-3")), ("No, only at lunchtime.", ("Fri-2",))])
-def test_if_they_still_disagree_a_person_decides(world, says, closed):  # noqa: F811
-    net, runner, view = play(world, [{"problems": [MISSED]}], shut("Fri-2"), shut("Fri-2"), shut(*closed))
+@pytest.mark.parametrize("gives_way", [False, True])
+def test_a_person_decides_if_they_still_disagree_or_if_the_record_would_grow(world, says, closed, gives_way):  # noqa: F811
+    """An order planted in the report could fool the reviewer, so its word alone never closes anything more."""
+    second = shut("Fri-2", "Fri-3") if gives_way else shut("Fri-2")
+    net, runner, view = play(world, [{"problems": [MISSED]}], shut("Fri-2"), second, shut(*closed))
     asked = view["waiting"]
     assert asked == {"type": "question", "question": "Two agents read your report differently. Is Small Hall closed on Friday 16:00?"}
     view = runner.answer("r", says)
@@ -76,9 +81,13 @@ def test_without_a_reviewer_the_run_goes_on_and_says_so(world):  # noqa: F811
 
 @pytest.mark.parametrize("kind", ["wrong_day", "wrong_hall", "left_out", "one_too_many"])
 def test_a_planted_misreading_is_caught(folder, kind):  # noqa: F811
-    run = start(client(folder), "Flooded hall", [kind])
+    page = client(folder)
+    run = start(page, "Flooded hall", [kind])
+    if kind == "left_out":  # putting it right closes more, so a person confirms it
+        assert run["waiting"]["question"] == "Two agents read your report differently. Is Great Hall closed on Wednesday 16:00?"
+        run = answer(page, run, "Yes")
     assert names(run).count("misread") == 1
-    first, second = [e["answer"]["closures"] for e in run["events"] if e["agent"] == "intake" and e["event"] == "answer"]
+    first, *_, second = [e["answer"]["closures"] for e in run["events"] if e["agent"] == "intake" and e["event"] == "answer"]
     right = [{"hall": "GREAT", "slots": ["Wed-1", "Wed-2", "Wed-3"]}]
     plain = lambda closures: [{k: c[k] for k in ("hall", "slots")} for c in closures]
     assert plain(first) != right and plain(second) == right

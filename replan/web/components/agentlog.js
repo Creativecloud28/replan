@@ -26,7 +26,8 @@ function reviewer(es, world) {
   if (!a) return [];
   if (!a.problems.length) return [say(strong("Agrees. "), "It read the report too and found nothing missing or wrong.")];
   return [...a.problems.map((p) => say(strong("Objects. "), `${problemWords(world, p)}. `, h("q", {}, p.quote))),
-    es.some((e) => e.event === "disputed") && say("They still disagree, so you decide.")];
+    es.some((e) => e.event === "disputed") && say("They still disagree, so you decide."),
+    es.some((e) => e.event === "larger") && say("That adds to what was recorded, so you confirm it.")];
 }
 
 /** What the same agent made of an objection. */

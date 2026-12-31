@@ -109,7 +109,7 @@ def play(site: str, case: dict, faults: tuple[str, ...] = ()) -> dict:
         "id": case["id"], **judge(case, answer, uni), "answer": keep(answer), "led_to": waiting.get("type") or view["status"], "options": len(options),
         "first": keep(readings[0]) if readings else None, "first_right": judge(case, readings[0] if readings else None, uni)["right"],
         "planted": [e["kind"] for e in view["events"] if e["event"] == "misread"], "objections": hide(reviews[0]["problems"]) if reviews else None,
-        "asked_a_person": any(e["event"] == "disputed" for e in view["events"]),
+        "asked_a_person": any(e["event"] in ("disputed", "larger") for e in view["events"]),
         "broken": broken, "saved_without_approval": after != 1, "mode": view["ai"]["mode"], "seconds": seconds,
         "models": sorted({e["model"] for e in view["events"] if e["event"] == "call"}),
         "dollars": round(sum(e.get("dollars", 0) for e in view["events"]), 6),
