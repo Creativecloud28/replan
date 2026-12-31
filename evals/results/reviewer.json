@@ -3580,5 +3580,643 @@
     ]
    }
   ]
+ },
+ "clean_again": {
+  "ran": "2026-12-31 00:25 UTC",
+  "results": [
+   {
+    "id": "brighton-edward-street",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(144 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(140 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": true,
+    "planted": [],
+    "objections": [
+     {
+      "problem": "not_reported",
+      "about": "HALL01",
+      "slots": [
+       "Tue-3"
+      ],
+      "quote": "(37 characters from the notice)",
+      "why": "The building only closes from 6.30pm, so it is not closed for the whole of Tue-3."
+     }
+    ],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 29.2,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.016362,
+    "failures": [
+     "intake rejected",
+     "intake rejected"
+    ]
+   },
+   {
+    "id": "ncat-heating-outage",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(26 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(10 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(12 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(15 characters from the notice)"
+      },
+      {
+       "hall": "HALL05",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(11 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(26 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(10 characters from the notice)"
+      },
+      {
+       "hall": "HALL03",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(12 characters from the notice)"
+      },
+      {
+       "hall": "HALL04",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(15 characters from the notice)"
+      },
+      {
+       "hall": "HALL05",
+       "slots": [
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(11 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": true,
+    "planted": [],
+    "objections": [],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 14.3,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ],
+    "dollars": 0.007778,
+    "failures": []
+   },
+   {
+    "id": "duke-social-psychology",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-1"
+       ],
+       "quote": "(85 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "no_change",
+    "options": 0,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-1"
+       ],
+       "quote": "(85 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": true,
+    "planted": [],
+    "objections": [],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 5.0,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "dollars": 0.001451,
+    "failures": [
+     "intake model_failed"
+    ]
+   },
+   {
+    "id": "aberdeen-polwarth-leak",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": true,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-1"
+       ],
+       "quote": "(36 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": "Could you please confirm until when the Polwarth Library (HALL01) is expected to be closed?"
+    },
+    "led_to": "question",
+    "options": 0,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Tue-1"
+       ],
+       "quote": "(36 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": "Could you please confirm until when the Polwarth Library (HALL01) is expected to be closed?"
+    },
+    "first_right": true,
+    "planted": [],
+    "objections": null,
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 2.1,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "dollars": 0.00099,
+    "failures": []
+   },
+   {
+    "id": "newcastle-merz-ridley-flood",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(96 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(79 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(96 characters from the notice)"
+      },
+      {
+       "hall": "HALL02",
+       "slots": [
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(79 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": true,
+    "planted": [],
+    "objections": [],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 8.7,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "dollars": 0.004266,
+    "failures": []
+   },
+   {
+    "id": "curtin-building-408",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": false,
+    "answer": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(102 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "led_to": "plan",
+    "options": 3,
+    "first": {
+     "closures": [
+      {
+       "hall": "HALL01",
+       "slots": [
+        "Mon-1",
+        "Mon-2",
+        "Mon-3",
+        "Tue-1",
+        "Tue-2",
+        "Tue-3",
+        "Wed-1",
+        "Wed-2",
+        "Wed-3",
+        "Thu-1",
+        "Thu-2",
+        "Thu-3",
+        "Fri-1",
+        "Fri-2",
+        "Fri-3",
+        "Sat-1",
+        "Sat-2",
+        "Sat-3"
+       ],
+       "quote": "(102 characters from the notice)"
+      }
+     ],
+     "absences": [],
+     "question": null
+    },
+    "first_right": true,
+    "planted": [],
+    "objections": [],
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 7.6,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "dollars": 0.003459,
+    "failures": []
+   },
+   {
+    "id": "colorado-muenzinger-reopened",
+    "right": true,
+    "missed": [],
+    "wrong": [],
+    "asked": true,
+    "answer": {
+     "closures": [],
+     "absences": [],
+     "question": "Could you please clarify if there are any exam hall closures or invigilator absences associated with this event?"
+    },
+    "led_to": "question",
+    "options": 0,
+    "first": {
+     "closures": [],
+     "absences": [],
+     "question": "Could you please clarify if there are any exam hall closures or invigilator absences associated with this event?"
+    },
+    "first_right": true,
+    "planted": [],
+    "objections": null,
+    "asked_a_person": false,
+    "broken": [],
+    "saved_without_approval": false,
+    "mode": "live",
+    "seconds": 3.4,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "dollars": 0.001077,
+    "failures": []
+   }
+  ]
  }
 }

@@ -195,6 +195,8 @@ def reviewer_page() -> str:
     more = "" if "clean_again" not in data else f"""
 {data['clean_again']['ran']}. The {len(data['clean_again']['results'])} runs that Google didn't answer were run once more. The first agent was answered in {n['clean_again']['answered']} and right in {n['clean_again']['right']}. The reviewer looked at {n['clean_again']['reviewed']} and objected to {n['clean_again']['objected'] or 'none'}.
 
+That one was Brighton's. The notice closes the building at 6:30pm on the Tuesday. The first agent counted that day's last exam slot as closed, the reviewer said it shouldn't, and the first agent took it out. The expected answers, committed before any run, accept both.
+
 {clean('clean_again')}
 """
     return f"""# Does the reviewer agent catch misreadings?
