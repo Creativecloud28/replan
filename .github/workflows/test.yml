@@ -4,6 +4,30 @@ permissions:
   contents: read
 jobs:
   test:
+    # The same tests in parts that run side by side. The last part takes every file the others don't name.
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - tests/test_objections.py
+          - tests/test_server.py tests/test_seal.py tests/test_usage.py
+          - tests/test_real.py tests/test_shared.py
+          - >-
+            tests --ignore=tests/test_objections.py --ignore=tests/test_server.py --ignore=tests/test_seal.py
+            --ignore=tests/test_usage.py --ignore=tests/test_real.py --ignore=tests/test_shared.py
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q ${{ matrix.part }}
+  postgres:
+    # The web tests again, on PostgreSQL.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests/test_server.py, tests/test_seal.py tests/test_usage.py tests/test_trace.py]
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -16,9 +40,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q
-      - name: Web tests again, on PostgreSQL
-        run: python -m pytest -q tests/test_server.py tests/test_seal.py tests/test_usage.py tests/test_trace.py
+      - run: python -m pytest -q ${{ matrix.part }}
         env: { TEST_DATABASE_URL: "postgresql://postgres:test@localhost:5432/postgres" }
   image:
     runs-on: ubuntu-latest
