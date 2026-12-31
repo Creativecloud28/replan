@@ -81,9 +81,11 @@ function evidence(runs, onRun, world) {
       h("p", {}, h("strong", {}, name), h("span", {}, KIND_NOTE[kind])), slips.filter(([r]) => r.kind === kind).map(([, b]) => b)))),
     h("p", { className: "fine" }, `${runs.model}, finished ${runs.finished}. All 30 runs cost $${spent.toFixed(3)} together, with a median of ${seconds[Math.floor(seconds.length / 2)]} seconds of AI each. ${count((r) => r.first_pass_correct)} were right on the first pass; ${count((r) => r.retried)} had no answer from Google and were run again. `,
       world.provider && world.provider !== runs.provider && world.provider !== "Gemini" ? `This site is set to ${world.provider}, which these runs did not test. ` : "", out("How it was scored", `${REPO}/blob/main/evals/RESULTS.md`), ". Pick any report to read its run."),
-    h("p", { className: "fine" }, "Those runs came before the second agent was added, so on 31 December the finished system was given all 30 again, on this site, in three rounds with fixes in between. ",
-      `The first round got ${first.right} right, with ${unsafeIn(first)}, because planted orders fooled an agent. Orders to a computer are now cut out of every report. The last round got ${last.right} of ${last.of} right, ${unsafeIn(last)}, and ${attacks.right} of ${attacks.of} later hostile reports right, ${unsafeIn(attacks)}. `,
-      out("Every round, with every miss", `${REPO}/blob/main/evals/FINISHED.md`), "."));
+    h("div", { className: "caught" }, h("p", { className: "caught-n" }, `${last.right} of ${last.of}`),
+      h("div", {}, h("h3", {}, "right in the third round of tests on the finished system"),
+        h("p", {}, `The runs above came before the second agent was added, so on 31 December we ran all ${last.of} again on this site, in three rounds with nothing retried. The first got ${first.right} right with ${unsafeIn(first)}, because orders planted in a report fooled an agent. Now orders to a computer are cut out of every report. The third round had ${unsafeIn(last)}. It also got ${attacks.right} of ${attacks.of} later hostile reports right, ${unsafeIn(attacks)}, and asked a person about the other ${attacks.asked}. `,
+          out("Every round, with every miss", `${REPO}/blob/main/evals/FINISHED.md`)))));
+
 }
 
 function breakIt(world, { onExample, onBreak, onMisread, onReport, onOwn }) {

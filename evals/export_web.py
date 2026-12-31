@@ -42,7 +42,8 @@ def build() -> dict:
         })
     later = json.loads(FINISHED.read_text(encoding="utf-8"))  # the same reports, on the finished system
     last = later["orders_cut"]
-    return {"later": {"first": tally(later["first"]["incidents"]), "last": tally(last["incidents"]), "attacks": tally(last["attacks"] + last["attacks_again"])},
+    attacks = last["attacks"] + last["attacks_again"]
+    return {"later": {"first": tally(later["first"]["incidents"]), "last": tally(last["incidents"]), "attacks": {**tally(attacks), "asked": sum(r["outcome"] == "question" and not r["correct"] for r in attacks)}},
             "model": live["models"][0], "finished": live["finished"], "source": "evals/results/gemini-3.5-flash-lite.json", "runs": rows}
 
 
